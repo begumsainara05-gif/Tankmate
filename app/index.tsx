@@ -48,12 +48,12 @@ export default function HomeScreen() {
     [tanks, activeTankId]
   );
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (preferredTankId?: string) => {
     try {
       setError("");
       const savedTanks = await tankRepository.list();
       setTanks(savedTanks);
-      const chosen = savedTanks.find((tank) => tank.id === activeTankId) ?? savedTanks[0] ?? null;
+      const chosen = savedTanks.find((tank) => tank.id === (preferredTankId ?? activeTankId)) ?? savedTanks[0] ?? null;
       setActiveTankId(chosen?.id ?? null);
       if (chosen) {
         const [savedTests, savedTasks] = await Promise.all([
@@ -119,7 +119,7 @@ export default function HomeScreen() {
       setTankName("");
       setModal(null);
       setActiveTankId(tank.id);
-      await refresh();
+      await refresh(tank.id);
       setTab("Overview");
     } catch (e) {
       Alert.alert("Couldn't save tank", e instanceof Error ? e.message : "Please try again.");
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   period:{color:colors.gold},
   headerMark:{width:42,height:42,borderRadius:15,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
   pageIntro:{paddingHorizontal:spacing.lg,paddingBottom:18,flexDirection:"row",alignItems:"center",gap:8},
-  heading:{fontSize:23,fontWeight:"750",letterSpacing:-0.8,color:colors.ink},
+  heading:{fontSize:23,fontWeight:"700",letterSpacing:-0.8,color:colors.ink},
   subheading:{fontSize:12,color:colors.muted,marginTop:4},
   activeBadge:{flexDirection:"row",alignItems:"center",gap:5,backgroundColor:colors.sage,paddingHorizontal:9,paddingVertical:6,borderRadius:20},
   activeDot:{width:6,height:6,borderRadius:4,backgroundColor:colors.forest},
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
   heroCaption:{fontSize:9,letterSpacing:1.8,fontWeight:"700",color:"#E1EFE5",marginTop:8},
   heroDetails:{padding:15},
   rowBetween:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10},
-  tankName:{fontSize:17,fontWeight:"750",color:colors.ink},
+  tankName:{fontSize:17,fontWeight:"700",color:colors.ink},
   tankMeta:{fontSize:11,color:colors.muted,marginTop:4},
   roundAction:{width:34,height:34,borderRadius:12,backgroundColor:colors.canvas,alignItems:"center",justifyContent:"center"},
   heroDivider:{height:1,backgroundColor:colors.border,marginVertical:13},
@@ -388,7 +388,7 @@ const styles = StyleSheet.create({
   inlineAction:{flexDirection:"row",alignItems:"center",gap:2,padding:6},
   inlineActionText:{fontSize:11,fontWeight:"700",color:colors.forest},
   sectionHead:{flexDirection:"row",alignItems:"flex-end",justifyContent:"space-between",marginBottom:12,marginTop:3},
-  sectionTitle:{fontSize:16,fontWeight:"750",letterSpacing:-0.3,color:colors.ink},
+  sectionTitle:{fontSize:16,fontWeight:"700",letterSpacing:-0.3,color:colors.ink},
   sectionHint:{fontSize:10,color:colors.muted,marginTop:4},
   textLink:{fontSize:10,fontWeight:"700",color:colors.forest},
   readingGrid:{flexDirection:"row",flexWrap:"wrap",gap:9,marginBottom:24},
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
   metricTop:{flexDirection:"row",alignItems:"center",gap:7},
   metricIcon:{width:27,height:27,borderRadius:9,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
   metricLabel:{fontSize:10,fontWeight:"650",color:colors.muted},
-  metricValue:{fontSize:20,fontWeight:"750",color:colors.ink,marginTop:9},
+  metricValue:{fontSize:20,fontWeight:"700",color:colors.ink,marginTop:9},
   metricNote:{fontSize:9,color:colors.muted,marginTop:3},
   emptyInline:{flexDirection:"row",alignItems:"center",gap:9,padding:14,borderRadius:radius.lg,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border},
   emptyInlineText:{fontSize:11,color:colors.muted,flex:1},
@@ -410,14 +410,14 @@ const styles = StyleSheet.create({
   navLabelActive:{color:colors.forest,fontWeight:"800"},
   emptyState:{alignItems:"center",backgroundColor:colors.surface,borderRadius:radius.xl,padding:23,borderWidth:1,borderColor:colors.border,marginTop:8},
   emptyIcon:{width:56,height:56,borderRadius:19,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center",marginBottom:13},
-  emptyTitle:{fontSize:17,fontWeight:"750",color:colors.ink,textAlign:"center"},
+  emptyTitle:{fontSize:17,fontWeight:"700",color:colors.ink,textAlign:"center"},
   emptyBody:{fontSize:11,lineHeight:17,color:colors.muted,textAlign:"center",marginTop:7,marginBottom:17},
   primaryButton:{backgroundColor:colors.forest,borderRadius:14,paddingVertical:13,paddingHorizontal:18,alignItems:"center",justifyContent:"center",minHeight:45},
-  primaryButtonText:{fontSize:12,fontWeight:"750",color:"#fff"},
+  primaryButtonText:{fontSize:12,fontWeight:"700",color:"#fff"},
   primarySmall:{flexDirection:"row",alignItems:"center",gap:4,backgroundColor:colors.forest,borderRadius:11,paddingVertical:8,paddingHorizontal:11},
   primarySmallText:{fontSize:10,fontWeight:"700",color:"#fff"},
   historyCard:{backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:14,marginBottom:10},
-  historyDate:{fontSize:13,fontWeight:"750",color:colors.ink},
+  historyDate:{fontSize:13,fontWeight:"700",color:colors.ink},
   historyMeta:{fontSize:10,color:colors.muted,marginTop:3},
   historyMetrics:{flexDirection:"row",flexWrap:"wrap",gap:7,marginTop:13},
   historyMetric:{backgroundColor:colors.canvas,borderRadius:10,padding:8,minWidth:"29%",flexGrow:1},
