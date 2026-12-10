@@ -1,0 +1,52 @@
+export type VolumeUnit = "L" | "US_GAL";
+
+export type WaterTestInput = {
+  testedAt: string;
+  ph?: number;
+  ammoniaMgL?: number;
+  nitriteMgL?: number;
+  nitrateMgL?: number;
+  temperatureC?: number;
+  notes?: string;
+};
+
+export type ValidationIssue = {
+  field: keyof WaterTestInput;
+  message: string;
+};
+
+const numericFields = [
+  "ph",
+  "ammoniaMgL",
+  "nitriteMgL",
+  "nitrateMgL",
+  "temperatureC"
+] as const;
+
+export function validateWaterTest(input: WaterTestInput): ValidationIssue[] {
+  const issues: ValidationIssue[] = [];
+  if (!input.testedAt || Number.isNaN(Date.parse(input.testedAt))) {
+    issues.push({ field: "testedAt", message: "Enter a valid test date and time." });
+  }
+
+  for (const field of numericFields) {
+    const value = input[field];
+    if (value === undefined) continue;
+    if (!Number.isFinite(value)) {
+      issues.push({ field, message: "Enter a valid number." });
+      continue;
+    }
+    if (value < 0) {
+      issues.push({ field, message: "Value cannot be negative." });
+    }
+  }
+
+  if (input.ph !== undefined && input.ph > 14) {
+    issues.push({ field: "ph", message: "pH must be between 0 and 14." });
+  }
+  if (input.temperatureC !== undefined && input.temperatureC < -5) {
+    issues.push({ field: "temperatureC", message: "Check the temperature and unit." });
+  }
+
+  return issues;
+}
