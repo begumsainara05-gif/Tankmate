@@ -10,12 +10,12 @@
 - Overview, Journal, Care, and My tanks sections with accessibility labels for key navigation and form controls.
 - Create, edit, select, archive, and restore aquarium profiles.
 - Local tank persistence with a version marker; archived tanks remain recoverable.
-- Water-test entry for pH, ammonia, nitrite, nitrate, temperature, notes, and an editable test date.
+- Water-test entry and editing for pH, ammonia, nitrite, nitrate, temperature, notes, and test date.
 - Basic numeric/date validation and tank-specific chronological journal.
 - Per-parameter trend bars based on the user's recorded readings, with date labels and no invented sample data.
-- Confirmed delete actions for water tests, care tasks, and livestock/plant entries, with confirmation prompts.
-- User-created care tasks and completion toggles.
-- Basic livestock and plant inventory.
+- Create, edit, and confirmed delete actions for water tests, care tasks, and livestock/plant entries.
+- User-created care tasks with editable due dates and notes, completion toggles, and delete confirmation.
+- Basic livestock and plant inventory with edit, quantity, notes, and delete workflows.
 - Separate local repositories for tanks, water tests, maintenance, and tank inventory.
 - GitHub Actions workflow for TypeScript checks and an Android JavaScript bundle export.
 
@@ -32,9 +32,9 @@
 - AI assistant connectivity is not implemented. No decorative prompt or control should imply a working AI service.
 
 ## Remaining MVP work
-- Edit water-test records (deletion is available).
-- Edit/reschedule care tasks and flexible recurrence (completion and deletion are available).
-- Edit/delete livestock and plant entries, plus species details and photos.
+- Flexible recurring care schedules and local notifications.
+- Flexible recurrence for care tasks (single due-date editing is implemented).
+- Species reference details and photos for livestock and plants.
 - Better chart accessibility, date-range controls, and sparse-data handling.
 - Local notifications and export/backup/restore.
 - Automated domain and persistence tests, real-device testing, and accessibility review.
