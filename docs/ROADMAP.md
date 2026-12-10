@@ -27,7 +27,9 @@
 - [ ] Species- and setup-aware educational reference content, reviewed by qualified experts.
 - [ ] Flexible recurring care schedules.
 - [ ] Local notifications with permission controls.
-- [x] Manual JSON backup export through native share sheet; [ ] validated import/restore and backup round-trip tests.
+- [x] Manual JSON backup export through native share sheet.
+- [x] Validated paste-based JSON import/restore with explicit replacement confirmation and best-effort rollback.
+- [ ] Backup round-trip and interrupted-write fault-injection tests.
 
 ## Phase 3 — private beta
 - [ ] Accessibility and real-device testing.
