@@ -7,7 +7,7 @@
 - [x] CI workflow definition (first successful run still needs verification).
 
 ## Phase 1 — reliable local MVP
-- [x] Create, edit, select, and archive tank profiles.
+- [x] Create, edit, select, archive, and restore tank profiles.
 - [x] Typed domain models and basic input validation.
 - [x] Water-test entry for pH, ammonia, nitrite, nitrate, and temperature.
 - [x] Tank-specific chronological water journal.
@@ -15,12 +15,12 @@
 - [x] Create and complete personal care tasks.
 - [ ] Edit and delete water-test records.
 - [ ] Edit, reschedule, and delete care tasks.
-- [ ] Livestock and plant inventory.
+- [x] Basic livestock and plant inventory.
 - [ ] Automated domain and persistence tests.
 - [ ] Verify Android/iOS builds and resolve all runtime issues.
 
 ## Phase 2 — insight and daily usefulness
-- [ ] Parameter trend charts with clear dates and missing-data handling.
+- [x] Basic per-parameter trend visualisation with dates; [ ] improve chart accessibility and scale controls.
 - [ ] Optional test-kit / observation notes and source references.
 - [ ] Species- and setup-aware educational reference content, reviewed by qualified experts.
 - [ ] Flexible recurring care schedules.
