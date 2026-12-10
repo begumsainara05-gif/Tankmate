@@ -29,7 +29,7 @@ Screen → application use case → domain validation → repository interface �
 The UI should not query Supabase directly.
 
 ## Reliability
-- Validate at boundaries.
+- Validate at every persistence boundary, including each stored record rather than only the collection envelope.
 - Treat failed saves as visible errors, not silent success.
 - Preserve user input after recoverable failures.
 - Use schema-versioned migrations.
