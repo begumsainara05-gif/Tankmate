@@ -5,7 +5,7 @@ import { colors } from "@/theme";
 export default function RootLayout() {
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Stack screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.canvas },
