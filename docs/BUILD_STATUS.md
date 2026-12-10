@@ -12,7 +12,7 @@
 - Local tank persistence with a version marker; archived tanks remain recoverable.
 - Water-test entry and editing for pH, ammonia, nitrite, nitrate, temperature, notes, and test date.
 - Basic numeric/date validation and tank-specific chronological journal.
-- Per-parameter trend bars based on the user's recorded readings, with date labels and no invented sample data.
+- Per-parameter trend bars based only on recorded readings, with accessible metric selection, 7-day/30-day/all ranges, date labels, and explicit sparse-data states.
 - Create, edit, and confirmed delete actions for water tests, care tasks, and livestock/plant entries.
 - User-created care tasks with editable due dates and notes, completion toggles, and delete confirmation.
 - Basic livestock and plant inventory with edit, quantity, notes, and delete workflows.
@@ -24,7 +24,7 @@
 - GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
 - GitHub Actions passed on commit `cada8cc351b6c0c124b84aa0047d0f7348526c08`: TypeScript check and Android JavaScript bundle export both succeeded. The current theme-token change requires a fresh CI run before it can be marked verified.
 - A signed Android APK/AAB, iOS build, and on-device runtime test have not yet been confirmed. The Android export check verifies the JavaScript bundle, not a store-ready install package.
-- The current data store is local to the device; no cloud sync or backup exists.
+- The current data store is local to the device; no cloud sync or automatic backup exists. User-initiated JSON export is available through the native share sheet; import/restore is not implemented.
 
 ## Visual QA note
 - The shared theme now defines the Abyssal Slate & Bioluminescence palette; all existing screen styles consume semantic theme tokens.
@@ -36,8 +36,8 @@
 - Flexible recurring care schedules and local notifications.
 - Flexible recurrence for care tasks (single due-date editing is implemented).
 - Species reference details and photos for livestock and plants.
-- Better chart accessibility, date-range controls, and sparse-data handling.
-- Import/restore from exported JSON backup, local notifications, and automated backup round-trip tests.
+- Advanced chart scaling, comparison views, and long-history performance.
+- Validated import/restore from exported JSON backup, local notifications, and automated backup round-trip tests.
 - Automated domain and persistence tests, real-device testing, and accessibility review.
 
 ## Production blockers
