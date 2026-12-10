@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test:backup": "node --experimental-strip-types scripts/backup-validation.test.mjs",
     "test:domain": "node --experimental-strip-types scripts/domain-validation.test.mjs",
-    "test": "npm run test:backup && npm run test:domain"
+    "test:storage": "node --experimental-strip-types scripts/storage-validation.test.mjs",
+    "test": "npm run test:backup && npm run test:domain && npm run test:storage"
   },
   "dependencies": {
     "expo": "~54.0.0",
