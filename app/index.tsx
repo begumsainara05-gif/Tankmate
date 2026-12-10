@@ -390,7 +390,7 @@ export default function HomeScreen() {
               <>
                 <View style={styles.heroCard}>
                   <View style={styles.heroVisual}>
-                    <View style={styles.heroGlow}/><Ionicons name="leaf" size={27} color="#D3E8D9"/><Text style={styles.heroCaption}>{activeTank.type === "planted" ? "PLANTED FRESHWATER" : "FRESHWATER AQUARIUM"}</Text>
+                    <View style={styles.heroGlow}/><Ionicons name="leaf" size={27} color=colors.heroIcon/><Text style={styles.heroCaption}>{activeTank.type === "planted" ? "PLANTED FRESHWATER" : "FRESHWATER AQUARIUM"}</Text>
                   </View>
                   <View style={styles.heroDetails}>
                     <View style={styles.rowBetween}>
@@ -543,9 +543,9 @@ const styles = StyleSheet.create({
   activeBadgeText:{fontSize:8,letterSpacing:1,fontWeight:"800",color:colors.forest},
   content:{paddingHorizontal:spacing.lg,paddingBottom:25},
   heroCard:{backgroundColor:colors.surface,borderRadius:radius.xl,overflow:"hidden",borderWidth:1,borderColor:colors.border,marginBottom:25},
-  heroVisual:{height:124,backgroundColor:"#164D48",alignItems:"center",justifyContent:"center",overflow:"hidden"},
-  heroGlow:{position:"absolute",width:190,height:190,borderRadius:100,backgroundColor:"#2A7468",opacity:0.55,top:-95,right:-35},
-  heroCaption:{fontSize:9,letterSpacing:1.8,fontWeight:"700",color:"#E4F5EF",marginTop:8},
+  heroVisual:{height:124,backgroundColor:colors.hero,alignItems:"center",justifyContent:"center",overflow:"hidden"},
+  heroGlow:{position:"absolute",width:190,height:190,borderRadius:100,backgroundColor:colors.heroGlow,opacity:0.55,top:-95,right:-35},
+  heroCaption:{fontSize:9,letterSpacing:1.8,fontWeight:"700",color:colors.heroText,marginTop:8},
   heroDetails:{padding:15},
   rowBetween:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10},
   tankName:{fontSize:17,fontWeight:"700",color:colors.ink},
@@ -631,7 +631,7 @@ const styles = StyleSheet.create({
   modalBackdrop:{flex:1,justifyContent:"flex-end"},
   modalScrim:{...StyleSheet.absoluteFillObject,backgroundColor:"rgba(20,35,29,0.38)"},
   modalSheet:{backgroundColor:colors.canvas,borderTopLeftRadius:26,borderTopRightRadius:26,paddingTop:10,paddingHorizontal:20,maxHeight:"91%"},
-  sheetHandle:{width:38,height:4,borderRadius:5,backgroundColor:"#CFD6CE",alignSelf:"center",marginBottom:17},
+  sheetHandle:{width:38,height:4,borderRadius:5,backgroundColor:colors.handle,alignSelf:"center",marginBottom:17},
   modalTitle:{fontSize:20,fontWeight:"800",letterSpacing:-0.5,color:colors.ink},
   modalSubtitle:{fontSize:11,color:colors.muted,marginTop:4},
   closeButton:{width:33,height:33,borderRadius:12,backgroundColor:colors.surface,alignItems:"center",justifyContent:"center"},
