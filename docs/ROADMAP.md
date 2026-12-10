@@ -15,9 +15,9 @@
 - [x] Tank-specific chronological water journal.
 - [x] Versioned local repositories for tanks, water tests, and care tasks.
 - [x] Create and complete personal care tasks.
-- [ ] Edit water-test records; [x] delete water-test records.
-- [x] Delete and complete care tasks; [ ] edit/reschedule and flexible recurrence.
-- [x] Basic livestock and plant inventory.
+- [x] Edit and delete water-test records.
+- [x] Create, edit/reschedule, complete, and delete care tasks; [ ] flexible recurrence.
+- [x] Basic livestock and plant inventory, including edit and delete.
 - [ ] Automated domain and persistence tests.
 - [ ] Verify Android/iOS builds and resolve all runtime issues.
 
