@@ -30,7 +30,7 @@ Tankmate is a freshwater and planted-aquarium care journal designed around calm,
 - React Native + Expo SDK 54
 - TypeScript + Expo Router
 - AsyncStorage for local MVP persistence
-- GitHub Actions for backup-validation tests, TypeScript checks
+- GitHub Actions for backup and domain-validation tests, TypeScript checks
 
 ## Run locally
 Requirements: Node.js LTS and npm.
