@@ -52,6 +52,7 @@ export default function HomeScreen() {
   const [temperature, setTemperature] = useState("");
   const [testNotes, setTestNotes] = useState("");
   const [taskTitle, setTaskTitle] = useState("");
+  const [taskCategory, setTaskCategory] = useState<MaintenanceTask["category"]>("other");
   const [taskNotes, setTaskNotes] = useState("");
   const [selectedMetric, setSelectedMetric] = useState<MetricKey>("ph");
   const [chartRange, setChartRange] = useState<"7d" | "30d" | "all">("30d");
@@ -141,6 +142,7 @@ export default function HomeScreen() {
     setEditingTaskId(task.id);
     setTaskTitle(task.title);
     setTaskDueDate(task.dueAt.slice(0,10));
+    setTaskCategory(task.category);
     setTaskNotes(task.notes ?? "");
     setModal("task");
   };
@@ -154,7 +156,7 @@ export default function HomeScreen() {
     }
     if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); }
     if (kind === "task") {
-      setEditingTaskId(null); setTaskTitle(""); setTaskNotes("");
+      setEditingTaskId(null); setTaskTitle(""); setTaskNotes(""); setTaskCategory("other");
       setTaskDueDate(new Date(Date.now() + 86400000).toISOString().slice(0,10));
     }
     if (kind === "tank") {
@@ -316,7 +318,8 @@ export default function HomeScreen() {
       }
       const existing = editingTaskId ? tasks.find((item) => item.id === editingTaskId) : undefined;
       const task: MaintenanceTask = {
-        ...(existing ?? { id: makeId(), tankId: activeTank.id, category: "other" as const }),
+        ...(existing ?? { id: makeId(), tankId: activeTank.id }),
+        category: taskCategory,
         title: taskTitle.trim(), dueAt: parsedDue.toISOString(), notes: taskNotes.trim() || undefined
       };
       if (existing) await maintenanceRepository.update(task);
@@ -593,6 +596,8 @@ export default function HomeScreen() {
               {modal === "task" && <>
                 <Field label="What would you like to remember?" value={taskTitle} onChangeText={setTaskTitle} placeholder="e.g. Check filter flow"/>
                 <Field label="Due date (YYYY-MM-DD)" value={taskDueDate} onChangeText={setTaskDueDate} placeholder="2026-12-12"/>
+                <Text style={styles.fieldLabel}>Task type</Text>
+                <View style={styles.metricPicker}>{([{key:"water_change",label:"Water change"},{key:"filter",label:"Filter"},{key:"fertilizer",label:"Fertilizer"},{key:"testing",label:"Testing"},{key:"other",label:"Other"}] as const).map((item) => <Choice key={item.key} label={item.label} active={taskCategory === item.key} onPress={() => setTaskCategory(item.key)}/>)}</View>
                 <Field label="Notes (optional)" value={taskNotes} onChangeText={setTaskNotes} placeholder="Details for this reminder…" multiline/>
                 <View style={styles.formInfo}><Ionicons name="calendar-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Choose a date that suits your aquarium. Recurring schedules and notifications are not enabled yet.</Text></View>
                 <PrimaryButton title={editingTaskId ? "Save task changes" : "Add to care list"} loading={saving} onPress={() => void saveTask()}/>
@@ -618,7 +623,8 @@ function EmptyState({icon,title,body,action,onPress}:{icon:keyof typeof Ionicons
   return <View style={styles.emptyState}><View style={styles.emptyIcon}><Ionicons name={icon} size={26} color={colors.forest}/></View><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.emptyBody}>{body}</Text><Pressable onPress={onPress} style={styles.primaryButton}><Text style={styles.primaryButtonText}>{action}</Text></Pressable></View>;
 }
 function TaskRow({task,onToggle,onEdit,onDelete}:{task:MaintenanceTask;onToggle:()=>void;onEdit:()=>void;onDelete:()=>void}) {
-  return <View style={styles.taskRow}><Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityState={{checked: !!task.completedAt}} accessibilityLabel={`Mark ${task.title} ${task.completedAt ? "incomplete" : "complete"}`} style={[styles.taskCheck,!!task.completedAt && styles.taskCheckDone]}><Ionicons name={task.completedAt ? "checkmark" : "ellipse-outline"} size={18} color={task.completedAt ? colors.onPrimary : colors.forest}/></Pressable><View style={{flex:1}}><Text style={[styles.taskName,!!task.completedAt && styles.taskNameDone]}>{task.title}</Text><Text style={styles.taskDue}>{task.completedAt ? `Completed ${formatDate(task.completedAt)}` : `Due ${formatDate(task.dueAt)}`}</Text></View><Pressable onPress={onEdit} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel="Edit care task"><Ionicons name="pencil-outline" size={15} color={colors.forest}/></Pressable><Pressable onPress={onDelete} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete care task"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View>;
+  const categoryLabel = ({water_change:"Water change",filter:"Filter",fertilizer:"Fertilizer",testing:"Testing",other:"Other"} as const)[task.category];
+  return <View style={styles.taskRow}><Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityState={{checked: !!task.completedAt}} accessibilityLabel={`Mark ${task.title} ${task.completedAt ? "incomplete" : "complete"}`} style={[styles.taskCheck,!!task.completedAt && styles.taskCheckDone]}><Ionicons name={task.completedAt ? "checkmark" : "ellipse-outline"} size={18} color={task.completedAt ? colors.onPrimary : colors.forest}/></Pressable><View style={{flex:1}}><Text style={[styles.taskName,!!task.completedAt && styles.taskNameDone]}>{task.title}</Text><Text style={styles.taskDue}>{categoryLabel} · {task.completedAt ? `Completed ${formatDate(task.completedAt)}` : `Due ${formatDate(task.dueAt)}`}</Text></View><Pressable onPress={onEdit} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel="Edit care task"><Ionicons name="pencil-outline" size={15} color={colors.forest}/></Pressable><Pressable onPress={onDelete} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete care task"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View>;
 }
 
 const styles = StyleSheet.create({
