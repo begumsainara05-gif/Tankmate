@@ -2,38 +2,32 @@
 
 **Your aquarium companion.**
 
-Tankmate is a freshwater and planted-aquarium management app focused on reliable record-keeping, maintenance routines, and understandable water-parameter history.
-
-> Project status: early MVP scaffold. Not production-ready. No real user data, backend credentials, or production services are included.
+Tankmate is a freshwater and planted-aquarium care journal designed around calm, clear record-keeping. The goal is not to diagnose fish or promise that a tank is safe; it is to help keepers build a dependable history of their own aquarium.
 
 ## Product principles
+- **Fish-first trust:** never turn incomplete readings into a misleading health score.
+- **Context over generic thresholds:** aquarium interpretation depends on species, life stage, tank maturity, pH, temperature, test method and other conditions.
+- **Honest freshness:** show when information was recorded; never imply old readings describe current water.
+- **Fast, calm UX:** direct actions, clear empty states, responsive feedback, and no unnecessary setup.
+- **Private by default:** current MVP data stays on the device; no account or cloud sync is configured.
+- **No dark patterns:** no commission-driven rankings, forced subscriptions, or manipulative reminders.
 
-- Accuracy and transparency before automation.
-- Tank-specific context; never imply one universal safe range fits every species and setup.
-- User control over reminders and data.
-- Private by default, minimal data collection.
-- Educational guidance, not veterinary diagnosis.
-- Build a dependable journal before adding social, marketplace, or AI features.
+## Current MVP functionality
+- Create and manage freshwater / planted tank profiles.
+- Store tank details locally on the device.
+- Record pH, ammonia, nitrite, nitrate, temperature, and notes.
+- Browse a tank-specific chronological water journal.
+- Create and complete personal care tasks.
+- Switch between multiple tanks.
+- Archive tanks without deleting their local records.
 
-## MVP scope
+## Technology
+- React Native + Expo SDK 54
+- TypeScript + Expo Router
+- AsyncStorage for local MVP persistence
+- GitHub Actions for TypeScript checks
 
-1. Tank profiles (volume, units, tank type, setup date, optional photo).
-2. Water test logs (pH, ammonia, nitrite, nitrate, temperature).
-3. Historical readings and trends.
-4. Maintenance tasks and local reminders.
-5. Livestock and plant inventory with notes.
-6. Context-aware educational flags with transparent explanations.
-7. Exportable tank summary.
-
-## Repository
-
-- `docs/` — product, architecture, data, safety, privacy, and delivery documents.
-- `src/` — application source.
-- `app/` — Expo Router routes.
-- `assets/` — app assets.
-
-## Local development
-
+## Run locally
 Requirements: Node.js LTS and npm.
 
 ```bash
@@ -41,12 +35,20 @@ npm install
 npx expo start
 ```
 
-Use Expo Go to preview on a compatible phone. The app scaffold is being established; backend, authentication, cloud sync, subscriptions, and production notifications are intentionally not configured yet.
+Use Expo Go on a compatible phone to preview the app. To run the static TypeScript check:
 
-## Important safety note
+```bash
+npm run typecheck
+```
 
-Tankmate must not present generic thresholds as a guarantee of safety. Interpretation depends on species, life stage, freshwater system, test method, temperature, pH, acclimation, and tank maturity. Any warning shown in the MVP is educational and should explain its assumptions and uncertainty.
+## Current limitations
+This is an early interactive MVP, not a production release. It has not yet been verified with a successful Android/iOS build in this environment. Local data is not backed up or synced. Tank photo uploads, livestock and plant inventory, charts, flexible reminders, notifications, export/restore, authentication, and cloud sync are still planned.
+
+## Aquarium safety
+Tankmate is an organisational and educational tool, not a fish-health diagnosis or veterinary service. It does not apply one universal safe range to every aquarium. Users should follow the instructions for their test kit and consult qualified aquatic professionals or experienced, reputable specialists when they have concerns about fish health.
+
+## Privacy and secrets
+Do not commit credentials, signing keys, private user data, or production exports. No backend secrets are required by the current app.
 
 ## License
-
-No license has been selected yet. Until one is added, all rights are reserved by the repository owner.
+No license has been selected. Until one is added, all rights are reserved by the repository owner.
