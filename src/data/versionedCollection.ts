@@ -1,0 +1,62 @@
+export type VersionedCollection<T> = {
+  version: number;
+  items: T[];
+};
+
+export type KeyValueStorage = {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+};
+
+/**
+ * Parse and validate a versioned local collection without mutating storage.
+ * Invalid or future-version data is rejected and left untouched.
+ */
+export function parseVersionedCollection<T extends { id: string }>(
+  raw: string | null,
+  expectedVersion: number,
+  isValidItem: (value: unknown) => value is T,
+  label: string
+): VersionedCollection<T> {
+  if (raw === null) return { version: expectedVersion, items: [] };
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error(`Your saved ${label} data is not valid JSON. The original data has been left untouched.`);
+  }
+
+  if (typeof parsed !== "object" || parsed === null ||
+      !("version" in parsed) || !("items" in parsed) ||
+      typeof parsed.version !== "number" || !Array.isArray(parsed.items)) {
+    throw new Error(`Your saved ${label} data has an unsupported format. The original data has been left untouched.`);
+  }
+  if (parsed.version !== expectedVersion) {
+    throw new Error(`Your saved ${label} data needs a migration before it can be opened. The original data has been left untouched.`);
+  }
+
+  const items: unknown[] = parsed.items;
+  const ids = items.map((item) =>
+    typeof item === "object" && item !== null && "id" in item ? item.id : undefined
+  );
+  if (ids.some((id) => typeof id !== "string" || id.length === 0) ||
+      new Set(ids).size !== ids.length || !items.every(isValidItem)) {
+    throw new Error(`Your saved ${label} data contains invalid or duplicate records. The original data has been left untouched.`);
+  }
+
+  return parsed as VersionedCollection<T>;
+}
+
+export async function writeVersionedCollection<T>(
+  storage: KeyValueStorage,
+  key: string,
+  collection: VersionedCollection<T>,
+  label: string
+): Promise<void> {
+  try {
+    await storage.setItem(key, JSON.stringify(collection));
+  } catch {
+    throw new Error(`Your ${label} could not be saved. Check available device storage and try again.`);
+  }
+}
