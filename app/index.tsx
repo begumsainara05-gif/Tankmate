@@ -8,12 +8,13 @@ import { colors, radius, spacing } from "@/theme";
 import { tankRepository } from "@/data/tankRepository";
 import { waterTestRepository } from "@/data/waterTestRepository";
 import { maintenanceRepository } from "@/data/maintenanceRepository";
+import { inventoryRepository } from "@/data/inventoryRepository";
 import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
-import type { MaintenanceTask, Tank, WaterTest } from "@/domain/types";
+import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "@/domain/types";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks";
-type ModalKind = "tank" | "test" | "task" | null;
+type ModalKind = "tank" | "test" | "task" | "life" | null;
 const today = () => new Date().toISOString();
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
 const formatDate = (value: string) => new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -27,6 +28,7 @@ export default function HomeScreen() {
   const [archivedTanks, setArchivedTanks] = useState<Tank[]>([]);
   const [tests, setTests] = useState<WaterTest[]>([]);
   const [tasks, setTasks] = useState<MaintenanceTask[]>([]);
+  const [inventory, setInventory] = useState<TankLifeEntry[]>([]);
   const [activeTankId, setActiveTankId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -44,6 +46,10 @@ export default function HomeScreen() {
   const [temperature, setTemperature] = useState("");
   const [testNotes, setTestNotes] = useState("");
   const [taskTitle, setTaskTitle] = useState("");
+  const [lifeKind, setLifeKind] = useState<"livestock" | "plant">("livestock");
+  const [lifeName, setLifeName] = useState("");
+  const [lifeQuantity, setLifeQuantity] = useState("1");
+  const [lifeNotes, setLifeNotes] = useState("");
 
   const activeTank = useMemo(
     () => tanks.find((tank) => tank.id === activeTankId) ?? tanks[0] ?? null,
@@ -62,15 +68,18 @@ export default function HomeScreen() {
       const chosen = savedTanks.find((tank) => tank.id === (preferredTankId ?? activeTankId)) ?? savedTanks[0] ?? null;
       setActiveTankId(chosen?.id ?? null);
       if (chosen) {
-        const [savedTests, savedTasks] = await Promise.all([
+        const [savedTests, savedTasks, savedInventory] = await Promise.all([
           waterTestRepository.listForTank(chosen.id),
-          maintenanceRepository.listForTank(chosen.id)
+          maintenanceRepository.listForTank(chosen.id),
+          inventoryRepository.listForTank(chosen.id)
         ]);
         setTests(savedTests);
         setTasks(savedTasks);
+        setInventory(savedInventory);
       } else {
         setTests([]);
         setTasks([]);
+        setInventory([]);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong while loading your aquarium.");
@@ -84,12 +93,14 @@ export default function HomeScreen() {
   const selectTank = async (tank: Tank) => {
     setActiveTankId(tank.id);
     try {
-      const [savedTests, savedTasks] = await Promise.all([
+      const [savedTests, savedTasks, savedInventory] = await Promise.all([
         waterTestRepository.listForTank(tank.id),
-        maintenanceRepository.listForTank(tank.id)
+        maintenanceRepository.listForTank(tank.id),
+        inventoryRepository.listForTank(tank.id)
       ]);
       setTests(savedTests);
       setTasks(savedTasks);
+      setInventory(savedInventory);
       setTab("Overview");
     } catch (e) {
       Alert.alert("Couldn't open this tank", e instanceof Error ? e.message : "Please try again.");
@@ -203,6 +214,30 @@ export default function HomeScreen() {
       setTab("Journal");
     } catch (e) {
       Alert.alert("Couldn't save test", e instanceof Error ? e.message : "Please try again.");
+    } finally { setSaving(false); }
+  };
+
+  const saveLifeEntry = async () => {
+    if (!activeTank) return;
+    const quantity = Number(lifeQuantity);
+    if (!lifeName.trim() || !Number.isInteger(quantity) || quantity < 1) {
+      Alert.alert("Check this entry", "Add a name and a whole-number quantity of at least 1.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const entry: TankLifeEntry = {
+        id: makeId(), tankId: activeTank.id, kind: lifeKind,
+        name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined,
+        createdAt: today()
+      };
+      await inventoryRepository.create(entry);
+      setLifeName(""); setLifeQuantity("1"); setLifeNotes("");
+      setModal(null);
+      await refresh(activeTank.id);
+      setTab("Overview");
+    } catch (e) {
+      Alert.alert("Couldn't save entry", e instanceof Error ? e.message : "Please try again.");
     } finally { setSaving(false); }
   };
 
@@ -320,6 +355,8 @@ export default function HomeScreen() {
                 <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>On your care list</Text><Text style={styles.sectionHint}>A gentle nudge, not a rigid rule</Text></View><Pressable onPress={() => setTab("Care")}><Text style={styles.textLink}>See all <Ionicons name="arrow-forward" size={11}/></Text></Pressable></View>
                 {tasks.filter((task) => !task.completedAt).slice(0,2).map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)}/>)}
                 {tasks.filter((task) => !task.completedAt).length === 0 && <View style={styles.emptyInline}><Ionicons name="checkmark-circle-outline" size={20} color={colors.forest}/><Text style={styles.emptyInlineText}>No pending tasks. Add a routine when you're ready.</Text></View>}
+                <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Life in this tank</Text><Text style={styles.sectionHint}>Keep track of your fish and plants</Text></View><Pressable onPress={() => openModal("life")}><Text style={styles.textLink}>+ Add entry</Text></Pressable></View>
+                {inventory.length === 0 ? <View style={styles.emptyInline}><Ionicons name="leaf-outline" size={19} color={colors.forest}/><Text style={styles.emptyInlineText}>Add fish or plants to keep a simple inventory.</Text></View> : inventory.map((entry) => <View key={entry.id} style={styles.lifeRow}><View style={styles.lifeIcon}><Ionicons name={entry.kind === "plant" ? "leaf-outline" : "fish-outline"} size={17} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.taskName}>{entry.name}</Text><Text style={styles.taskDue}>{entry.kind === "plant" ? "Plant" : "Livestock"} · Quantity {entry.quantity}{entry.notes ? " · " + entry.notes : ""}</Text></View></View>)}
                 <View style={styles.trustNote}><Ionicons name="shield-checkmark-outline" size={18} color={colors.gold}/><Text style={styles.trustText}>Tankmate keeps your records organised. A reading alone cannot confirm that every fish is safe or healthy.</Text></View>
               </>
             ) : (
@@ -363,7 +400,7 @@ export default function HomeScreen() {
           <Pressable style={styles.modalScrim} onPress={() => setModal(null)}/>
           <View style={styles.modalSheet}>
             <View style={styles.sheetHandle}/>
-            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? editingTankId ? "Edit aquarium" : "Add an aquarium" : modal === "test" ? "Record water test" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to keep your records accurate." : modal === "test" ? "Enter only the values you actually tested." : "Choose a reminder that matters to your tank."}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton}><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
+            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? editingTankId ? "Edit aquarium" : "Add an aquarium" : modal === "test" ? "Record water test" : modal === "life" ? "Add life to your tank" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to keep your records accurate." : modal === "test" ? "Enter only the values you actually tested." : modal === "life" ? "Keep a simple record of fish or plants." : "Choose a reminder that matters to your tank."}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton}><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:20}}>
               {modal === "tank" && <>
                 <Field label="Tank name" value={tankName} onChangeText={setTankName} placeholder="e.g. Living room aquascape"/>
@@ -384,6 +421,13 @@ export default function HomeScreen() {
                 <Field label="Temperature (°C)" value={temperature} onChangeText={setTemperature} placeholder="Optional" keyboardType="decimal-pad"/>
                 <Field label="Notes (optional)" value={testNotes} onChangeText={setTestNotes} placeholder="Test kit, observations…" multiline/>
                 <PrimaryButton title="Save water test" loading={saving} onPress={() => void saveTest()}/>
+              </>}
+              {modal === "life" && <>
+                <Text style={styles.fieldLabel}>What are you adding?</Text><View style={styles.choiceRow}><Choice label="Fish / livestock" active={lifeKind === "livestock"} onPress={() => setLifeKind("livestock")}/><Choice label="Plant" active={lifeKind === "plant"} onPress={() => setLifeKind("plant")}/></View>
+                <Field label={lifeKind === "plant" ? "Plant name" : "Common fish / livestock name"} value={lifeName} onChangeText={setLifeName} placeholder={lifeKind === "plant" ? "e.g. Java fern" : "e.g. Neon tetra"}/>
+                <Field label="Quantity" value={lifeQuantity} onChangeText={setLifeQuantity} placeholder="1" keyboardType="decimal-pad"/>
+                <Field label="Notes (optional)" value={lifeNotes} onChangeText={setLifeNotes} placeholder="Variety, added date, observations…" multiline/>
+                <PrimaryButton title="Save to tank" loading={saving} onPress={() => void saveLifeEntry()}/>
               </>}
               {modal === "task" && <>
                 <Field label="What would you like to remember?" value={taskTitle} onChangeText={setTaskTitle} placeholder="e.g. Check filter flow"/>
@@ -481,6 +525,8 @@ const styles = StyleSheet.create({
   historyNotes:{fontSize:10,color:colors.muted,marginTop:10,lineHeight:15},
   disclaimer:{fontSize:10,lineHeight:15,color:colors.muted,marginTop:14,paddingHorizontal:3},
   taskRow:{flexDirection:"row",alignItems:"center",gap:11,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.lg,padding:13,marginBottom:9},
+  lifeRow:{flexDirection:"row",alignItems:"center",gap:10,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.lg,padding:11,marginBottom:8},
+  lifeIcon:{width:34,height:34,borderRadius:11,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
   taskCheck:{width:27,height:27,borderRadius:9,borderWidth:1.4,borderColor:colors.border,alignItems:"center",justifyContent:"center"},
   taskCheckDone:{backgroundColor:colors.forest,borderColor:colors.forest},
   taskName:{fontSize:12,fontWeight:"700",color:colors.ink},
