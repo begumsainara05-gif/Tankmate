@@ -8,10 +8,10 @@
 - [ ] Add automated formatting and lint checks.
 
 ## Phase 1 — reliable local MVP
-- [ ] Tank create/edit/archive flows.
+- [x] Tank create flow and local list; [ ] edit/archive UI flows.
 - [ ] Typed domain models and input validation.
 - [ ] Water-test entry and chronological journal.
-- [ ] Local persistence and migration strategy.
+- [x] Versioned local persistence repositories; [ ] formal migration tests.
 - [ ] Livestock and plant inventory.
 - [ ] Maintenance task CRUD and completion history.
 - [ ] Unit tests for validation and date logic.
