@@ -1,0 +1,37 @@
+export type TankType = "freshwater" | "planted";
+
+export type Tank = {
+  id: string;
+  name: string;
+  volumeValue: number;
+  volumeUnit: "L" | "US_GAL";
+  type: TankType;
+  setupDate: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+  archivedAt?: string;
+};
+
+export type WaterTest = {
+  id: string;
+  tankId: string;
+  testedAt: string;
+  ph?: number;
+  ammoniaMgL?: number;
+  nitriteMgL?: number;
+  nitrateMgL?: number;
+  temperatureC?: number;
+  notes?: string;
+  createdAt: string;
+};
+
+export type MaintenanceTask = {
+  id: string;
+  tankId: string;
+  title: string;
+  category: "water_change" | "filter" | "fertilizer" | "testing" | "other";
+  dueAt: string;
+  completedAt?: string;
+  notes?: string;
+};
