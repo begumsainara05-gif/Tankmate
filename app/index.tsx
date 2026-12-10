@@ -22,6 +22,7 @@ const displayValue = (value?: number, unit = "") => value === undefined ? "—" 
 export default function HomeScreen() {
   const [tab, setTab] = useState<Tab>("Overview");
   const [modal, setModal] = useState<ModalKind>(null);
+  const [editingTankId, setEditingTankId] = useState<string | null>(null);
   const [tanks, setTanks] = useState<Tank[]>([]);
   const [tests, setTests] = useState<WaterTest[]>([]);
   const [tasks, setTasks] = useState<MaintenanceTask[]>([]);
@@ -92,7 +93,42 @@ export default function HomeScreen() {
 
   const openModal = (kind: ModalKind) => {
     setError("");
+    if (kind === "tank") {
+      setEditingTankId(null);
+      setTankName("");
+      setVolume("60");
+      setVolumeUnit("L");
+      setTankType("planted");
+      setSetupDate(new Date().toISOString().slice(0,10));
+    }
     setModal(kind);
+  };
+
+  const openTankEditor = (tank: Tank) => {
+    setEditingTankId(tank.id);
+    setTankName(tank.name);
+    setVolume(String(tank.volumeValue));
+    setVolumeUnit(tank.volumeUnit);
+    setTankType(tank.type);
+    setSetupDate(tank.setupDate);
+    setModal("tank");
+  };
+
+  const archiveTank = () => {
+    if (!editingTankId) return;
+    Alert.alert("Archive this aquarium?", "Its records will remain saved on this device, but it will no longer appear in your active tank list.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Archive tank", style: "destructive", onPress: async () => {
+        try {
+          await tankRepository.archive(editingTankId, today());
+          setEditingTankId(null);
+          setModal(null);
+          await refresh();
+        } catch (e) {
+          Alert.alert("Couldn't archive tank", e instanceof Error ? e.message : "Please try again.");
+        }
+      }}
+    ]);
   };
 
   const saveTank = async () => {
@@ -111,12 +147,13 @@ export default function HomeScreen() {
     setSaving(true);
     try {
       const stamp = today();
-      const tank: Tank = {
-        id: makeId(), ...draft, name: draft.name.trim(),
-        createdAt: stamp, updatedAt: stamp
-      };
-      await tankRepository.create(tank);
-      setTankName("");
+      const existing = editingTankId ? tanks.find((item) => item.id === editingTankId) : undefined;
+      const tank: Tank = existing
+        ? { ...existing, ...draft, name: draft.name.trim(), updatedAt: stamp }
+        : { id: makeId(), ...draft, name: draft.name.trim(), createdAt: stamp, updatedAt: stamp };
+      if (existing) await tankRepository.update(tank);
+      else await tankRepository.create(tank);
+      setEditingTankId(null);
       setModal(null);
       setActiveTankId(tank.id);
       await refresh(tank.id);
@@ -244,7 +281,7 @@ export default function HomeScreen() {
                   <View style={styles.heroDetails}>
                     <View style={styles.rowBetween}>
                       <View style={{ flex: 1 }}><Text style={styles.tankName}>{activeTank.name}</Text><Text style={styles.tankMeta}>{activeTank.volumeValue} {activeTank.volumeUnit === "L" ? "litres" : "US gallons"} · Since {formatDate(activeTank.setupDate)}</Text></View>
-                      <Pressable onPress={() => setTab("My tanks")} style={styles.roundAction}><Ionicons name="ellipsis-horizontal" size={19} color={colors.ink}/></Pressable>
+                      <Pressable onPress={() => openTankEditor(activeTank)} style={styles.roundAction} accessibilityLabel="Edit aquarium"><Ionicons name="pencil-outline" size={17} color={colors.ink}/></Pressable>
                     </View>
                     <View style={styles.heroDivider}/>
                     <View style={styles.rowBetween}>
@@ -294,7 +331,7 @@ export default function HomeScreen() {
         {tab === "My tanks" && (
           <>
             <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color="#fff"/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></View>
-            {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <Pressable key={tank.id} onPress={() => void selectTank(tank)} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"} · {tank.type === "planted" ? "Planted" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable>)}
+            {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"} · {tank.type === "planted" ? "Planted" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityLabel="Edit tank"><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
             <View style={styles.trustNote}><Ionicons name="lock-closed-outline" size={17} color={colors.gold}/><Text style={styles.trustText}>Your tank records are stored locally on this device in this MVP. They are not synced to an account or cloud.</Text></View>
           </>
         )}
@@ -309,7 +346,7 @@ export default function HomeScreen() {
           <Pressable style={styles.modalScrim} onPress={() => setModal(null)}/>
           <View style={styles.modalSheet}>
             <View style={styles.sheetHandle}/>
-            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? "Add an aquarium" : modal === "test" ? "Record water test" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to make it yours." : modal === "test" ? "Enter only the values you actually tested." : "Choose a reminder that matters to your tank."}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton}><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
+            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? editingTankId ? "Edit aquarium" : "Add an aquarium" : modal === "test" ? "Record water test" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to keep your records accurate." : modal === "test" ? "Enter only the values you actually tested." : "Choose a reminder that matters to your tank."}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton}><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:20}}>
               {modal === "tank" && <>
                 <Field label="Tank name" value={tankName} onChangeText={setTankName} placeholder="e.g. Living room aquascape"/>
@@ -318,7 +355,8 @@ export default function HomeScreen() {
                 <Text style={styles.fieldLabel}>Aquarium type</Text><View style={styles.choiceRow}><Choice label="Planted" active={tankType === "planted"} onPress={() => setTankType("planted")}/><Choice label="Freshwater" active={tankType === "freshwater"} onPress={() => setTankType("freshwater")}/></View>
                 <Field label="Setup date (YYYY-MM-DD)" value={setupDate} onChangeText={setSetupDate} placeholder="2026-01-15"/>
                 <Text style={styles.helperText}>You can add livestock, plants and photos in a later step. Tank details stay on this device for now.</Text>
-                <PrimaryButton title="Save aquarium" loading={saving} onPress={() => void saveTank()}/>
+                <PrimaryButton title={editingTankId ? "Save changes" : "Save aquarium"} loading={saving} onPress={() => void saveTank()}/>
+                {editingTankId && <Pressable onPress={archiveTank} style={styles.archiveButton}><Text style={styles.archiveButtonText}>Archive this aquarium</Text></Pressable>}
               </>}
               {modal === "test" && <>
                 <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Use the result and unit from your test kit. Leave anything you did not test blank.</Text></View>
@@ -436,6 +474,9 @@ const styles = StyleSheet.create({
   tankListIcon:{width:40,height:40,borderRadius:13,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
   tankListName:{fontSize:13,fontWeight:"700",color:colors.ink},
   tankListMeta:{fontSize:10,color:colors.muted,marginTop:4},
+  editTankButton:{width:34,height:34,borderRadius:11,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center",marginLeft:8},
+  archiveButton:{alignItems:"center",paddingVertical:13,marginTop:5},
+  archiveButtonText:{fontSize:11,fontWeight:"700",color:colors.danger},
   errorBox:{marginHorizontal:spacing.lg,marginBottom:10,backgroundColor:"#FBECE9",borderRadius:12,padding:11,flexDirection:"row",alignItems:"center",gap:8},
   errorText:{fontSize:10,color:colors.danger,flex:1},
   muted:{color:colors.muted,fontSize:12},
