@@ -44,7 +44,7 @@ npm run typecheck
 ```
 
 ## Current limitations
-This is an early interactive MVP, not a production release. It has not yet been verified with a successful Android/iOS build in this environment. Local data is not backed up or synced. Tank photo uploads, inventory editing beyond removal, flexible reminders, notifications, export/backup, authentication, and cloud sync are still planned.
+This is an early interactive MVP, not a production release. The TypeScript check and Android JavaScript bundle export have passed in CI; a signed Android install package, iOS build, and on-device runtime test are not yet verified. Local data is not backed up or synced. Tank photo uploads, inventory editing beyond removal, flexible reminders, notifications, export/backup, authentication, and cloud sync are still planned.
 
 ## Aquarium safety
 Tankmate is an organisational and educational tool, not a fish-health diagnosis or veterinary service. It does not apply one universal safe range to every aquarium. Users should follow the instructions for their test kit and consult qualified aquatic professionals or experienced, reputable specialists when they have concerns about fish health.
