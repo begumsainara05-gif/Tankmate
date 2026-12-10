@@ -18,7 +18,8 @@
 - [x] Edit and delete water-test records.
 - [x] Create, edit/reschedule, complete, and delete care tasks; [ ] flexible recurrence.
 - [x] Basic livestock and plant inventory, including edit and delete.
-- [ ] Automated domain and persistence tests.
+- [x] Automated backup schema and integrity validation tests in CI.
+- [ ] Broader domain and persistence tests.
 - [ ] Verify Android/iOS builds and resolve all runtime issues.
 
 ## Phase 2 — insight and daily usefulness
