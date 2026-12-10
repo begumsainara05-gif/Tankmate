@@ -1,154 +1,461 @@
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  SafeAreaView, ScrollView, View, Text, Pressable, StyleSheet
+  ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform,
+  Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, radius, spacing } from "@/theme";
+import { tankRepository } from "@/data/tankRepository";
+import { waterTestRepository } from "@/data/waterTestRepository";
+import { maintenanceRepository } from "@/data/maintenanceRepository";
+import { validateTankDraft } from "@/domain/tankValidation";
+import { validateWaterTest } from "@/domain/measurements";
+import type { MaintenanceTask, Tank, WaterTest } from "@/domain/types";
 
-const readings = [
-  { label: "pH", value: "7.2", unit: "", note: "Last tested today", icon: "water-outline" as const },
-  { label: "Ammonia", value: "0", unit: "mg/L", note: "Last tested today", icon: "flask-outline" as const },
-  { label: "Nitrite", value: "0", unit: "mg/L", note: "Last tested today", icon: "analytics-outline" as const },
-  { label: "Nitrate", value: "15", unit: "mg/L", note: "Last tested today", icon: "leaf-outline" as const }
-];
+type Tab = "Overview" | "Journal" | "Care" | "My tanks";
+type ModalKind = "tank" | "test" | "task" | null;
+const today = () => new Date().toISOString();
+const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+const formatDate = (value: string) => new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const displayValue = (value?: number, unit = "") => value === undefined ? "—" : `${value}${unit ? ` ${unit}` : ""}`;
 
 export default function HomeScreen() {
-  const [selectedTab, setSelectedTab] = useState("Overview");
+  const [tab, setTab] = useState<Tab>("Overview");
+  const [modal, setModal] = useState<ModalKind>(null);
+  const [tanks, setTanks] = useState<Tank[]>([]);
+  const [tests, setTests] = useState<WaterTest[]>([]);
+  const [tasks, setTasks] = useState<MaintenanceTask[]>([]);
+  const [activeTankId, setActiveTankId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const [tankName, setTankName] = useState("");
+  const [volume, setVolume] = useState("60");
+  const [volumeUnit, setVolumeUnit] = useState<"L" | "US_GAL">("L");
+  const [tankType, setTankType] = useState<"freshwater" | "planted">("planted");
+  const [setupDate, setSetupDate] = useState(new Date().toISOString().slice(0,10));
+  const [ph, setPh] = useState("");
+  const [ammonia, setAmmonia] = useState("");
+  const [nitrite, setNitrite] = useState("");
+  const [nitrate, setNitrate] = useState("");
+  const [temperature, setTemperature] = useState("");
+  const [testNotes, setTestNotes] = useState("");
+  const [taskTitle, setTaskTitle] = useState("");
+
+  const activeTank = useMemo(
+    () => tanks.find((tank) => tank.id === activeTankId) ?? tanks[0] ?? null,
+    [tanks, activeTankId]
+  );
+
+  const refresh = useCallback(async () => {
+    try {
+      setError("");
+      const savedTanks = await tankRepository.list();
+      setTanks(savedTanks);
+      const chosen = savedTanks.find((tank) => tank.id === activeTankId) ?? savedTanks[0] ?? null;
+      setActiveTankId(chosen?.id ?? null);
+      if (chosen) {
+        const [savedTests, savedTasks] = await Promise.all([
+          waterTestRepository.listForTank(chosen.id),
+          maintenanceRepository.listForTank(chosen.id)
+        ]);
+        setTests(savedTests);
+        setTasks(savedTasks);
+      } else {
+        setTests([]);
+        setTasks([]);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong while loading your aquarium.");
+    } finally {
+      setLoading(false);
+    }
+  }, [activeTankId]);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  const selectTank = async (tank: Tank) => {
+    setActiveTankId(tank.id);
+    try {
+      const [savedTests, savedTasks] = await Promise.all([
+        waterTestRepository.listForTank(tank.id),
+        maintenanceRepository.listForTank(tank.id)
+      ]);
+      setTests(savedTests);
+      setTasks(savedTasks);
+      setTab("Overview");
+    } catch (e) {
+      Alert.alert("Couldn't open this tank", e instanceof Error ? e.message : "Please try again.");
+    }
+  };
+
+  const openModal = (kind: ModalKind) => {
+    setError("");
+    setModal(kind);
+  };
+
+  const saveTank = async () => {
+    const draft = {
+      name: tankName,
+      volumeValue: Number(volume),
+      volumeUnit,
+      type: tankType,
+      setupDate
+    };
+    const issues = validateTankDraft(draft);
+    if (issues.length) {
+      Alert.alert("Check your tank details", issues[0].message);
+      return;
+    }
+    setSaving(true);
+    try {
+      const stamp = today();
+      const tank: Tank = {
+        id: makeId(), ...draft, name: draft.name.trim(),
+        createdAt: stamp, updatedAt: stamp
+      };
+      await tankRepository.create(tank);
+      setTankName("");
+      setModal(null);
+      setActiveTankId(tank.id);
+      await refresh();
+      setTab("Overview");
+    } catch (e) {
+      Alert.alert("Couldn't save tank", e instanceof Error ? e.message : "Please try again.");
+    } finally { setSaving(false); }
+  };
+
+  const saveTest = async () => {
+    if (!activeTank) return;
+    const optionalNumber = (value: string) => value.trim() === "" ? undefined : Number(value);
+    const draft = {
+      testedAt: today(),
+      ph: optionalNumber(ph),
+      ammoniaMgL: optionalNumber(ammonia),
+      nitriteMgL: optionalNumber(nitrite),
+      nitrateMgL: optionalNumber(nitrate),
+      temperatureC: optionalNumber(temperature),
+      notes: testNotes.trim() || undefined
+    };
+    if ([ph, ammonia, nitrite, nitrate, temperature].some((v) => v.trim() !== "" && !Number.isFinite(Number(v)))) {
+      Alert.alert("Check your readings", "Each measurement must be a valid number. Leave fields blank if you did not test them.");
+      return;
+    }
+    const issues = validateWaterTest(draft);
+    if (issues.length) {
+      Alert.alert("Check your readings", issues[0].message);
+      return;
+    }
+    if ([ph, ammonia, nitrite, nitrate, temperature].every((v) => v.trim() === "")) {
+      Alert.alert("No readings entered", "Add at least one measurement to save this test.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const test: WaterTest = { id: makeId(), tankId: activeTank.id, ...draft, createdAt: today() };
+      await waterTestRepository.create(test);
+      setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setTestNotes("");
+      setModal(null);
+      await refresh();
+      setTab("Journal");
+    } catch (e) {
+      Alert.alert("Couldn't save test", e instanceof Error ? e.message : "Please try again.");
+    } finally { setSaving(false); }
+  };
+
+  const saveTask = async () => {
+    if (!activeTank) return;
+    if (!taskTitle.trim()) {
+      Alert.alert("Add a task name", "For example, clean the filter or test the water.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const due = new Date();
+      due.setDate(due.getDate() + 1);
+      const task: MaintenanceTask = {
+        id: makeId(), tankId: activeTank.id, title: taskTitle.trim(),
+        category: "other", dueAt: due.toISOString()
+      };
+      await maintenanceRepository.create(task);
+      setTaskTitle("");
+      setModal(null);
+      await refresh();
+      setTab("Care");
+    } catch (e) {
+      Alert.alert("Couldn't save task", e instanceof Error ? e.message : "Please try again.");
+    } finally { setSaving(false); }
+  };
+
+  const toggleTask = async (task: MaintenanceTask) => {
+    try {
+      await maintenanceRepository.update({
+        ...task,
+        completedAt: task.completedAt ? undefined : today()
+      });
+      await refresh();
+    } catch (e) {
+      Alert.alert("Couldn't update task", e instanceof Error ? e.message : "Please try again.");
+    }
+  };
+
+  const latest = tests[0];
+  const tabs: { label: Tab; icon: keyof typeof Ionicons.glyphMap }[] = [
+    { label: "Overview", icon: "grid-outline" },
+    { label: "Journal", icon: "book-outline" },
+    { label: "Care", icon: "calendar-outline" },
+    { label: "My tanks", icon: "fish-outline" }
+  ];
+
+  if (loading) {
+    return <SafeAreaView style={styles.safe}><View style={styles.loading}><ActivityIndicator size="large" color={colors.forest} /><Text style={styles.muted}>Getting your tanks ready…</Text></View></SafeAreaView>;
+  }
+
   return (
     <SafeAreaView style={styles.safe}>
+      <View style={styles.appHeader}>
+        <View>
+          <Text style={styles.eyebrow}>A CALMER WAY TO CARE</Text>
+          <Text style={styles.brand}>tankmate<Text style={styles.period}>.</Text></Text>
+        </View>
+        <View style={styles.headerMark}><Ionicons name="water" size={20} color={colors.forest} /></View>
+      </View>
+
+      <View style={styles.pageIntro}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.heading}>{tab === "Overview" ? "Your little ecosystem." : tab === "Journal" ? "The water journal." : tab === "Care" ? "Care, made mindful." : "Your aquariums."}</Text>
+          <Text style={styles.subheading}>{tab === "Overview" ? "Small observations. Better care." : tab === "Journal" ? "A clear history of what you've measured." : tab === "Care" ? "Keep the little routines on track." : "Every tank has its own story."}</Text>
+        </View>
+        {activeTank && <View style={styles.activeBadge}><View style={styles.activeDot}/><Text style={styles.activeBadgeText}>LOCAL</Text></View>}
+      </View>
+
+      {!!error && <Pressable onPress={() => void refresh()} style={styles.errorBox}><Ionicons name="alert-circle-outline" size={18} color={colors.danger}/><Text style={styles.errorText}>{error}  Tap to retry.</Text></Pressable>}
+
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.topbar}>
-          <View>
-            <Text style={styles.eyebrow}>YOUR AQUARIUM COMPANION</Text>
-            <Text style={styles.brand}>tankmate<Text style={styles.period}>.</Text></Text>
-          </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Notifications" style={styles.iconButton}>
-            <Ionicons name="notifications-outline" size={21} color={colors.ink} />
-          </Pressable>
-        </View>
+        {tab === "Overview" && (
+          <>
+            {activeTank ? (
+              <>
+                <View style={styles.heroCard}>
+                  <View style={styles.heroVisual}>
+                    <View style={styles.heroGlow}/><Ionicons name="leaf" size={27} color="#D3E8D9"/><Text style={styles.heroCaption}>{activeTank.type === "planted" ? "PLANTED FRESHWATER" : "FRESHWATER AQUARIUM"}</Text>
+                  </View>
+                  <View style={styles.heroDetails}>
+                    <View style={styles.rowBetween}>
+                      <View style={{ flex: 1 }}><Text style={styles.tankName}>{activeTank.name}</Text><Text style={styles.tankMeta}>{activeTank.volumeValue} {activeTank.volumeUnit === "L" ? "litres" : "US gallons"} · Since {formatDate(activeTank.setupDate)}</Text></View>
+                      <Pressable onPress={() => setTab("My tanks")} style={styles.roundAction}><Ionicons name="ellipsis-horizontal" size={19} color={colors.ink}/></Pressable>
+                    </View>
+                    <View style={styles.heroDivider}/>
+                    <View style={styles.rowBetween}>
+                      <Text style={styles.subtleLabel}>{latest ? `Last water log · ${formatDate(latest.testedAt)}` : "No water tests logged yet"}</Text>
+                      <Pressable onPress={() => openModal("test")} style={styles.inlineAction}><Ionicons name="add" size={15} color={colors.forest}/><Text style={styles.inlineActionText}>Log test</Text></Pressable>
+                    </View>
+                  </View>
+                </View>
 
-        <View style={styles.greetingRow}>
-          <View>
-            <Text style={styles.heading}>Good morning</Text>
-            <Text style={styles.subheading}>A little care goes a long way.</Text>
-          </View>
-          <View style={styles.avatar}><Ionicons name="person-outline" size={20} color={colors.forest} /></View>
-        </View>
+                <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Water snapshot</Text><Text style={styles.sectionHint}>{latest ? "Your latest recorded readings" : "Your readings will appear here"}</Text></View><Pressable onPress={() => setTab("Journal")}><Text style={styles.textLink}>Journal <Ionicons name="arrow-forward" size={11}/></Text></Pressable></View>
+                <View style={styles.readingGrid}>
+                  {[
+                    { label: "pH", value: displayValue(latest?.ph), icon: "water-outline" as const },
+                    { label: "Ammonia", value: displayValue(latest?.ammoniaMgL, "mg/L"), icon: "flask-outline" as const },
+                    { label: "Nitrite", value: displayValue(latest?.nitriteMgL, "mg/L"), icon: "analytics-outline" as const },
+                    { label: "Nitrate", value: displayValue(latest?.nitrateMgL, "mg/L"), icon: "leaf-outline" as const }
+                  ].map((item) => <View key={item.label} style={styles.metricCard}><View style={styles.metricTop}><View style={styles.metricIcon}><Ionicons name={item.icon} size={16} color={colors.forest}/></View><Text style={styles.metricLabel}>{item.label}</Text></View><Text style={styles.metricValue}>{item.value}</Text><Text style={styles.metricNote}>{latest ? "Latest saved value" : "Not recorded"}</Text></View>)}
+                </View>
 
-        <View style={styles.tankCard}>
-          <View style={styles.tankImage}>
-            <Ionicons name="water" size={42} color="#B7D7C7" />
-            <View style={styles.imagePill}><Text style={styles.imagePillText}>FRESHWATER</Text></View>
-          </View>
-          <View style={styles.tankInfo}>
-            <View style={styles.tankTitleRow}>
-              <View><Text style={styles.tankName}>My planted tank</Text><Text style={styles.tankMeta}>60 L  ·  Established tank</Text></View>
-              <Ionicons name="ellipsis-horizontal" size={21} color={colors.muted} />
-            </View>
-            <View style={styles.tankFooter}>
-              <View style={styles.statusDot} />
-              <Text style={styles.statusText}>Your latest log is up to date</Text>
-              <Text style={styles.tankAge}>Demo</Text>
-            </View>
-          </View>
-        </View>
+                <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>On your care list</Text><Text style={styles.sectionHint}>A gentle nudge, not a rigid rule</Text></View><Pressable onPress={() => setTab("Care")}><Text style={styles.textLink}>See all <Ionicons name="arrow-forward" size={11}/></Text></Pressable></View>
+                {tasks.filter((task) => !task.completedAt).slice(0,2).map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)}/>)}
+                {tasks.filter((task) => !task.completedAt).length === 0 && <View style={styles.emptyInline}><Ionicons name="checkmark-circle-outline" size={20} color={colors.forest}/><Text style={styles.emptyInlineText}>No pending tasks. Add a routine when you're ready.</Text></View>}
+                <View style={styles.trustNote}><Ionicons name="shield-checkmark-outline" size={18} color={colors.gold}/><Text style={styles.trustText}>Tankmate keeps your records organised. A reading alone cannot confirm that every fish is safe or healthy.</Text></View>
+              </>
+            ) : (
+              <EmptyState icon="water-outline" title="A home for your aquarium" body="Create your first tank to start a thoughtful water journal and care routine." action="Add your first tank" onPress={() => openModal("tank")}/>
+            )}
+          </>
+        )}
 
-        <View style={styles.sectionHeader}>
-          <View><Text style={styles.sectionTitle}>Water snapshot</Text><Text style={styles.sectionHint}>Latest readings · Sample data</Text></View>
-          <Pressable><Text style={styles.link}>View history</Text></Pressable>
-        </View>
-        <View style={styles.readingGrid}>
-          {readings.map((item) => (
-            <View key={item.label} style={styles.readingCard}>
-              <View style={styles.readingTop}>
-                <View style={styles.readingIcon}><Ionicons name={item.icon} size={17} color={colors.forest} /></View>
-                <Text style={styles.readingLabel}>{item.label}</Text>
-              </View>
-              <Text style={styles.readingValue}>{item.value}<Text style={styles.readingUnit}>{item.unit}</Text></Text>
-              <Text style={styles.readingNote}>{item.note}</Text>
-            </View>
-          ))}
-        </View>
+        {tab === "Journal" && (
+          <>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>{activeTank?.name ?? "Choose a tank"}</Text><Text style={styles.sectionHint}>Water test history</Text></View>{activeTank && <Pressable onPress={() => openModal("test")} style={styles.primarySmall}><Ionicons name="add" size={15} color="#fff"/><Text style={styles.primarySmallText}>New test</Text></Pressable>}</View>
+            {!activeTank ? <EmptyState icon="book-outline" title="No tank selected" body="Create a tank before recording water tests." action="Create tank" onPress={() => openModal("tank")}/> : tests.length === 0 ? <EmptyState icon="flask-outline" title="Your journal starts here" body="Record the measurements from your test kit. Leave untested fields blank." action="Record a water test" onPress={() => openModal("test")}/> : tests.map((test) => <View key={test.id} style={styles.historyCard}><View style={styles.rowBetween}><View><Text style={styles.historyDate}>{formatDate(test.testedAt)}</Text><Text style={styles.historyMeta}>Water test · {new Date(test.testedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</Text></View><Ionicons name="water-outline" size={20} color={colors.forest}/></View><View style={styles.historyMetrics}>{[["pH",displayValue(test.ph)],["Ammonia",displayValue(test.ammoniaMgL,"mg/L")],["Nitrite",displayValue(test.nitriteMgL,"mg/L")],["Nitrate",displayValue(test.nitrateMgL,"mg/L")],["Temp.",displayValue(test.temperatureC,"°C")]].map(([label,value]) => <View key={label} style={styles.historyMetric}><Text style={styles.historyMetricLabel}>{label}</Text><Text style={styles.historyMetricValue}>{value}</Text></View>)}</View>{!!test.notes && <Text style={styles.historyNotes}>{test.notes}</Text>}</View>)}
+            <Text style={styles.disclaimer}>Measurements are shown as recorded, not graded against one universal aquarium range.</Text>
+          </>
+        )}
 
-        <View style={styles.sectionHeader}>
-          <View><Text style={styles.sectionTitle}>Coming up</Text><Text style={styles.sectionHint}>Your care routine</Text></View>
-          <Pressable><Text style={styles.link}>All tasks</Text></Pressable>
-        </View>
-        <View style={styles.taskCard}>
-          <View style={styles.taskIcon}><Ionicons name="water-outline" size={19} color={colors.forest} /></View>
-          <View style={styles.taskCopy}><Text style={styles.taskTitle}>Water change</Text><Text style={styles.taskMeta}>Scheduled reminder · Example</Text></View>
-          <View style={styles.duePill}><Text style={styles.dueText}>Tomorrow</Text></View>
-        </View>
-        <View style={styles.taskCard}>
-          <View style={styles.taskIcon}><Ionicons name="flask-outline" size={19} color={colors.forest} /></View>
-          <View style={styles.taskCopy}><Text style={styles.taskTitle}>Test water parameters</Text><Text style={styles.taskMeta}>Suggested routine · Example</Text></View>
-          <View style={styles.duePill}><Text style={styles.dueText}>In 3 days</Text></View>
-        </View>
+        {tab === "Care" && (
+          <>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Care routine</Text><Text style={styles.sectionHint}>You decide what belongs on this list</Text></View>{activeTank && <Pressable onPress={() => openModal("task")} style={styles.primarySmall}><Ionicons name="add" size={15} color="#fff"/><Text style={styles.primarySmallText}>Add task</Text></Pressable>}</View>
+            {!activeTank ? <EmptyState icon="calendar-outline" title="Start with a tank" body="Your care routines are organised tank by tank." action="Create tank" onPress={() => openModal("tank")}/> : tasks.length === 0 ? <EmptyState icon="leaf-outline" title="Make care feel manageable" body="Add your own reminders for water changes, filter checks, plant care or anything you want to remember." action="Add a care task" onPress={() => openModal("task")}/> : tasks.map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)}/>)}
+            <Text style={styles.disclaimer}>Tankmate does not prescribe a universal water-change or dosing schedule. Set routines based on your aquarium and trusted guidance.</Text>
+          </>
+        )}
 
-        <View style={styles.noteCard}>
-          <Ionicons name="information-circle-outline" size={19} color={colors.gold} />
-          <Text style={styles.noteText}>Sample dashboard only. Add your own test results before using Tankmate to track your aquarium.</Text>
-        </View>
-        <View style={styles.bottomNav}>
-          {["Overview", "Journal", "Care", "My tank"].map((tab) => (
-            <Pressable key={tab} onPress={() => setSelectedTab(tab)} style={styles.navItem}>
-              <Ionicons name={tab === "Overview" ? "grid-outline" : tab === "Journal" ? "book-outline" : tab === "Care" ? "calendar-outline" : "fish-outline"} size={20} color={selectedTab === tab ? colors.forest : colors.muted} />
-              <Text style={[styles.navLabel, selectedTab === tab && styles.navLabelActive]}>{tab}</Text>
-            </Pressable>
-          ))}
-        </View>
+        {tab === "My tanks" && (
+          <>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color="#fff"/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></View>
+            {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <Pressable key={tank.id} onPress={() => void selectTank(tank)} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"} · {tank.type === "planted" ? "Planted" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable>)}
+            <View style={styles.trustNote}><Ionicons name="lock-closed-outline" size={17} color={colors.gold}/><Text style={styles.trustText}>Your tank records are stored locally on this device in this MVP. They are not synced to an account or cloud.</Text></View>
+          </>
+        )}
       </ScrollView>
+
+      <View style={styles.bottomNav}>
+        {tabs.map((item) => <Pressable key={item.label} onPress={() => setTab(item.label)} style={styles.navItem} accessibilityRole="button" accessibilityState={{selected: tab === item.label}}><View style={[styles.navIconWrap, tab === item.label && styles.navIconActive]}><Ionicons name={item.icon} size={19} color={tab === item.label ? colors.forest : colors.muted}/></View><Text style={[styles.navLabel, tab === item.label && styles.navLabelActive]}>{item.label}</Text></Pressable>)}
+      </View>
+
+      <Modal visible={modal !== null} transparent animationType="slide" onRequestClose={() => setModal(null)}>
+        <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          <Pressable style={styles.modalScrim} onPress={() => setModal(null)}/>
+          <View style={styles.modalSheet}>
+            <View style={styles.sheetHandle}/>
+            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? "Add an aquarium" : modal === "test" ? "Record water test" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to make it yours." : modal === "test" ? "Enter only the values you actually tested." : "Choose a reminder that matters to your tank."}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton}><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:20}}>
+              {modal === "tank" && <>
+                <Field label="Tank name" value={tankName} onChangeText={setTankName} placeholder="e.g. Living room aquascape"/>
+                <Field label="Tank volume" value={volume} onChangeText={setVolume} placeholder="60" keyboardType="decimal-pad"/>
+                <Text style={styles.fieldLabel}>Volume unit</Text><View style={styles.choiceRow}><Choice label="Litres (L)" active={volumeUnit === "L"} onPress={() => setVolumeUnit("L")}/><Choice label="US gallons" active={volumeUnit === "US_GAL"} onPress={() => setVolumeUnit("US_GAL")}/></View>
+                <Text style={styles.fieldLabel}>Aquarium type</Text><View style={styles.choiceRow}><Choice label="Planted" active={tankType === "planted"} onPress={() => setTankType("planted")}/><Choice label="Freshwater" active={tankType === "freshwater"} onPress={() => setTankType("freshwater")}/></View>
+                <Field label="Setup date (YYYY-MM-DD)" value={setupDate} onChangeText={setSetupDate} placeholder="2026-01-15"/>
+                <Text style={styles.helperText}>You can add livestock, plants and photos in a later step. Tank details stay on this device for now.</Text>
+                <PrimaryButton title="Save aquarium" loading={saving} onPress={() => void saveTank()}/>
+              </>}
+              {modal === "test" && <>
+                <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Use the result and unit from your test kit. Leave anything you did not test blank.</Text></View>
+                <Field label="pH" value={ph} onChangeText={setPh} placeholder="e.g. 7.0" keyboardType="decimal-pad"/>
+                <Field label="Ammonia (mg/L)" value={ammonia} onChangeText={setAmmonia} placeholder="Leave blank if not tested" keyboardType="decimal-pad"/>
+                <Field label="Nitrite (mg/L)" value={nitrite} onChangeText={setNitrite} placeholder="Leave blank if not tested" keyboardType="decimal-pad"/>
+                <Field label="Nitrate (mg/L)" value={nitrate} onChangeText={setNitrate} placeholder="Leave blank if not tested" keyboardType="decimal-pad"/>
+                <Field label="Temperature (°C)" value={temperature} onChangeText={setTemperature} placeholder="Optional" keyboardType="decimal-pad"/>
+                <Field label="Notes (optional)" value={testNotes} onChangeText={setTestNotes} placeholder="Test kit, observations…" multiline/>
+                <PrimaryButton title="Save water test" loading={saving} onPress={() => void saveTest()}/>
+              </>}
+              {modal === "task" && <>
+                <Field label="What would you like to remember?" value={taskTitle} onChangeText={setTaskTitle} placeholder="e.g. Check filter flow"/>
+                <View style={styles.formInfo}><Ionicons name="calendar-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>For now, this task is placed on tomorrow's list. Flexible schedules and notifications will be added after the core flows are tested.</Text></View>
+                <PrimaryButton title="Add to care list" loading={saving} onPress={() => void saveTask()}/>
+              </>}
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </SafeAreaView>
   );
 }
 
+function Field({label,value,onChangeText,placeholder,keyboardType,multiline}:{label:string;value:string;onChangeText:(value:string)=>void;placeholder:string;keyboardType?:"default"|"decimal-pad";multiline?:boolean}) {
+  return <View style={styles.fieldWrap}><Text style={styles.fieldLabel}>{label}</Text><TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.placeholder} keyboardType={keyboardType ?? "default"} multiline={multiline} style={[styles.input,multiline && {height:78,textAlignVertical:"top"}]}/></View>;
+}
+function Choice({label,active,onPress}:{label:string;active:boolean;onPress:()=>void}) {
+  return <Pressable onPress={onPress} style={[styles.choice,active && styles.choiceActive]}><Text style={[styles.choiceText,active && styles.choiceTextActive]}>{label}</Text></Pressable>;
+}
+function PrimaryButton({title,loading,onPress}:{title:string;loading:boolean;onPress:()=>void}) {
+  return <Pressable onPress={onPress} disabled={loading} style={[styles.primaryButton,loading && {opacity:0.65}]}>{loading ? <ActivityIndicator color="#fff"/> : <Text style={styles.primaryButtonText}>{title}</Text>}</Pressable>;
+}
+function EmptyState({icon,title,body,action,onPress}:{icon:keyof typeof Ionicons.glyphMap;title:string;body:string;action:string;onPress:()=>void}) {
+  return <View style={styles.emptyState}><View style={styles.emptyIcon}><Ionicons name={icon} size={26} color={colors.forest}/></View><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.emptyBody}>{body}</Text><Pressable onPress={onPress} style={styles.primaryButton}><Text style={styles.primaryButtonText}>{action}</Text></Pressable></View>;
+}
+function TaskRow({task,onToggle}:{task:MaintenanceTask;onToggle:()=>void}) {
+  return <View style={styles.taskRow}><Pressable onPress={onToggle} style={[styles.taskCheck,!!task.completedAt && styles.taskCheckDone]}><Ionicons name={task.completedAt ? "checkmark" : "ellipse-outline"} size={18} color={task.completedAt ? "#fff" : colors.forest}/></Pressable><View style={{flex:1}}><Text style={[styles.taskName,!!task.completedAt && styles.taskNameDone]}>{task.title}</Text><Text style={styles.taskDue}>{task.completedAt ? `Completed ${formatDate(task.completedAt)}` : `Due ${formatDate(task.dueAt)}`}</Text></View><Ionicons name="leaf-outline" size={18} color={colors.muted}/></View>;
+}
+
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.canvas },
-  content: { paddingHorizontal: spacing.lg, paddingTop: 18, paddingBottom: 34 },
-  topbar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 27 },
-  eyebrow: { color: colors.muted, fontSize: 9, letterSpacing: 2, fontWeight: "700" },
-  brand: { color: colors.ink, fontSize: 29, fontWeight: "800", letterSpacing: -1.4 },
-  period: { color: colors.gold },
-  iconButton: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border },
-  greetingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 19 },
-  heading: { fontSize: 24, fontWeight: "700", color: colors.ink, letterSpacing: -0.8 },
-  subheading: { fontSize: 13, color: colors.muted, marginTop: 4 },
-  avatar: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.sage, alignItems: "center", justifyContent: "center" },
-  tankCard: { backgroundColor: colors.surface, borderRadius: radius.xl, overflow: "hidden", borderWidth: 1, borderColor: colors.border, marginBottom: 27 },
-  tankImage: { height: 118, backgroundColor: "#25483E", alignItems: "center", justifyContent: "center" },
-  imagePill: { position: "absolute", top: 13, left: 14, backgroundColor: "rgba(255,255,255,0.16)", paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20 },
-  imagePillText: { color: "#EAF4EF", fontSize: 9, letterSpacing: 1.3, fontWeight: "700" },
-  tankInfo: { padding: 15 },
-  tankTitleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  tankName: { color: colors.ink, fontSize: 17, fontWeight: "700" },
-  tankMeta: { color: colors.muted, fontSize: 12, marginTop: 4 },
-  tankFooter: { flexDirection: "row", alignItems: "center", borderTopWidth: 1, borderTopColor: colors.border, marginTop: 13, paddingTop: 12 },
-  statusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.forest, marginRight: 7 },
-  statusText: { color: colors.forest, fontSize: 11, fontWeight: "600", flex: 1 },
-  tankAge: { color: colors.muted, fontSize: 10 },
-  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 13 },
-  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: "700", letterSpacing: -0.3 },
-  sectionHint: { color: colors.muted, fontSize: 11, marginTop: 3 },
-  link: { color: colors.forest, fontSize: 11, fontWeight: "700", paddingBottom: 2 },
-  readingGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 27 },
-  readingCard: { width: "48%", flexGrow: 1, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 13 },
-  readingTop: { flexDirection: "row", alignItems: "center", gap: 7 },
-  readingIcon: { width: 27, height: 27, borderRadius: 9, backgroundColor: colors.sage, alignItems: "center", justifyContent: "center" },
-  readingLabel: { color: colors.muted, fontSize: 11, fontWeight: "600" },
-  readingValue: { color: colors.ink, fontSize: 26, fontWeight: "700", marginTop: 12, letterSpacing: -0.7 },
-  readingUnit: { color: colors.muted, fontSize: 11, fontWeight: "500" },
-  readingNote: { color: colors.muted, fontSize: 9, marginTop: 3 },
-  taskCard: { flexDirection: "row", alignItems: "center", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: 12, marginBottom: 8 },
-  taskIcon: { width: 37, height: 37, borderRadius: 12, backgroundColor: colors.sage, alignItems: "center", justifyContent: "center", marginRight: 10 },
-  taskCopy: { flex: 1 },
-  taskTitle: { color: colors.ink, fontSize: 12, fontWeight: "700" },
-  taskMeta: { color: colors.muted, fontSize: 10, marginTop: 4 },
-  duePill: { backgroundColor: colors.sand, borderRadius: 20, paddingHorizontal: 9, paddingVertical: 6 },
-  dueText: { color: colors.ink, fontSize: 9, fontWeight: "700" },
-  noteCard: { flexDirection: "row", gap: 9, backgroundColor: "#F2EBDD", borderRadius: radius.md, padding: 12, marginTop: 13, alignItems: "flex-start" },
-  noteText: { flex: 1, color: colors.muted, fontSize: 10, lineHeight: 15 },
-  bottomNav: { flexDirection: "row", justifyContent: "space-around", marginTop: 25, paddingTop: 15, borderTopWidth: 1, borderTopColor: colors.border },
-  navItem: { alignItems: "center", gap: 5, minWidth: 55 },
-  navLabel: { color: colors.muted, fontSize: 9, fontWeight: "600" },
-  navLabelActive: { color: colors.forest }
+  safe:{flex:1,backgroundColor:colors.canvas},
+  loading:{flex:1,alignItems:"center",justifyContent:"center",gap:12},
+  appHeader:{paddingHorizontal:spacing.lg,paddingTop:12,paddingBottom:17,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
+  eyebrow:{fontSize:9,letterSpacing:2.1,fontWeight:"700",color:colors.muted},
+  brand:{fontSize:29,fontWeight:"800",letterSpacing:-1.4,color:colors.ink},
+  period:{color:colors.gold},
+  headerMark:{width:42,height:42,borderRadius:15,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
+  pageIntro:{paddingHorizontal:spacing.lg,paddingBottom:18,flexDirection:"row",alignItems:"center",gap:8},
+  heading:{fontSize:23,fontWeight:"750",letterSpacing:-0.8,color:colors.ink},
+  subheading:{fontSize:12,color:colors.muted,marginTop:4},
+  activeBadge:{flexDirection:"row",alignItems:"center",gap:5,backgroundColor:colors.sage,paddingHorizontal:9,paddingVertical:6,borderRadius:20},
+  activeDot:{width:6,height:6,borderRadius:4,backgroundColor:colors.forest},
+  activeBadgeText:{fontSize:8,letterSpacing:1,fontWeight:"800",color:colors.forest},
+  content:{paddingHorizontal:spacing.lg,paddingBottom:25},
+  heroCard:{backgroundColor:colors.surface,borderRadius:radius.xl,overflow:"hidden",borderWidth:1,borderColor:colors.border,marginBottom:25},
+  heroVisual:{height:124,backgroundColor:"#294D40",alignItems:"center",justifyContent:"center",overflow:"hidden"},
+  heroGlow:{position:"absolute",width:190,height:190,borderRadius:100,backgroundColor:"#416A58",opacity:0.55,top:-95,right:-35},
+  heroCaption:{fontSize:9,letterSpacing:1.8,fontWeight:"700",color:"#E1EFE5",marginTop:8},
+  heroDetails:{padding:15},
+  rowBetween:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:10},
+  tankName:{fontSize:17,fontWeight:"750",color:colors.ink},
+  tankMeta:{fontSize:11,color:colors.muted,marginTop:4},
+  roundAction:{width:34,height:34,borderRadius:12,backgroundColor:colors.canvas,alignItems:"center",justifyContent:"center"},
+  heroDivider:{height:1,backgroundColor:colors.border,marginVertical:13},
+  subtleLabel:{fontSize:10,color:colors.muted,flex:1},
+  inlineAction:{flexDirection:"row",alignItems:"center",gap:2,padding:6},
+  inlineActionText:{fontSize:11,fontWeight:"700",color:colors.forest},
+  sectionHead:{flexDirection:"row",alignItems:"flex-end",justifyContent:"space-between",marginBottom:12,marginTop:3},
+  sectionTitle:{fontSize:16,fontWeight:"750",letterSpacing:-0.3,color:colors.ink},
+  sectionHint:{fontSize:10,color:colors.muted,marginTop:4},
+  textLink:{fontSize:10,fontWeight:"700",color:colors.forest},
+  readingGrid:{flexDirection:"row",flexWrap:"wrap",gap:9,marginBottom:24},
+  metricCard:{width:"48%",flexGrow:1,minHeight:105,backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:12},
+  metricTop:{flexDirection:"row",alignItems:"center",gap:7},
+  metricIcon:{width:27,height:27,borderRadius:9,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
+  metricLabel:{fontSize:10,fontWeight:"650",color:colors.muted},
+  metricValue:{fontSize:20,fontWeight:"750",color:colors.ink,marginTop:9},
+  metricNote:{fontSize:9,color:colors.muted,marginTop:3},
+  emptyInline:{flexDirection:"row",alignItems:"center",gap:9,padding:14,borderRadius:radius.lg,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border},
+  emptyInlineText:{fontSize:11,color:colors.muted,flex:1},
+  trustNote:{flexDirection:"row",alignItems:"flex-start",gap:9,backgroundColor:"#F1EBDD",borderRadius:radius.md,padding:12,marginTop:16},
+  trustText:{fontSize:10,lineHeight:15,color:colors.muted,flex:1},
+  bottomNav:{flexDirection:"row",justifyContent:"space-around",alignItems:"center",backgroundColor:colors.surface,borderTopWidth:1,borderTopColor:colors.border,paddingTop:9,paddingBottom:8,paddingHorizontal:8},
+  navItem:{alignItems:"center",gap:3,minWidth:65},
+  navIconWrap:{width:34,height:27,borderRadius:10,alignItems:"center",justifyContent:"center"},
+  navIconActive:{backgroundColor:colors.sage},
+  navLabel:{fontSize:9,color:colors.muted,fontWeight:"600"},
+  navLabelActive:{color:colors.forest,fontWeight:"800"},
+  emptyState:{alignItems:"center",backgroundColor:colors.surface,borderRadius:radius.xl,padding:23,borderWidth:1,borderColor:colors.border,marginTop:8},
+  emptyIcon:{width:56,height:56,borderRadius:19,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center",marginBottom:13},
+  emptyTitle:{fontSize:17,fontWeight:"750",color:colors.ink,textAlign:"center"},
+  emptyBody:{fontSize:11,lineHeight:17,color:colors.muted,textAlign:"center",marginTop:7,marginBottom:17},
+  primaryButton:{backgroundColor:colors.forest,borderRadius:14,paddingVertical:13,paddingHorizontal:18,alignItems:"center",justifyContent:"center",minHeight:45},
+  primaryButtonText:{fontSize:12,fontWeight:"750",color:"#fff"},
+  primarySmall:{flexDirection:"row",alignItems:"center",gap:4,backgroundColor:colors.forest,borderRadius:11,paddingVertical:8,paddingHorizontal:11},
+  primarySmallText:{fontSize:10,fontWeight:"700",color:"#fff"},
+  historyCard:{backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:14,marginBottom:10},
+  historyDate:{fontSize:13,fontWeight:"750",color:colors.ink},
+  historyMeta:{fontSize:10,color:colors.muted,marginTop:3},
+  historyMetrics:{flexDirection:"row",flexWrap:"wrap",gap:7,marginTop:13},
+  historyMetric:{backgroundColor:colors.canvas,borderRadius:10,padding:8,minWidth:"29%",flexGrow:1},
+  historyMetricLabel:{fontSize:9,color:colors.muted},
+  historyMetricValue:{fontSize:12,fontWeight:"700",color:colors.ink,marginTop:4},
+  historyNotes:{fontSize:10,color:colors.muted,marginTop:10,lineHeight:15},
+  disclaimer:{fontSize:10,lineHeight:15,color:colors.muted,marginTop:14,paddingHorizontal:3},
+  taskRow:{flexDirection:"row",alignItems:"center",gap:11,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.lg,padding:13,marginBottom:9},
+  taskCheck:{width:27,height:27,borderRadius:9,borderWidth:1.4,borderColor:colors.border,alignItems:"center",justifyContent:"center"},
+  taskCheckDone:{backgroundColor:colors.forest,borderColor:colors.forest},
+  taskName:{fontSize:12,fontWeight:"700",color:colors.ink},
+  taskNameDone:{textDecorationLine:"line-through",color:colors.muted},
+  taskDue:{fontSize:10,color:colors.muted,marginTop:4},
+  tankListCard:{flexDirection:"row",alignItems:"center",gap:11,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.lg,padding:13,marginBottom:9},
+  tankListCardActive:{borderColor:colors.forest,backgroundColor:"#F7FAF7"},
+  tankListIcon:{width:40,height:40,borderRadius:13,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
+  tankListName:{fontSize:13,fontWeight:"700",color:colors.ink},
+  tankListMeta:{fontSize:10,color:colors.muted,marginTop:4},
+  errorBox:{marginHorizontal:spacing.lg,marginBottom:10,backgroundColor:"#FBECE9",borderRadius:12,padding:11,flexDirection:"row",alignItems:"center",gap:8},
+  errorText:{fontSize:10,color:colors.danger,flex:1},
+  muted:{color:colors.muted,fontSize:12},
+  modalBackdrop:{flex:1,justifyContent:"flex-end"},
+  modalScrim:{...StyleSheet.absoluteFillObject,backgroundColor:"rgba(20,35,29,0.38)"},
+  modalSheet:{backgroundColor:colors.canvas,borderTopLeftRadius:26,borderTopRightRadius:26,paddingTop:10,paddingHorizontal:20,maxHeight:"91%"},
+  sheetHandle:{width:38,height:4,borderRadius:5,backgroundColor:"#CFD6CE",alignSelf:"center",marginBottom:17},
+  modalTitle:{fontSize:20,fontWeight:"800",letterSpacing:-0.5,color:colors.ink},
+  modalSubtitle:{fontSize:11,color:colors.muted,marginTop:4},
+  closeButton:{width:33,height:33,borderRadius:12,backgroundColor:colors.surface,alignItems:"center",justifyContent:"center"},
+  fieldWrap:{marginTop:16},
+  fieldLabel:{fontSize:11,fontWeight:"700",color:colors.ink,marginBottom:7},
+  input:{minHeight:46,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:12,paddingHorizontal:12,fontSize:13,color:colors.ink},
+  choiceRow:{flexDirection:"row",gap:9},
+  choice:{flex:1,paddingVertical:11,paddingHorizontal:10,borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,alignItems:"center"},
+  choiceActive:{borderColor:colors.forest,backgroundColor:colors.sage},
+  choiceText:{fontSize:11,color:colors.muted,fontWeight:"600"},
+  choiceTextActive:{color:colors.forest,fontWeight:"800"},
+  helperText:{fontSize:10,lineHeight:15,color:colors.muted,marginTop:13,marginBottom:16},
+  formInfo:{flexDirection:"row",gap:8,backgroundColor:colors.sage,borderRadius:12,padding:11,marginTop:15,alignItems:"flex-start"},
+  formInfoText:{fontSize:10,lineHeight:15,color:colors.forest,flex:1},
+  errorTextModal:{color:colors.danger},
 });
