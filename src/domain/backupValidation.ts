@@ -1,5 +1,5 @@
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "./types";
-import { isValidDateOrDateTime } from "./dateValidation";
+import { isValidDateOrDateTime } from "./dateValidation.ts";
 
 export type TankmateBackup = {
   format: "tankmate-local-backup";
