@@ -21,7 +21,8 @@
 - Pure backup parser and schema validator with format/version checks, record limits, duplicate-ID checks, required-field validation, numeric/date checks, and tank-reference integrity checks.
 - Paste-based backup restore with a replacement confirmation, a pre-write snapshot of all four AsyncStorage collections, and best-effort rollback on write failure.
 - Separate local repositories for tanks, water tests, maintenance, and tank inventory.
-- GitHub Actions workflow for TypeScript checks and an Android JavaScript bundle export.
+- Automated backup schema/integrity tests using Node 22's built-in test assertions.
+- GitHub Actions workflow for backup validation tests, TypeScript checks, and an Android JavaScript bundle export.
 
 ## Verification
 - GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
@@ -40,7 +41,7 @@
 - Flexible recurrence for care tasks (single due-date editing is implemented).
 - Species reference details and photos for livestock and plants.
 - Advanced chart scaling, comparison views, and long-history performance.
-- Automated backup round-trip, interrupted-write, and persistence tests; local notifications.
+- Backup round-trip, interrupted-write, and persistence tests; local notifications.
 - Automated domain and persistence tests, real-device testing, and accessibility review.
 
 ## Production blockers
