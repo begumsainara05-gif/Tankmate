@@ -29,6 +29,11 @@ export const inventoryRepository = {
     if (collection.items.some((item) => item.id === entry.id)) throw new Error("This inventory entry already exists.");
     await AsyncStorage.setItem(KEY, JSON.stringify({ ...collection, items: [...collection.items, entry] }));
   },
+  async update(entry: TankLifeEntry): Promise<void> {
+    const collection = await read();
+    if (!collection.items.some((item) => item.id === entry.id)) throw new Error("This inventory entry could not be found.");
+    await AsyncStorage.setItem(KEY, JSON.stringify({ ...collection, items: collection.items.map((item) => item.id === entry.id ? entry : item) }));
+  },
   async remove(id: string): Promise<void> {
     const collection = await read();
     await AsyncStorage.setItem(KEY, JSON.stringify({ ...collection, items: collection.items.filter((item) => item.id !== id) }));
