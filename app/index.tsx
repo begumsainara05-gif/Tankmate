@@ -516,7 +516,7 @@ export default function HomeScreen() {
 
         {tab === "Journal" && (
           <>
-            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>{activeTank?.name ?? "Choose a tank"}</Text><Text style={styles.sectionHint}>Water test history</Text></View>{activeTank && <Pressable onPress={() => openModal("test")} style={styles.primarySmall}><Ionicons name="add" size={15} color=colors.onPrimary/><Text style={styles.primarySmallText}>New test</Text></Pressable>}</View>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>{activeTank?.name ?? "Choose a tank"}</Text><Text style={styles.sectionHint}>Water test history</Text></View>{activeTank && <Pressable onPress={() => openModal("test")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>New test</Text></Pressable>}</View>
             {tests.length >= 2 && <View style={styles.chartCard}>
               <View style={styles.rowBetween}><View><Text style={styles.sectionTitle}>Reading trend</Text><Text style={styles.sectionHint}>Your last recorded values · {activeMetric.unit || "unitless"}</Text></View><Ionicons name="stats-chart-outline" size={18} color={colors.forest}/></View>
               <View style={styles.metricPicker}>{metricOptions.map((metric) => <Pressable key={metric.key} onPress={() => setSelectedMetric(metric.key)} accessibilityRole="button" accessibilityLabel={`Show ${metric.label} trend`} accessibilityState={{selected:selectedMetric === metric.key}} style={[styles.metricChip,selectedMetric === metric.key && styles.metricChipActive]}><Text style={[styles.metricChipText,selectedMetric === metric.key && styles.metricChipTextActive]}>{metric.label}</Text></Pressable>)}</View>
@@ -529,7 +529,7 @@ export default function HomeScreen() {
 
         {tab === "Care" && (
           <>
-            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Care routine</Text><Text style={styles.sectionHint}>You decide what belongs on this list</Text></View>{activeTank && <Pressable onPress={() => openModal("task")} style={styles.primarySmall}><Ionicons name="add" size={15} color=colors.onPrimary/><Text style={styles.primarySmallText}>Add task</Text></Pressable>}</View>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Care routine</Text><Text style={styles.sectionHint}>You decide what belongs on this list</Text></View>{activeTank && <Pressable onPress={() => openModal("task")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add task</Text></Pressable>}</View>
             {!activeTank ? <EmptyState icon="calendar-outline" title="Start with a tank" body="Your care routines are organised tank by tank." action="Create tank" onPress={() => openModal("tank")}/> : tasks.length === 0 ? <EmptyState icon="leaf-outline" title="Make care feel manageable" body="Add your own reminders for water changes, filter checks, plant care or anything you want to remember." action="Add a care task" onPress={() => openModal("task")}/> : tasks.map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)} onEdit={() => openTaskEditor(task)} onDelete={() => removeTask(task)}/>)}
             <Text style={styles.disclaimer}>Tankmate does not prescribe a universal water-change or dosing schedule. Set routines based on your aquarium and trusted guidance.</Text>
           </>
@@ -606,7 +606,7 @@ function Choice({label,active,onPress}:{label:string;active:boolean;onPress:()=>
   return <Pressable onPress={onPress} style={[styles.choice,active && styles.choiceActive]}><Text style={[styles.choiceText,active && styles.choiceTextActive]}>{label}</Text></Pressable>;
 }
 function PrimaryButton({title,loading,onPress}:{title:string;loading:boolean;onPress:()=>void}) {
-  return <Pressable onPress={onPress} disabled={loading} style={[styles.primaryButton,loading && {opacity:0.65}]}>{loading ? <ActivityIndicator color=colors.onPrimary/> : <Text style={styles.primaryButtonText}>{title}</Text>}</Pressable>;
+  return <Pressable onPress={onPress} disabled={loading} style={[styles.primaryButton,loading && {opacity:0.65}]}>{loading ? <ActivityIndicator color={colors.onPrimary}/> : <Text style={styles.primaryButtonText}>{title}</Text>}</Pressable>;
 }
 function EmptyState({icon,title,body,action,onPress}:{icon:keyof typeof Ionicons.glyphMap;title:string;body:string;action:string;onPress:()=>void}) {
   return <View style={styles.emptyState}><View style={styles.emptyIcon}><Ionicons name={icon} size={26} color={colors.forest}/></View><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.emptyBody}>{body}</Text><Pressable onPress={onPress} style={styles.primaryButton}><Text style={styles.primaryButtonText}>{action}</Text></Pressable></View>;
