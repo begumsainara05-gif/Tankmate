@@ -6,10 +6,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { colors, radius, spacing } from "@/theme";
 
 const readings = [
-  { label: "pH", value: "7.2", note: "Last tested today", icon: "water-outline" as const },
-  { label: "Ammonia", value: "0", note: "mg/L · Last tested today", icon: "flask-outline" as const },
-  { label: "Nitrite", value: "0", note: "mg/L · Last tested today", icon: "analytics-outline" as const },
-  { label: "Nitrate", value: "15", note: "mg/L · Last tested today", icon: "leaf-outline" as const }
+  { label: "pH", value: "7.2", unit: "", note: "Last tested today", icon: "water-outline" as const },
+  { label: "Ammonia", value: "0", unit: "mg/L", note: "Last tested today", icon: "flask-outline" as const },
+  { label: "Nitrite", value: "0", unit: "mg/L", note: "Last tested today", icon: "analytics-outline" as const },
+  { label: "Nitrate", value: "15", unit: "mg/L", note: "Last tested today", icon: "leaf-outline" as const }
 ];
 
 export default function HomeScreen() {
@@ -64,7 +64,7 @@ export default function HomeScreen() {
                 <View style={styles.readingIcon}><Ionicons name={item.icon} size={17} color={colors.forest} /></View>
                 <Text style={styles.readingLabel}>{item.label}</Text>
               </View>
-              <Text style={styles.readingValue}>{item.value}<Text style={styles.readingUnit}>{item.label === "pH" ? "" : item.label === "Temperature" ? "°C" : " "}</Text></Text>
+              <Text style={styles.readingValue}>{item.value}<Text style={styles.readingUnit}>{item.unit}</Text></Text>
               <Text style={styles.readingNote}>{item.note}</Text>
             </View>
           ))}
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   period: { color: colors.gold },
   iconButton: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.surface, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border },
   greetingRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 19 },
-  heading: { fontSize: 24, fontWeight: "750", color: colors.ink, letterSpacing: -0.8 },
+  heading: { fontSize: 24, fontWeight: "700", color: colors.ink, letterSpacing: -0.8 },
   subheading: { fontSize: 13, color: colors.muted, marginTop: 4 },
   avatar: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.sage, alignItems: "center", justifyContent: "center" },
   tankCard: { backgroundColor: colors.surface, borderRadius: radius.xl, overflow: "hidden", borderWidth: 1, borderColor: colors.border, marginBottom: 27 },
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   statusText: { color: colors.forest, fontSize: 11, fontWeight: "600", flex: 1 },
   tankAge: { color: colors.muted, fontSize: 10 },
   sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 13 },
-  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: "750", letterSpacing: -0.3 },
+  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: "700", letterSpacing: -0.3 },
   sectionHint: { color: colors.muted, fontSize: 11, marginTop: 3 },
   link: { color: colors.forest, fontSize: 11, fontWeight: "700", paddingBottom: 2 },
   readingGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 27 },
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   readingTop: { flexDirection: "row", alignItems: "center", gap: 7 },
   readingIcon: { width: 27, height: 27, borderRadius: 9, backgroundColor: colors.sage, alignItems: "center", justifyContent: "center" },
   readingLabel: { color: colors.muted, fontSize: 11, fontWeight: "600" },
-  readingValue: { color: colors.ink, fontSize: 26, fontWeight: "750", marginTop: 12, letterSpacing: -0.7 },
+  readingValue: { color: colors.ink, fontSize: 26, fontWeight: "700", marginTop: 12, letterSpacing: -0.7 },
   readingUnit: { color: colors.muted, fontSize: 11, fontWeight: "500" },
   readingNote: { color: colors.muted, fontSize: 9, marginTop: 3 },
   taskCard: { flexDirection: "row", alignItems: "center", backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: 12, marginBottom: 8 },
