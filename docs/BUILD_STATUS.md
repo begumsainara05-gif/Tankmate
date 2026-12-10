@@ -23,11 +23,11 @@
 - Restore orchestration extracted behind a storage adapter and tested with simulated partial-write, rollback-failure, successful round-trip, and invalid-input scenarios.
 - Separate local repositories for tanks, water tests, maintenance, and tank inventory.
 - Automated backup schema/integrity and restore fault-injection tests using Node 22's built-in assertions, including successful restore, invalid-input no-write, partial-write rollback, rollback failure, and empty-storage cases.
-- GitHub Actions workflow for backup validation tests, TypeScript checks, and an Android JavaScript bundle export.
-- Latest restore-adapter CI run (`48650273726`) exposed a Node ESM extensionless-import failure in the test path; the import has been corrected to an explicit `.ts` specifier and the TypeScript compiler option enabled. A fresh CI run is required before this fix is considered verified.
+- GitHub Actions workflow for backup restore fault-injection tests, domain validation regression tests, TypeScript checks, and an Android JavaScript bundle export.
+- Restore-adapter module resolution was corrected with an explicit `.ts` import and TypeScript compiler option; CI run `48650660873` passed backup tests, TypeScript, and Android bundle export.
 
 ## Verification
-- GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
+- Strict calendar-date and domain input regression tests added; CI verification is pending.\n- GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
 - GitHub Actions passed on commit `cada8cc351b6c0c124b84aa0047d0f7348526c08`: TypeScript check and Android JavaScript bundle export both succeeded. The current theme-token change requires a fresh CI run before it can be marked verified.
 - A signed Android APK/AAB, iOS build, and on-device runtime test have not yet been confirmed. The Android export check verifies the JavaScript bundle, not a store-ready install package.
 - The current data store is local to the device; no cloud sync or automatic backup exists. User-initiated JSON export and validated paste-based import/restore are implemented. Restore replaces the current local collections after explicit confirmation. Rollback is best-effort because AsyncStorage does not provide a multi-key transaction.
