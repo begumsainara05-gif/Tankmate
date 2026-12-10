@@ -1,0 +1,58 @@
+import { parseTankmateBackup } from "./backupValidation";
+
+export const BACKUP_STORAGE_KEYS = [
+  "@tankmate/tanks",
+  "@tankmate/water-tests",
+  "@tankmate/maintenance",
+  "@tankmate/tank-life"
+] as const;
+
+export type BackupStorage = {
+  getItem(key: string): Promise<string | null>;
+  multiSet(values: [string, string][]): Promise<void>;
+  multiRemove(keys: string[]): Promise<void>;
+};
+
+export type BackupRestoreSummary = {
+  tanks: number;
+  waterTests: number;
+  careTasks: number;
+  inventory: number;
+};
+
+/** AsyncStorage has no multi-key transaction; rollback is best-effort. */
+export async function restoreBackupCollections(json: string, storage: BackupStorage): Promise<BackupRestoreSummary> {
+  const backup = parseTankmateBackup(json);
+  const previous = await Promise.all(BACKUP_STORAGE_KEYS.map((key) => storage.getItem(key)));
+  const nextValues: [string, string][] = [
+    [BACKUP_STORAGE_KEYS[0], JSON.stringify({ version: 1, items: backup.appData.tanks })],
+    [BACKUP_STORAGE_KEYS[1], JSON.stringify({ version: 1, items: backup.appData.waterTests })],
+    [BACKUP_STORAGE_KEYS[2], JSON.stringify({ version: 1, items: backup.appData.careTasks })],
+    [BACKUP_STORAGE_KEYS[3], JSON.stringify({ version: 1, items: backup.appData.inventory })]
+  ];
+
+  try {
+    await storage.multiSet(nextValues);
+  } catch {
+    try {
+      const restoreValues: [string, string][] = [];
+      const removeKeys: string[] = [];
+      previous.forEach((value, index) => {
+        if (value === null) removeKeys.push(BACKUP_STORAGE_KEYS[index]);
+        else restoreValues.push([BACKUP_STORAGE_KEYS[index], value]);
+      });
+      if (restoreValues.length) await storage.multiSet(restoreValues);
+      if (removeKeys.length) await storage.multiRemove(removeKeys);
+    } catch {
+      throw new Error("Restore could not be completed, and automatic rollback also failed. Keep the original backup file and do not clear app storage.");
+    }
+    throw new Error("Restore could not be completed. Your previous local records were restored.");
+  }
+
+  return {
+    tanks: backup.appData.tanks.length,
+    waterTests: backup.appData.waterTests.length,
+    careTasks: backup.appData.careTasks.length,
+    inventory: backup.appData.inventory.length
+  };
+}
