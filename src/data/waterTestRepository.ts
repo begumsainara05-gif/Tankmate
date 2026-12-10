@@ -29,6 +29,11 @@ export const waterTestRepository = {
     if (collection.items.some((item) => item.id === test.id)) throw new Error("This test entry already exists.");
     await AsyncStorage.setItem(KEY, JSON.stringify({ ...collection, items: [...collection.items, test] }));
   },
+  async update(test: WaterTest): Promise<void> {
+    const collection = await read();
+    if (!collection.items.some((item) => item.id === test.id)) throw new Error("This test entry could not be found.");
+    await AsyncStorage.setItem(KEY, JSON.stringify({ ...collection, items: collection.items.map((item) => item.id === test.id ? test : item) }));
+  },
   async remove(id: string): Promise<void> {
     const collection = await read();
     await AsyncStorage.setItem(KEY, JSON.stringify({ ...collection, items: collection.items.filter((item) => item.id !== id) }));
