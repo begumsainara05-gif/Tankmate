@@ -54,3 +54,7 @@ Do not commit credentials, signing keys, private user data, or production export
 
 ## License
 No license has been selected. Until one is added, all rights are reserved by the repository owner.
+
+
+## Water trends
+The journal trend view supports per-parameter selection and 7-day, 30-day, or all-recent-record ranges. It plots only readings saved by the user and explains when there is not enough data to show a trend.
