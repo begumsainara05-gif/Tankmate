@@ -1,35 +1,36 @@
 # Build Status
 
 **Updated:** 2026-12-11  
-**Version:** 0.2.0 · local-first MVP development
+**Version:** 0.2.1 · interactive local-first MVP
 
 ## Implemented in repository
-- Product requirements, architecture, data model, roadmap, decision log, safety guidance, privacy/security baseline.
+- Product requirements, architecture, data model, roadmap, decision log, safety guidance, and privacy/security baseline.
 - Expo Router / React Native / TypeScript scaffold.
-- Responsive-feeling mobile dashboard with Overview, Journal, Care, and My tanks sections.
-- Create aquarium flow with name, volume, unit, freshwater/planted type, and setup date.
-- Local tank persistence with schema version check and archive support at repository layer.
+- Premium natural visual foundation with four primary sections: Overview, Journal, Care, and My tanks.
+- Create, edit, select, and archive aquarium profiles.
+- Local tank persistence with a version marker.
 - Water-test entry for pH, ammonia, nitrite, nitrate, temperature, and notes.
-- Water-test validation and local journal history.
-- User-created maintenance tasks and completion toggles.
-- Separate versioned local repositories for tanks, water tests, and maintenance tasks.
-- GitHub Actions TypeScript-check workflow.
+- Basic numeric/date validation and a tank-specific chronological journal.
+- User-created care tasks and completion toggles.
+- Separate local repositories for tanks, water tests, and maintenance tasks.
+- GitHub Actions workflow definition for TypeScript checks.
 
-## Important limitations
-- No Android/iOS build or runtime test has been run from this environment.
-- GitHub Actions has been configured, but its first run must be inspected for actual compiler results.
-- Data is local to the device and is not synced or backed up.
-- No tank editing UI, livestock/plant inventory, image attachments, charts, notifications, export, auth, cloud backend, or account deletion flow yet.
-- Sample/demo readings have been removed from the active dashboard; empty states guide users to enter their own measurements.
-- No fish-health scoring or universal safe-range claims are implemented.
+## Honest verification status
+- Repository files and commits were verified through GitHub.
+- A local dependency install/build could not be run in this environment because outbound access to GitHub was unavailable.
+- No successful Android/iOS build or passing CI run has yet been confirmed.
+- CI is configured, but the first workflow run must be inspected before claiming typecheck success.
 
-## Readiness
-This is an interactive early MVP, not production-ready. Production status requires tested builds, robust migrations and recovery, backup/export/deletion, accessibility checks, privacy/legal review, security review, and closed-beta feedback.
+## Remaining MVP work
+- Edit/delete water-test records.
+- Edit/reschedule/delete care tasks and flexible recurrence.
+- Livestock and plant inventory.
+- Parameter trend charts.
+- Local notifications and export/backup/restore.
+- Automated tests, real-device testing, and accessibility review.
 
-## Next priorities
-1. Inspect CI run and resolve compiler failures.
-2. Add edit/archive flows for tanks and edit/delete for journal entries.
-3. Add livestock and plant inventory.
-4. Add chart visualisations after sufficient real readings exist.
-5. Add flexible care scheduling and local notifications.
-6. Add export and backup/restore.
+## Production blockers
+No cloud sync or backup, no tested migration/recovery plan, no account deletion flow, no formal privacy/legal review, no security review, and no production release testing.
+
+## Product safety
+The app does not score fish health or classify water as universally safe/unsafe. Readings are displayed as recorded, with explicit units and dates. Tankmate is not a veterinary diagnostic tool.
