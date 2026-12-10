@@ -20,8 +20,9 @@
 - User-initiated JSON backup export for all active and archived tanks, water tests, care tasks, and inventory using the native share sheet.
 - Pure backup parser and schema validator with format/version checks, record limits, duplicate-ID checks, required-field validation, numeric/date checks, and tank-reference integrity checks.
 - Paste-based backup restore with a replacement confirmation, a pre-write snapshot of all four AsyncStorage collections, and best-effort rollback on write failure.
+- Restore orchestration extracted behind a storage adapter and tested with simulated partial-write, rollback-failure, successful round-trip, and invalid-input scenarios.
 - Separate local repositories for tanks, water tests, maintenance, and tank inventory.
-- Automated backup schema/integrity tests using Node 22's built-in test assertions.
+- Automated backup schema/integrity and restore fault-injection tests using Node 22's built-in assertions.
 - GitHub Actions workflow for backup validation tests, TypeScript checks, and an Android JavaScript bundle export.
 
 ## Verification
@@ -41,11 +42,11 @@
 - Flexible recurrence for care tasks (single due-date editing is implemented).
 - Species reference details and photos for livestock and plants.
 - Advanced chart scaling, comparison views, and long-history performance.
-- Backup round-trip, interrupted-write, and persistence tests; local notifications.
+- On-device backup/restore QA and broader repository persistence tests; local notifications.
 - Automated domain and persistence tests, real-device testing, and accessibility review.
 
 ## Production blockers
-No cloud backup/sync, no automated migration/recovery test suite, no formal privacy/legal review, no security review, and no production release testing. Backup restore rollback is best-effort and still needs fault-injection testing.
+No cloud backup/sync, no automated migration/recovery test suite, no formal privacy/legal review, no security review, and no production release testing. Backup restore rollback is best-effort; simulated partial-write and rollback-failure tests cover the orchestration logic, but device-level interruption testing remains outstanding.
 
 ## Product safety
 The app does not score fish health or classify water as universally safe/unsafe. Readings are displayed as recorded, with explicit units and dates. Tankmate is not a veterinary diagnostic tool.
