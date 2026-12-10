@@ -16,6 +16,7 @@
 - Backup restore orchestration with pre-write snapshots and best-effort rollback.
 - Shared versioned-collection parsing and record-level validation for all four local repositories.
 - Shared strict date validation; impossible dates such as February 30 are rejected.
+- Local calendar date utilities prevent UTC timezone shifts in date inputs, due-date overdue checks, and date-only display.
 - Automated tests for backup validation, restore fault injection, domain validation, and local collection integrity.
 - CI includes automated tests, TypeScript, Expo diagnostics, and Android JavaScript bundle export.
 - Expo SDK 54 peer dependencies for expo-constants, expo-linking, and expo-font are explicitly installed.
