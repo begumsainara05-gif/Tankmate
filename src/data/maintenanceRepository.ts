@@ -7,7 +7,7 @@ type Collection = { version: number; items: MaintenanceTask[] };
 
 async function read(): Promise<Collection> {
   const raw = await AsyncStorage.getItem(KEY);
-  if (!raw) return { version: VERSION, items: [] };
+  if (raw === null) return { version: VERSION, items: [] };
   try {
     const value: unknown = JSON.parse(raw);
     if (typeof value !== "object" || value === null || !("version" in value) || !("items" in value) || !Array.isArray(value.items)) throw new Error("Invalid data");
