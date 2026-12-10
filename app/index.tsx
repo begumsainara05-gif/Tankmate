@@ -20,6 +20,7 @@ const today = () => new Date().toISOString();
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
 const formatDate = (value: string) => new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 const displayValue = (value?: number, unit = "") => value === undefined ? "—" : `${value}${unit ? ` ${unit}` : ""}`;
+const isTaskOverdue = (task: MaintenanceTask, todayKey = new Date().toISOString().slice(0, 10)) => !task.completedAt && task.dueAt.slice(0, 10) < todayKey;
 
 export default function HomeScreen() {
   const [tab, setTab] = useState<Tab>("Overview");
@@ -56,6 +57,7 @@ export default function HomeScreen() {
   const [taskNotes, setTaskNotes] = useState("");
   const [selectedMetric, setSelectedMetric] = useState<MetricKey>("ph");
   const [chartRange, setChartRange] = useState<"7d" | "30d" | "all">("30d");
+  const [careFilter, setCareFilter] = useState<"all" | "open" | "overdue" | "completed">("all");
   const [lifeKind, setLifeKind] = useState<"livestock" | "plant">("livestock");
   const [lifeName, setLifeName] = useState("");
   const [lifeQuantity, setLifeQuantity] = useState("1");
@@ -438,6 +440,9 @@ export default function HomeScreen() {
     { key: "temperatureC", label: "Temp.", unit: "°C" }
   ];
   const activeMetric = metricOptions.find((item) => item.key === selectedMetric) ?? metricOptions[0];
+  const overdueTaskCount = tasks.filter((task) => isTaskOverdue(task)).length;
+  const completedTaskCount = tasks.filter((task) => !!task.completedAt).length;
+  const visibleCareTasks = tasks.filter((task) => careFilter === "all" || (careFilter === "open" && !task.completedAt) || (careFilter === "overdue" && isTaskOverdue(task)) || (careFilter === "completed" && !!task.completedAt));
   const rangeStart = chartRange === "all" ? 0 : Date.now() - (chartRange === "7d" ? 7 : 30) * 24 * 60 * 60 * 1000;
   const chartPoints = tests
     .filter((test) => chartRange === "all" || new Date(test.testedAt).getTime() >= rangeStart)
@@ -539,8 +544,13 @@ export default function HomeScreen() {
         {tab === "Care" && (
           <>
             <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Care routine</Text><Text style={styles.sectionHint}>You decide what belongs on this list</Text></View>{activeTank && <Pressable onPress={() => openModal("task")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add task</Text></Pressable>}</View>
-            {!activeTank ? <EmptyState icon="calendar-outline" title="Start with a tank" body="Your care routines are organised tank by tank." action="Create tank" onPress={() => openModal("tank")}/> : tasks.length === 0 ? <EmptyState icon="leaf-outline" title="Make care feel manageable" body="Add your own reminders for water changes, filter checks, plant care or anything you want to remember." action="Add a care task" onPress={() => openModal("task")}/> : tasks.map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)} onEdit={() => openTaskEditor(task)} onDelete={() => removeTask(task)}/>)}
-            <Text style={styles.disclaimer}>Tankmate does not prescribe a universal water-change or dosing schedule. Set routines based on your aquarium and trusted guidance.</Text>
+            {!activeTank ? <EmptyState icon="calendar-outline" title="Start with a tank" body="Your care routines are organised tank by tank." action="Create tank" onPress={() => openModal("tank")}/> : tasks.length === 0 ? <EmptyState icon="leaf-outline" title="Make care feel manageable" body="Add your own reminders for water changes, filter checks, plant care or anything you want to remember." action="Add a care task" onPress={() => openModal("task")}/> : <>
+              <View style={styles.metricPicker}>
+                {([{key:"all",label:"All " + tasks.length},{key:"open",label:"Open " + (tasks.length-completedTaskCount)},{key:"overdue",label:"Overdue " + overdueTaskCount},{key:"completed",label:"Done " + completedTaskCount}] as const).map((filter) => <Pressable key={filter.key} onPress={() => setCareFilter(filter.key)} accessibilityRole="button" accessibilityState={{selected:careFilter === filter.key}} accessibilityLabel={"Show " + filter.key + " care tasks"} style={[styles.metricChip,careFilter === filter.key && styles.metricChipActive]}><Text style={[styles.metricChipText,careFilter === filter.key && styles.metricChipTextActive]}>{filter.label}</Text></Pressable>)}
+              </View>
+              {visibleCareTasks.length ? visibleCareTasks.map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)} onEdit={() => openTaskEditor(task)} onDelete={() => removeTask(task)}/>) : <View style={styles.emptyInline}><Ionicons name="checkmark-circle-outline" size={20} color={colors.forest}/><Text style={styles.emptyInlineText}>{careFilter === "overdue" ? "No overdue tasks. Your list is up to date." : careFilter === "completed" ? "Completed tasks will appear here." : "No open tasks. Add a routine when you're ready."}</Text></View>}
+            </>}
+            <Text style={styles.disclaimer}>Overdue is based only on the due date you chose; it is a reminder status, not an aquarium-health assessment. Tankmate does not prescribe a universal water-change or dosing schedule.</Text>
           </>
         )}
 
