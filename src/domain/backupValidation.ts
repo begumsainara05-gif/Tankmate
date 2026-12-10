@@ -22,8 +22,8 @@ const isDate = (value: unknown): value is string => {
   if (typeof value !== "string" || value.length === 0 || !Number.isFinite(Date.parse(value))) return false;
   // Date-only values must be real calendar dates; Date.parse alone normalizes
   // impossible dates such as February 30 into a date in the following month.
-  const dateOnly = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
-  if (!dateOnly) return /^\\d{4}-\\d{2}-\\d{2}T/.test(value);
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!dateOnly) return /^\d{4}-\d{2}-\d{2}T/.test(value);
   const year = Number(dateOnly[1]);
   const month = Number(dateOnly[2]);
   const day = Number(dateOnly[3]);
