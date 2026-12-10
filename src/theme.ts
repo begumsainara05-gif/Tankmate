@@ -10,7 +10,8 @@ export const colors = {
   gold: "#B58A43",
   border: "#DCE6DF",
   placeholder: "#87968F",
-  danger: "#B4473D"
+  danger: "#B4473D",
+  dangerSurface: "#FCEDEA"
 };
 
 export const spacing = { sm: 8, md: 12, lg: 20, xl: 28 };
