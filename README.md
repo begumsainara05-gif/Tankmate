@@ -22,6 +22,8 @@ Tankmate is a freshwater and planted-aquarium care journal designed around calm,
 - Archive and restore tanks without deleting their local records.
 - Track basic livestock and plant inventory per tank.
 - View simple trends from recorded water-test history.
+- Filter care tasks by all, open, overdue, or completed status.
+- Export a user-initiated JSON backup of tanks, journal entries, care tasks, and inventory through the native share sheet.
 
 ## Technology
 - React Native + Expo SDK 54
@@ -44,7 +46,7 @@ npm run typecheck
 ```
 
 ## Current limitations
-This is an early interactive MVP, not a production release. The TypeScript check and Android JavaScript bundle export have passed in CI; a signed Android install package, iOS build, and on-device runtime test are not yet verified. Local data is not backed up or synced. Tank photo uploads, inventory editing beyond removal, flexible reminders, notifications, export/backup, authentication, and cloud sync are still planned.
+This is an early interactive MVP, not a production release. The TypeScript check and Android JavaScript bundle export have passed in CI; a signed Android install package, iOS build, and on-device runtime test are not yet verified. Local data is not backed up or synced. Validated backup import/restore, recurring reminders, local notifications, automated tests, authentication, and cloud sync are not implemented. Inventory entries can be created, edited, and removed. Backup export is available, but it does not restore data.
 
 ## Aquarium safety
 Tankmate is an organisational and educational tool, not a fish-health diagnosis or veterinary service. It does not apply one universal safe range to every aquarium. Users should follow the instructions for their test kit and consult qualified aquatic professionals or experienced, reputable specialists when they have concerns about fish health.
