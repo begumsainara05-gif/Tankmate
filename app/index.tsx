@@ -40,6 +40,7 @@ export default function HomeScreen() {
   const [volumeUnit, setVolumeUnit] = useState<"L" | "US_GAL">("L");
   const [tankType, setTankType] = useState<"freshwater" | "planted">("planted");
   const [setupDate, setSetupDate] = useState(new Date().toISOString().slice(0,10));
+  const [testDate, setTestDate] = useState(new Date().toISOString().slice(0,10));
   const [ph, setPh] = useState("");
   const [ammonia, setAmmonia] = useState("");
   const [nitrite, setNitrite] = useState("");
@@ -184,8 +185,13 @@ export default function HomeScreen() {
   const saveTest = async () => {
     if (!activeTank) return;
     const optionalNumber = (value: string) => value.trim() === "" ? undefined : Number(value);
+    const parsedTestDate = new Date(testDate + "T12:00:00");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(testDate) || Number.isNaN(parsedTestDate.getTime()) || parsedTestDate.toISOString().slice(0,10) !== testDate) {
+      Alert.alert("Check the test date", "Enter a real date in YYYY-MM-DD format.");
+      return;
+    }
     const draft = {
-      testedAt: today(),
+      testedAt: parsedTestDate.toISOString(),
       ph: optionalNumber(ph),
       ammoniaMgL: optionalNumber(ammonia),
       nitriteMgL: optionalNumber(nitrite),
@@ -210,6 +216,7 @@ export default function HomeScreen() {
     try {
       const test: WaterTest = { id: makeId(), tankId: activeTank.id, ...draft, createdAt: today() };
       await waterTestRepository.create(test);
+      setTestDate(new Date().toISOString().slice(0,10));
       setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setTestNotes("");
       setModal(null);
       await refresh();
@@ -433,6 +440,7 @@ export default function HomeScreen() {
               </>}
               {modal === "test" && <>
                 <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Use the result and unit from your test kit. Leave anything you did not test blank.</Text></View>
+                <Field label="Test date (YYYY-MM-DD)" value={testDate} onChangeText={setTestDate} placeholder="2026-12-11"/>
                 <Field label="pH" value={ph} onChangeText={setPh} placeholder="e.g. 7.0" keyboardType="decimal-pad"/>
                 <Field label="Ammonia (mg/L)" value={ammonia} onChangeText={setAmmonia} placeholder="Leave blank if not tested" keyboardType="decimal-pad"/>
                 <Field label="Nitrite (mg/L)" value={nitrite} onChangeText={setNitrite} placeholder="Leave blank if not tested" keyboardType="decimal-pad"/>
