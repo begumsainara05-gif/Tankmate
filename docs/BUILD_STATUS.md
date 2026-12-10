@@ -21,9 +21,14 @@
 
 ## Verification
 - GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
-- CI passed on commit `dd65e073f84579f25abc97009bdf0ea4fdf9bd59` (TypeScript check and Android JavaScript bundle export). Newer UI polish commits require a fresh CI run.
+- GitHub Actions passed on commit `cada8cc351b6c0c124b84aa0047d0f7348526c08`: TypeScript check and Android JavaScript bundle export both succeeded. Two later semantic-colour-token-only commits still need the next CI confirmation.
 - A signed Android APK/AAB, iOS build, and on-device runtime test have not yet been confirmed. The Android export check verifies the JavaScript bundle, not a store-ready install package.
 - The current data store is local to the device; no cloud sync or backup exists.
+
+## Visual QA note
+- The freshwater palette is centralized in `src/theme.ts`; app screens consume semantic tokens, with no remaining raw colour literals in `app/index.tsx`.
+- Navigation, icon actions, chart selectors, and form fields have accessible labels/states; key touch targets and typography have been enlarged.
+- Final appearance still needs review on actual Android screen sizes, larger system font settings, and screen-reader navigation.
 
 ## Remaining MVP work
 - Edit water-test records (deletion is available).
