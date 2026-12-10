@@ -51,3 +51,12 @@ Tankmate uses a restrained freshwater palette with a clear semantic hierarchy:
 - Danger `#B4473D`: destructive actions and error states; contrast against white is approximately 5.37:1.
 
 Use semantic theme tokens instead of introducing one-off colour values. Keep destructive actions distinct from primary actions, preserve readable text contrast, and never use colour alone to communicate aquarium health or water safety. Review screens in light mode and with larger system font settings before release.
+
+
+## Touch, type, and accessibility polish
+- Keep primary and destructive actions visually distinct, with touch targets close to or above 44 logical points wherever practical.
+- Give navigation tabs, form fields, task completion controls, and icon-only actions meaningful accessibility labels and state.
+- Preserve platform font scaling; do not encode essential information only in colour or tiny helper text.
+- Keep the bottom navigation visually stable and the modal form scrollable when the keyboard is open.
+- Use consistent card radii, spacing tokens, borders, and semantic theme colours rather than isolated decorative values.
+- Check narrow Android screens, larger text settings, keyboard-open states, and screen-reader navigation before beta approval.
