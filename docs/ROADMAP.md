@@ -4,6 +4,8 @@
 - [x] Product requirements, architecture, data model, safety, privacy, and decision records.
 - [x] Expo Router / React Native / TypeScript scaffold.
 - [x] Premium visual direction and responsive mobile dashboard foundation.
+- [x] Centralized freshwater palette, semantic status colours, and consistent component styling.
+- [x] Refined navigation, form controls, icon-action touch targets, and key accessibility labels.
 - [x] CI workflow definition (first successful run still needs verification).
 
 ## Phase 1 — reliable local MVP
@@ -13,7 +15,7 @@
 - [x] Tank-specific chronological water journal.
 - [x] Versioned local repositories for tanks, water tests, and care tasks.
 - [x] Create and complete personal care tasks.
-- [ ] Edit and delete water-test records.
+- [ ] Edit water-test records; [x] delete water-test records.
 - [x] Delete and complete care tasks; [ ] edit/reschedule and flexible recurrence.
 - [x] Basic livestock and plant inventory.
 - [ ] Automated domain and persistence tests.
