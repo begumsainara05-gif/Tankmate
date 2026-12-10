@@ -1,7 +1,7 @@
 # Architecture
 
 ## Current state
-Expo + React Native + TypeScript + Expo Router. The current screen is a visual prototype and uses hard-coded sample data. There is no backend, authentication, cloud sync, payment integration, or notification scheduling.
+Expo + React Native + TypeScript + Expo Router. The current app is a local-first interactive MVP with AsyncStorage persistence, tank-specific water journals, care tasks, inventory, trends, and manual backup/restore. There is no backend, authentication, cloud sync, payment integration, or notification scheduling.
 
 ## Intended architecture
 Use a layered design so domain rules do not depend on UI or a vendor backend.
