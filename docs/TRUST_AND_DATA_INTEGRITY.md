@@ -33,5 +33,7 @@ Tankmate is intended to help people care more consistently for living animals. T
 - Do not delete a tank's test history or care records when it is archived.
 - Provide a way to restore archived tanks.
 - Do not overwrite malformed or unknown-version local data automatically.
-- Before adding migrations, define backup/restore and test recovery from interrupted writes.
+- Backup import validates the entire payload before writing and requires explicit confirmation before replacing local collections.
+- Restore snapshots existing collections and attempts rollback if a write fails; this is best-effort, not a true multi-key transaction. Add fault-injection tests before relying on it as production-grade recovery.
+- Keep an independent backup before restoring, especially while automated round-trip and interrupted-write tests are pending.
 - Before cloud sync, define ownership, conflict handling, encryption in transit, authorization, and deletion.
