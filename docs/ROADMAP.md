@@ -6,7 +6,7 @@
 - [x] Premium visual direction and responsive mobile dashboard foundation.
 - [x] Centralized freshwater palette, semantic status colours, and consistent component styling.
 - [x] Refined navigation, form controls, icon-action touch targets, and key accessibility labels.
-- [x] CI workflow definition (first successful run still needs verification).
+- [x] CI workflow definition and successful TypeScript + Android JavaScript bundle export.
 
 ## Phase 1 — reliable local MVP
 - [x] Create, edit, select, archive, and restore tank profiles.
