@@ -44,3 +44,8 @@
 
 ## Release gates
 Do not call the app production-ready until tested builds, robust migrations and recovery, backup/export/deletion, accessibility, privacy/legal review, security review, monitoring, and closed-beta feedback are complete. Do not publish or deploy without the owner's explicit approval.
+
+
+## Care workflow refinement
+- [x] Add care-task filters for all, open, overdue, and completed tasks.
+- [x] Derive overdue status only from the keeper-defined due date; avoid implying animal-health or water-safety conclusions.
