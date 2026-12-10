@@ -63,6 +63,23 @@ export const tankRepository = {
     return collection.items.filter((tank) => !tank.archivedAt);
   },
 
+  async listArchived(): Promise<Tank[]> {
+    const collection = await readCollection();
+    return collection.items.filter((tank) => !!tank.archivedAt);
+  },
+
+  async restore(id: string, restoredAt: string): Promise<void> {
+    const collection = await readCollection();
+    const exists = collection.items.some((tank) => tank.id === id && !!tank.archivedAt);
+    if (!exists) throw new StorageDataError("This archived tank could not be found.");
+    await writeCollection({
+      ...collection,
+      items: collection.items.map((tank) =>
+        tank.id === id ? { ...tank, archivedAt: undefined, updatedAt: restoredAt } : tank
+      )
+    });
+  },
+
   async getById(id: string): Promise<Tank | null> {
     const collection = await readCollection();
     return collection.items.find((tank) => tank.id === id) ?? null;
