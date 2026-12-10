@@ -1,4 +1,5 @@
 import type { Tank } from "./types";
+import { isValidDateOnly } from "./dateValidation";
 
 export type TankDraft = Pick<
   Tank,
@@ -31,7 +32,7 @@ export function validateTankDraft(draft: TankDraft): TankValidationIssue[] {
     issues.push({ field: "type", message: "Choose a supported tank type." });
   }
 
-  if (!draft.setupDate || Number.isNaN(Date.parse(draft.setupDate))) {
+  if (!isValidDateOnly(draft.setupDate)) {
     issues.push({ field: "setupDate", message: "Enter a valid setup date." });
   }
 
