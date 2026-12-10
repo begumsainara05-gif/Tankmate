@@ -6,7 +6,8 @@
 ## Implemented in repository
 - Product requirements, architecture, data model, roadmap, decision log, safety guidance, privacy/security baseline, UX/performance principles, and trust/data-integrity requirements.
 - Expo Router / React Native / TypeScript scaffold.
-- Natural, calm visual foundation with Overview, Journal, Care, and My tanks sections.
+- Natural freshwater visual system with centralized semantic colour tokens, consistent card surfaces, navigation states, modal styling, and touch-target refinements.
+- Overview, Journal, Care, and My tanks sections with accessibility labels for key navigation and form controls.
 - Create, edit, select, archive, and restore aquarium profiles.
 - Local tank persistence with a version marker; archived tanks remain recoverable.
 - Water-test entry for pH, ammonia, nitrite, nitrate, temperature, notes, and an editable test date.
@@ -20,13 +21,13 @@
 
 ## Verification
 - GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
-- Subsequent trend-chart changes were committed after that passing run and still need a fresh CI check.
+- CI passed on commit `dd65e073f84579f25abc97009bdf0ea4fdf9bd59` (TypeScript check and Android JavaScript bundle export). Newer UI polish commits require a fresh CI run.
 - A signed Android APK/AAB, iOS build, and on-device runtime test have not yet been confirmed. The Android export check verifies the JavaScript bundle, not a store-ready install package.
 - The current data store is local to the device; no cloud sync or backup exists.
 
 ## Remaining MVP work
-- Edit/delete water-test records.
-- Edit/reschedule/delete care tasks and flexible recurrence.
+- Edit water-test records (deletion is available).
+- Edit/reschedule care tasks and flexible recurrence (completion and deletion are available).
 - Edit/delete livestock and plant entries, plus species details and photos.
 - Better chart accessibility, date-range controls, and sparse-data handling.
 - Local notifications and export/backup/restore.
