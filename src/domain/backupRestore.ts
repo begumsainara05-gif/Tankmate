@@ -1,4 +1,4 @@
-import { parseTankmateBackup } from "./backupValidation";
+import { parseTankmateBackup } from "./backupValidation.ts";
 
 export const BACKUP_STORAGE_KEYS = [
   "@tankmate/tanks",
