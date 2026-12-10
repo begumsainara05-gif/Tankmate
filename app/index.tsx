@@ -25,6 +25,8 @@ export default function HomeScreen() {
   const [tab, setTab] = useState<Tab>("Overview");
   const [modal, setModal] = useState<ModalKind>(null);
   const [editingTankId, setEditingTankId] = useState<string | null>(null);
+  const [editingTestId, setEditingTestId] = useState<string | null>(null);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [tanks, setTanks] = useState<Tank[]>([]);
   const [archivedTanks, setArchivedTanks] = useState<Tank[]>([]);
   const [tests, setTests] = useState<WaterTest[]>([]);
@@ -41,6 +43,7 @@ export default function HomeScreen() {
   const [tankType, setTankType] = useState<"freshwater" | "planted">("planted");
   const [setupDate, setSetupDate] = useState(new Date().toISOString().slice(0,10));
   const [testDate, setTestDate] = useState(new Date().toISOString().slice(0,10));
+  const [taskDueDate, setTaskDueDate] = useState(new Date(Date.now() + 86400000).toISOString().slice(0,10));
   const [ph, setPh] = useState("");
   const [ammonia, setAmmonia] = useState("");
   const [nitrite, setNitrite] = useState("");
@@ -48,6 +51,7 @@ export default function HomeScreen() {
   const [temperature, setTemperature] = useState("");
   const [testNotes, setTestNotes] = useState("");
   const [taskTitle, setTaskTitle] = useState("");
+  const [taskNotes, setTaskNotes] = useState("");
   const [selectedMetric, setSelectedMetric] = useState<MetricKey>("ph");
   const [lifeKind, setLifeKind] = useState<"livestock" | "plant">("livestock");
   const [lifeName, setLifeName] = useState("");
@@ -110,8 +114,37 @@ export default function HomeScreen() {
     }
   };
 
+  const openTestEditor = (test: WaterTest) => {
+    setEditingTestId(test.id);
+    setTestDate(test.testedAt.slice(0,10));
+    setPh(test.ph === undefined ? "" : String(test.ph));
+    setAmmonia(test.ammoniaMgL === undefined ? "" : String(test.ammoniaMgL));
+    setNitrite(test.nitriteMgL === undefined ? "" : String(test.nitriteMgL));
+    setNitrate(test.nitrateMgL === undefined ? "" : String(test.nitrateMgL));
+    setTemperature(test.temperatureC === undefined ? "" : String(test.temperatureC));
+    setTestNotes(test.notes ?? "");
+    setModal("test");
+  };
+
+  const openTaskEditor = (task: MaintenanceTask) => {
+    setEditingTaskId(task.id);
+    setTaskTitle(task.title);
+    setTaskDueDate(task.dueAt.slice(0,10));
+    setTaskNotes(task.notes ?? "");
+    setModal("task");
+  };
+
   const openModal = (kind: ModalKind) => {
     setError("");
+    if (kind === "test") {
+      setEditingTestId(null);
+      setTestDate(new Date().toISOString().slice(0,10));
+      setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setTestNotes("");
+    }
+    if (kind === "task") {
+      setEditingTaskId(null); setTaskTitle(""); setTaskNotes("");
+      setTaskDueDate(new Date(Date.now() + 86400000).toISOString().slice(0,10));
+    }
     if (kind === "tank") {
       setEditingTankId(null);
       setTankName("");
@@ -214,8 +247,13 @@ export default function HomeScreen() {
     }
     setSaving(true);
     try {
-      const test: WaterTest = { id: makeId(), tankId: activeTank.id, ...draft, createdAt: today() };
-      await waterTestRepository.create(test);
+      const existing = editingTestId ? tests.find((item) => item.id === editingTestId) : undefined;
+      const test: WaterTest = existing
+        ? { ...existing, ...draft }
+        : { id: makeId(), tankId: activeTank.id, ...draft, createdAt: today() };
+      if (existing) await waterTestRepository.update(test);
+      else await waterTestRepository.create(test);
+      setEditingTestId(null);
       setTestDate(new Date().toISOString().slice(0,10));
       setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setTestNotes("");
       setModal(null);
@@ -258,13 +296,19 @@ export default function HomeScreen() {
     }
     setSaving(true);
     try {
-      const due = new Date();
-      due.setDate(due.getDate() + 1);
+      const parsedDue = new Date(taskDueDate + "T12:00:00");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(taskDueDate) || Number.isNaN(parsedDue.getTime()) || parsedDue.toISOString().slice(0,10) !== taskDueDate) {
+        Alert.alert("Check the due date", "Enter a real date in YYYY-MM-DD format.");
+        return;
+      }
+      const existing = editingTaskId ? tasks.find((item) => item.id === editingTaskId) : undefined;
       const task: MaintenanceTask = {
-        id: makeId(), tankId: activeTank.id, title: taskTitle.trim(),
-        category: "other", dueAt: due.toISOString()
+        ...(existing ?? { id: makeId(), tankId: activeTank.id, category: "other" as const }),
+        title: taskTitle.trim(), dueAt: parsedDue.toISOString(), notes: taskNotes.trim() || undefined
       };
-      await maintenanceRepository.create(task);
+      if (existing) await maintenanceRepository.update(task);
+      else await maintenanceRepository.create(task);
+      setEditingTaskId(null);
       setTaskTitle("");
       setModal(null);
       await refresh();
@@ -416,7 +460,7 @@ export default function HomeScreen() {
                 </View>
 
                 <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>On your care list</Text><Text style={styles.sectionHint}>A gentle nudge, not a rigid rule</Text></View><Pressable onPress={() => setTab("Care")}><Text style={styles.textLink}>See all <Ionicons name="arrow-forward" size={11}/></Text></Pressable></View>
-                {tasks.filter((task) => !task.completedAt).slice(0,2).map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)} onDelete={() => removeTask(task)}/>)}
+                {tasks.filter((task) => !task.completedAt).slice(0,2).map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)} onEdit={() => openTaskEditor(task)} onDelete={() => removeTask(task)}/>)}
                 {tasks.filter((task) => !task.completedAt).length === 0 && <View style={styles.emptyInline}><Ionicons name="checkmark-circle-outline" size={20} color={colors.forest}/><Text style={styles.emptyInlineText}>No pending tasks. Add a routine when you're ready.</Text></View>}
                 <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Life in this tank</Text><Text style={styles.sectionHint}>Keep track of your fish and plants</Text></View><Pressable onPress={() => openModal("life")}><Text style={styles.textLink}>+ Add entry</Text></Pressable></View>
                 {inventory.length === 0 ? <View style={styles.emptyInline}><Ionicons name="leaf-outline" size={19} color={colors.forest}/><Text style={styles.emptyInlineText}>Add fish or plants to keep a simple inventory.</Text></View> : inventory.map((entry) => <View key={entry.id} style={styles.lifeRow}><View style={styles.lifeIcon}><Ionicons name={entry.kind === "plant" ? "leaf-outline" : "fish-outline"} size={17} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.taskName}>{entry.name}</Text><Text style={styles.taskDue}>{entry.kind === "plant" ? "Plant" : "Livestock"} · Quantity {entry.quantity}{entry.notes ? " · " + entry.notes : ""}</Text></View><Pressable onPress={() => removeLifeEntry(entry)} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel={`Remove ${entry.name}`}><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View>)}
@@ -436,7 +480,7 @@ export default function HomeScreen() {
               <View style={styles.metricPicker}>{metricOptions.map((metric) => <Pressable key={metric.key} onPress={() => setSelectedMetric(metric.key)} accessibilityRole="button" accessibilityLabel={`Show ${metric.label} trend`} accessibilityState={{selected:selectedMetric === metric.key}} style={[styles.metricChip,selectedMetric === metric.key && styles.metricChipActive]}><Text style={[styles.metricChipText,selectedMetric === metric.key && styles.metricChipTextActive]}>{metric.label}</Text></Pressable>)}</View>
               {chartPoints.length >= 2 ? <View style={styles.chartBars}>{chartPoints.map((point) => <View key={point.id} style={styles.chartColumn}><Text style={styles.chartValue}>{point.value}</Text><View style={styles.chartTrack}><View style={[styles.chartBar,{height: Math.max(5,((point.value ?? 0)/chartMax)*72)}]}/></View><Text style={styles.chartDate}>{new Date(point.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</Text></View>)}</View> : <Text style={styles.chartEmpty}>Add at least two {activeMetric.label} readings to see a trend.</Text>}
             </View>}
-            {!activeTank ? <EmptyState icon="book-outline" title="No tank selected" body="Create a tank before recording water tests." action="Create tank" onPress={() => openModal("tank")}/> : tests.length === 0 ? <EmptyState icon="flask-outline" title="Your journal starts here" body="Record the measurements from your test kit. Leave untested fields blank." action="Record a water test" onPress={() => openModal("test")}/> : tests.map((test) => <View key={test.id} style={styles.historyCard}><View style={styles.rowBetween}><View><Text style={styles.historyDate}>{formatDate(test.testedAt)}</Text><Text style={styles.historyMeta}>Water test · {new Date(test.testedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</Text></View><Pressable onPress={() => removeWaterTest(test)} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete water test"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View><View style={styles.historyMetrics}>{[["pH",displayValue(test.ph)],["Ammonia",displayValue(test.ammoniaMgL,"mg/L")],["Nitrite",displayValue(test.nitriteMgL,"mg/L")],["Nitrate",displayValue(test.nitrateMgL,"mg/L")],["Temp.",displayValue(test.temperatureC,"°C")]].map(([label,value]) => <View key={label} style={styles.historyMetric}><Text style={styles.historyMetricLabel}>{label}</Text><Text style={styles.historyMetricValue}>{value}</Text></View>)}</View>{!!test.notes && <Text style={styles.historyNotes}>{test.notes}</Text>}</View>)}
+            {!activeTank ? <EmptyState icon="book-outline" title="No tank selected" body="Create a tank before recording water tests." action="Create tank" onPress={() => openModal("tank")}/> : tests.length === 0 ? <EmptyState icon="flask-outline" title="Your journal starts here" body="Record the measurements from your test kit. Leave untested fields blank." action="Record a water test" onPress={() => openModal("test")}/> : tests.map((test) => <View key={test.id} style={styles.historyCard}><View style={styles.rowBetween}><View><Text style={styles.historyDate}>{formatDate(test.testedAt)}</Text><Text style={styles.historyMeta}>Water test · {new Date(test.testedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</Text></View><Pressable onPress={() => openTestEditor(test)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel="Edit water test"><Ionicons name="pencil-outline" size={15} color={colors.forest}/></Pressable><Pressable onPress={() => removeWaterTest(test)} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete water test"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View><View style={styles.historyMetrics}>{[["pH",displayValue(test.ph)],["Ammonia",displayValue(test.ammoniaMgL,"mg/L")],["Nitrite",displayValue(test.nitriteMgL,"mg/L")],["Nitrate",displayValue(test.nitrateMgL,"mg/L")],["Temp.",displayValue(test.temperatureC,"°C")]].map(([label,value]) => <View key={label} style={styles.historyMetric}><Text style={styles.historyMetricLabel}>{label}</Text><Text style={styles.historyMetricValue}>{value}</Text></View>)}</View>{!!test.notes && <Text style={styles.historyNotes}>{test.notes}</Text>}</View>)}
             <Text style={styles.disclaimer}>Measurements are shown as recorded, not graded against one universal aquarium range.</Text>
           </>
         )}
@@ -468,7 +512,7 @@ export default function HomeScreen() {
           <Pressable style={styles.modalScrim} onPress={() => setModal(null)}/>
           <View style={styles.modalSheet}>
             <View style={styles.sheetHandle}/>
-            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? editingTankId ? "Edit aquarium" : "Add an aquarium" : modal === "test" ? "Record water test" : modal === "life" ? "Add life to your tank" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to keep your records accurate." : modal === "test" ? "Enter only the values you actually tested." : modal === "life" ? "Keep a simple record of fish or plants." : "Choose a reminder that matters to your tank."}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close form"><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
+            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? editingTankId ? "Edit aquarium" : "Add an aquarium" : modal === "test" ? (editingTestId ? "Edit water test" : "Record water test") : modal === "life" ? "Add life to your tank" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to keep your records accurate." : modal === "test" ? "Enter only the values you actually tested." : modal === "life" ? "Keep a simple record of fish or plants." : (editingTaskId ? "Update the reminder and its due date." : "Choose a reminder that matters to your tank.")}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close form"><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:20}}>
               {modal === "tank" && <>
                 <Field label="Tank name" value={tankName} onChangeText={setTankName} placeholder="e.g. Living room aquascape"/>
@@ -489,7 +533,7 @@ export default function HomeScreen() {
                 <Field label="Nitrate (mg/L)" value={nitrate} onChangeText={setNitrate} placeholder="Leave blank if not tested" keyboardType="decimal-pad"/>
                 <Field label="Temperature (°C)" value={temperature} onChangeText={setTemperature} placeholder="Optional" keyboardType="decimal-pad"/>
                 <Field label="Notes (optional)" value={testNotes} onChangeText={setTestNotes} placeholder="Test kit, observations…" multiline/>
-                <PrimaryButton title="Save water test" loading={saving} onPress={() => void saveTest()}/>
+                <PrimaryButton title={editingTestId ? "Save water-test changes" : "Save water test"} loading={saving} onPress={() => void saveTest()}/>
               </>}
               {modal === "life" && <>
                 <Text style={styles.fieldLabel}>What are you adding?</Text><View style={styles.choiceRow}><Choice label="Fish / livestock" active={lifeKind === "livestock"} onPress={() => setLifeKind("livestock")}/><Choice label="Plant" active={lifeKind === "plant"} onPress={() => setLifeKind("plant")}/></View>
@@ -500,8 +544,10 @@ export default function HomeScreen() {
               </>}
               {modal === "task" && <>
                 <Field label="What would you like to remember?" value={taskTitle} onChangeText={setTaskTitle} placeholder="e.g. Check filter flow"/>
-                <View style={styles.formInfo}><Ionicons name="calendar-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>For now, this task is placed on tomorrow's list. Flexible schedules and notifications will be added after the core flows are tested.</Text></View>
-                <PrimaryButton title="Add to care list" loading={saving} onPress={() => void saveTask()}/>
+                <Field label="Due date (YYYY-MM-DD)" value={taskDueDate} onChangeText={setTaskDueDate} placeholder="2026-12-12"/>
+                <Field label="Notes (optional)" value={taskNotes} onChangeText={setTaskNotes} placeholder="Details for this reminder…" multiline/>
+                <View style={styles.formInfo}><Ionicons name="calendar-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Choose a date that suits your aquarium. Recurring schedules and notifications are not enabled yet.</Text></View>
+                <PrimaryButton title={editingTaskId ? "Save task changes" : "Add to care list"} loading={saving} onPress={() => void saveTask()}/>
               </>}
             </ScrollView>
           </View>
@@ -523,8 +569,8 @@ function PrimaryButton({title,loading,onPress}:{title:string;loading:boolean;onP
 function EmptyState({icon,title,body,action,onPress}:{icon:keyof typeof Ionicons.glyphMap;title:string;body:string;action:string;onPress:()=>void}) {
   return <View style={styles.emptyState}><View style={styles.emptyIcon}><Ionicons name={icon} size={26} color={colors.forest}/></View><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.emptyBody}>{body}</Text><Pressable onPress={onPress} style={styles.primaryButton}><Text style={styles.primaryButtonText}>{action}</Text></Pressable></View>;
 }
-function TaskRow({task,onToggle,onDelete}:{task:MaintenanceTask;onToggle:()=>void;onDelete:()=>void}) {
-  return <View style={styles.taskRow}><Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityState={{checked: !!task.completedAt}} accessibilityLabel={`Mark ${task.title} ${task.completedAt ? "incomplete" : "complete"}`} style={[styles.taskCheck,!!task.completedAt && styles.taskCheckDone]}><Ionicons name={task.completedAt ? "checkmark" : "ellipse-outline"} size={18} color={task.completedAt ? colors.onPrimary : colors.forest}/></Pressable><View style={{flex:1}}><Text style={[styles.taskName,!!task.completedAt && styles.taskNameDone]}>{task.title}</Text><Text style={styles.taskDue}>{task.completedAt ? `Completed ${formatDate(task.completedAt)}` : `Due ${formatDate(task.dueAt)}`}</Text></View><Pressable onPress={onDelete} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete care task"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View>;
+function TaskRow({task,onToggle,onEdit,onDelete}:{task:MaintenanceTask;onToggle:()=>void;onEdit:()=>void;onDelete:()=>void}) {
+  return <View style={styles.taskRow}><Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityState={{checked: !!task.completedAt}} accessibilityLabel={`Mark ${task.title} ${task.completedAt ? "incomplete" : "complete"}`} style={[styles.taskCheck,!!task.completedAt && styles.taskCheckDone]}><Ionicons name={task.completedAt ? "checkmark" : "ellipse-outline"} size={18} color={task.completedAt ? colors.onPrimary : colors.forest}/></Pressable><View style={{flex:1}}><Text style={[styles.taskName,!!task.completedAt && styles.taskNameDone]}>{task.title}</Text><Text style={styles.taskDue}>{task.completedAt ? `Completed ${formatDate(task.completedAt)}` : `Due ${formatDate(task.dueAt)}`}</Text></View><Pressable onPress={onEdit} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel="Edit care task"><Ionicons name="pencil-outline" size={15} color={colors.forest}/></Pressable><Pressable onPress={onDelete} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete care task"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View>;
 }
 
 const styles = StyleSheet.create({
