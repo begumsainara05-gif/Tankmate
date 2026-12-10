@@ -1,7 +1,7 @@
 # Build Status
 
 **Updated:** 2026-12-11  
-**Version:** 0.3.1 · interactive local-first MVP
+**Version:** 0.4.0 · interactive local-first MVP
 
 ## Implemented in repository
 - Product requirements, architecture, data model, roadmap, decision log, safety guidance, privacy/security baseline, UX/performance principles, and trust/data-integrity requirements.
@@ -12,6 +12,7 @@
 - Water-test entry for pH, ammonia, nitrite, nitrate, temperature, notes, and an editable test date.
 - Basic numeric/date validation and tank-specific chronological journal.
 - Per-parameter trend bars based on the user's recorded readings, with date labels and no invented sample data.
+- Confirmed delete actions for water tests, care tasks, and livestock/plant entries, with confirmation prompts.
 - User-created care tasks and completion toggles.
 - Basic livestock and plant inventory.
 - Separate local repositories for tanks, water tests, maintenance, and tank inventory.
@@ -20,7 +21,7 @@
 ## Verification
 - GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
 - Subsequent trend-chart changes were committed after that passing run and still need a fresh CI check.
-- A successful Android/iOS build and on-device runtime test have not yet been confirmed.
+- A signed Android APK/AAB, iOS build, and on-device runtime test have not yet been confirmed. The Android export check verifies the JavaScript bundle, not a store-ready install package.
 - The current data store is local to the device; no cloud sync or backup exists.
 
 ## Remaining MVP work
