@@ -6,7 +6,7 @@
 ## Implemented in repository
 - Product requirements, architecture, data model, roadmap, decision log, safety guidance, privacy/security baseline, UX/performance principles, and trust/data-integrity requirements.
 - Expo Router / React Native / TypeScript scaffold.
-- Natural freshwater visual system with centralized semantic colour tokens, consistent card surfaces, navigation states, modal styling, and touch-target refinements.
+- Dark-mode-first Abyssal Slate & Bioluminescence theme with centralized semantic tokens, deep elevated surfaces, cyan interactions, champagne-gold highlights, and water-status colour tokens.
 - Overview, Journal, Care, and My tanks sections with accessibility labels for key navigation and form controls.
 - Create, edit, select, archive, and restore aquarium profiles.
 - Local tank persistence with a version marker; archived tanks remain recoverable.
@@ -21,14 +21,15 @@
 
 ## Verification
 - GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
-- GitHub Actions passed on commit `cada8cc351b6c0c124b84aa0047d0f7348526c08`: TypeScript check and Android JavaScript bundle export both succeeded. Two later semantic-colour-token-only commits still need the next CI confirmation.
+- GitHub Actions passed on commit `cada8cc351b6c0c124b84aa0047d0f7348526c08`: TypeScript check and Android JavaScript bundle export both succeeded. The current theme-token change requires a fresh CI run before it can be marked verified.
 - A signed Android APK/AAB, iOS build, and on-device runtime test have not yet been confirmed. The Android export check verifies the JavaScript bundle, not a store-ready install package.
 - The current data store is local to the device; no cloud sync or backup exists.
 
 ## Visual QA note
-- The freshwater palette is centralized in `src/theme.ts`; app screens consume semantic tokens, with no remaining raw colour literals in `app/index.tsx`.
-- Navigation, icon actions, chart selectors, and form fields have accessible labels/states; key touch targets and typography have been enlarged.
-- Final appearance still needs review on actual Android screen sizes, larger system font settings, and screen-reader navigation.
+- The shared theme now defines the Abyssal Slate & Bioluminescence palette; all existing screen styles consume semantic theme tokens.
+- Existing navigation, icon actions, chart selectors, and form fields retain accessible labels/states and touch-target refinements.
+- Actual device review is still required for contrast, glow restraint, Android system bars, narrow screens, larger system font settings, and screen-reader navigation.
+- AI assistant connectivity is not implemented. No decorative prompt or control should imply a working AI service.
 
 ## Remaining MVP work
 - Edit water-test records (deletion is available).
