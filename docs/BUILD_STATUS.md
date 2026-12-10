@@ -1,7 +1,7 @@
 # Build Status
 
 **Updated:** 2026-12-11  
-**Version:** 0.3.0 · interactive local-first MVP
+**Version:** 0.3.1 · interactive local-first MVP
 
 ## Implemented in repository
 - Product requirements, architecture, data model, roadmap, decision log, safety guidance, privacy/security baseline, UX/performance principles, and trust/data-integrity requirements.
@@ -9,13 +9,13 @@
 - Natural, calm visual foundation with Overview, Journal, Care, and My tanks sections.
 - Create, edit, select, archive, and restore aquarium profiles.
 - Local tank persistence with a version marker; archived tanks remain recoverable.
-- Water-test entry for pH, ammonia, nitrite, nitrate, temperature, and notes.
+- Water-test entry for pH, ammonia, nitrite, nitrate, temperature, notes, and an editable test date.
 - Basic numeric/date validation and tank-specific chronological journal.
 - Per-parameter trend bars based on the user's recorded readings, with date labels and no invented sample data.
 - User-created care tasks and completion toggles.
 - Basic livestock and plant inventory.
 - Separate local repositories for tanks, water tests, maintenance, and tank inventory.
-- GitHub Actions TypeScript-check workflow.
+- GitHub Actions workflow for TypeScript checks and an Android JavaScript bundle export.
 
 ## Verification
 - GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
