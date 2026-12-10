@@ -24,6 +24,7 @@ Tankmate is a freshwater and planted-aquarium care journal designed around calm,
 - View simple trends from recorded water-test history.
 - Filter care tasks by all, open, overdue, or completed status.
 - Export a user-initiated JSON backup of tanks, journal entries, care tasks, and inventory through the native share sheet.
+- Validate and restore a pasted Tankmate JSON backup, with an explicit replacement warning and rollback attempt if storage writes fail.
 
 ## Technology
 - React Native + Expo SDK 54
@@ -46,7 +47,7 @@ npm run typecheck
 ```
 
 ## Current limitations
-This is an early interactive MVP, not a production release. The TypeScript check and Android JavaScript bundle export have passed in CI; a signed Android install package, iOS build, and on-device runtime test are not yet verified. Local data is not backed up or synced. Validated backup import/restore, recurring reminders, local notifications, automated tests, authentication, and cloud sync are not implemented. Inventory entries can be created, edited, and removed. Backup export is available, but it does not restore data.
+This is an early interactive MVP, not a production release. The TypeScript check and Android JavaScript bundle export have passed in CI; a signed Android install package, iOS build, and on-device runtime test are not yet verified. Local data is not backed up or synced. Recurring reminders, local notifications, automated tests, authentication, and cloud sync are not implemented. Inventory entries can be created, edited, and removed. Backup export and validated paste-based restore are available. Restore replaces all four local collections after explicit confirmation; keep a separate export before replacing important data.
 
 ## Aquarium safety
 Tankmate is an organisational and educational tool, not a fish-health diagnosis or veterinary service. It does not apply one universal safe range to every aquarium. Users should follow the instructions for their test kit and consult qualified aquatic professionals or experienced, reputable specialists when they have concerns about fish health.
