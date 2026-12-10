@@ -3,53 +3,48 @@
 **Updated:** 2026-12-11  
 **Version:** 0.4.0 · interactive local-first MVP
 
-## Implemented in repository
-- Product requirements, architecture, data model, roadmap, decision log, safety guidance, privacy/security baseline, UX/performance principles, and trust/data-integrity requirements.
-- Expo Router / React Native / TypeScript scaffold.
-- Dark-mode-first Abyssal Slate & Bioluminescence theme with centralized semantic tokens, deep elevated surfaces, cyan interactions, champagne-gold highlights, and water-status colour tokens.
-- Overview, Journal, Care, and My tanks sections with accessibility labels for key navigation and form controls.
+## Implemented
+- Expo Router / React Native / TypeScript application with Overview, Journal, Care, and My tanks sections.
+- Abyssal Slate & Bioluminescence dark theme; native app appearance now matches the dark UI.
 - Create, edit, select, archive, and restore aquarium profiles.
-- Local tank persistence with a version marker; archived tanks remain recoverable.
 - Water-test entry and editing for pH, ammonia, nitrite, nitrate, temperature, notes, and test date.
-- Basic numeric/date validation and tank-specific chronological journal.
-- Per-parameter trend bars based only on recorded readings, with accessible metric selection, 7-day/30-day/all ranges, date labels, and explicit sparse-data states.
-- Create, edit, and confirmed delete actions for water tests, care tasks, and livestock/plant entries.
-- User-created care tasks with editable categories (water change, filter, fertilizer, testing, other), due dates and notes, completion toggles, delete confirmation, and All/Open/Overdue/Completed filters.
-- Overdue status is calculated from the user's own due date and is explicitly not presented as an aquarium-health assessment.
-- Basic livestock and plant inventory with edit, quantity, notes, and delete workflows.
-- User-initiated JSON backup export for all active and archived tanks, water tests, care tasks, and inventory using the native share sheet.
-- Pure backup parser and schema validator with format/version checks, record limits, duplicate-ID checks, required-field validation, numeric/date checks, and tank-reference integrity checks.
-- Paste-based backup restore with a replacement confirmation, a pre-write snapshot of all four AsyncStorage collections, and best-effort rollback on write failure.
-- Restore orchestration extracted behind a storage adapter and tested with simulated partial-write, rollback-failure, successful round-trip, and invalid-input scenarios.
-- Separate local repositories for tanks, water tests, maintenance, and tank inventory, using shared versioned-collection parsing, record-level validation, duplicate-ID rejection, and consistent save-error handling.
-- Automated backup schema/integrity and restore fault-injection tests using Node 22's built-in assertions, including successful restore, invalid-input no-write, partial-write rollback, rollback failure, and empty-storage cases.
-- GitHub Actions workflow for backup restore fault-injection tests, domain validation regression tests, local persistence integrity tests, TypeScript checks, Expo diagnostics, and an Android JavaScript bundle export.
-- Restore-adapter module resolution was corrected with an explicit `.ts` import and TypeScript compiler option; CI run `48650660873` passed backup tests, TypeScript, and Android bundle export.
+- Per-parameter trends based only on saved readings, with 7-day/30-day/all ranges and sparse-data messaging.
+- Care tasks with categories, due dates, notes, completion, edit/delete, and All/Open/Overdue/Completed filters.
+- Basic livestock and plant inventory with create/edit/delete.
+- User-initiated JSON backup export and validated paste-based restore.
+- Backup schema validation with record limits, duplicate-ID checks, date/numeric validation, and tank-reference integrity.
+- Backup restore orchestration with pre-write snapshots and best-effort rollback.
+- Shared versioned-collection parsing and record-level validation for all four local repositories.
+- Shared strict date validation; impossible dates such as February 30 are rejected.
+- Automated tests for backup validation, restore fault injection, domain validation, and local collection integrity.
+- CI includes automated tests, TypeScript, Expo diagnostics, and Android JavaScript bundle export.
+- Expo SDK 54 peer dependencies for expo-constants, expo-linking, and expo-font are explicitly installed.
 
-## Verification
-- Shared local-collection validation and persistence helper tests have been added; full CI verification is pending.
-- The last CI run for the new strict date-validation batch failed at the initial Node import-resolution step. The extensionless imports have since been changed to explicit `.ts` imports; a fresh run against the corrected commit has not yet been observed.\n- Strict calendar-date and domain input regression tests added; CI verification is pending.\n- GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
-- GitHub Actions passed on commit `cada8cc351b6c0c124b84aa0047d0f7348526c08`: TypeScript check and Android JavaScript bundle export both succeeded. The current theme-token change requires a fresh CI run before it can be marked verified.
-- A signed Android APK/AAB, iOS build, and on-device runtime test have not yet been confirmed. The Android export check verifies the JavaScript bundle, not a store-ready install package.
-- The current data store is local to the device; no cloud sync or automatic backup exists. User-initiated JSON export and validated paste-based import/restore are implemented. Restore replaces the current local collections after explicit confirmation. Rollback is best-effort because AsyncStorage does not provide a multi-key transaction.
+## Latest automated verification
+GitHub Actions run **48652605178** completed successfully on commit 060a174c8201aa1e6497c65b83147e76b8fdea5e:
+- npm test — passed (backup/restore, domain/date, and local collection tests).
+- npm run typecheck — passed.
+- npx expo-doctor — passed.
+- npx expo export --platform android — passed.
 
-## Visual QA note
-- The shared theme now defines the Abyssal Slate & Bioluminescence palette; all existing screen styles consume semantic theme tokens.
-- Existing navigation, icon actions, chart selectors, and form fields retain accessible labels/states and touch-target refinements.
-- Actual device review is still required for contrast, glow restraint, Android system bars, narrow screens, larger system font settings, and screen-reader navigation.
-- AI assistant connectivity is not implemented. No decorative prompt or control should imply a working AI service.
+This verifies the JavaScript bundle and static project checks. It does not verify a signed installable Android package or real-device behavior.
 
-## Remaining MVP work
-- Flexible recurring care schedules and local notifications.
-- Flexible recurrence for care tasks (single due-date editing is implemented).
-- Species reference details and photos for livestock and plants.
-- Advanced chart scaling, comparison views, and long-history performance.
-- On-device backup/restore QA and broader repository persistence tests; local notifications.
-- Automated domain and persistence tests, real-device testing, and accessibility review.
+## Current architecture and limitations
+- Data is stored locally with AsyncStorage. There is no account system, cloud sync, or automatic off-device backup.
+- Backup export is user-initiated; restore replaces all four local collections after confirmation. AsyncStorage has no multi-key transaction, so rollback remains best-effort.
+- Local AsyncStorage data is not encrypted by this app. Exported JSON may contain private tank notes; users should share it only with a trusted destination.
+- Recurring schedules, local notifications, species reference content, and advanced charting are not implemented.
+- No committed dependency lockfile exists yet; CI currently uses npm install, not reproducible npm ci.
 
 ## Production blockers
-A committed dependency lockfile is not present yet, so installs are not fully reproducible. CI still uses `npm install`; switch to `npm ci` after generating and reviewing a lockfile.
-No cloud backup/sync, no automated migration/recovery test suite, no formal privacy/legal review, no security review, and no production release testing. Backup restore rollback is best-effort; simulated partial-write and rollback-failure tests cover the orchestration logic, but device-level interruption testing remains outstanding.
+- Generate and review a committed dependency lockfile, then switch CI to npm ci.
+- Configure stable Android application ID and iOS bundle identifier; add final app icon, splash artwork, and store metadata.
+- Produce signed Android and iOS builds and test installation/upgrades on physical devices.
+- Complete accessibility review (screen readers, text scaling, contrast, touch targets) on devices.
+- Test backup export/restore and interruption recovery on real devices; document the non-atomic rollback limitation clearly in the UI.
+- Complete privacy policy, terms, support contact, data retention/deletion statement, and applicable store disclosures.
+- Complete dependency/security review and a private beta with real aquarium keepers.
+- Verify performance and data behavior with larger histories and multiple tanks.
 
 ## Product safety
-The app does not score fish health or classify water as universally safe/unsafe. Readings are displayed as recorded, with explicit units and dates. Tankmate is not a veterinary diagnostic tool.
+Tankmate records keeper-entered information. It does not diagnose fish illness or classify water as universally safe/unsafe. It is not a veterinary diagnostic tool.
