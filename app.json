@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Tankmate",
+    "slug": "tankmate",
+    "scheme": "tankmate",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": true }
+  }
+}
