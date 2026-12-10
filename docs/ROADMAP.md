@@ -21,7 +21,7 @@
 - [x] Automated backup schema and integrity validation tests in CI.
 - [x] Strict shared calendar-date validation and domain regression tests in CI.
 - [x] Backup restore round-trip and interrupted-write fault-injection tests.
-- [ ] Broader domain and repository persistence tests.
+- [x] Strict calendar-date and domain input regression tests.\n- [ ] Broader domain and repository persistence tests.
 - [ ] Verify Android/iOS builds and resolve all runtime issues.
 
 ## Phase 2 — insight and daily usefulness
