@@ -24,6 +24,7 @@ export default function HomeScreen() {
   const [modal, setModal] = useState<ModalKind>(null);
   const [editingTankId, setEditingTankId] = useState<string | null>(null);
   const [tanks, setTanks] = useState<Tank[]>([]);
+  const [archivedTanks, setArchivedTanks] = useState<Tank[]>([]);
   const [tests, setTests] = useState<WaterTest[]>([]);
   const [tasks, setTasks] = useState<MaintenanceTask[]>([]);
   const [activeTankId, setActiveTankId] = useState<string | null>(null);
@@ -52,8 +53,12 @@ export default function HomeScreen() {
   const refresh = useCallback(async (preferredTankId?: string) => {
     try {
       setError("");
-      const savedTanks = await tankRepository.list();
+      const [savedTanks, savedArchivedTanks] = await Promise.all([
+        tankRepository.list(),
+        tankRepository.listArchived()
+      ]);
       setTanks(savedTanks);
+      setArchivedTanks(savedArchivedTanks);
       const chosen = savedTanks.find((tank) => tank.id === (preferredTankId ?? activeTankId)) ?? savedTanks[0] ?? null;
       setActiveTankId(chosen?.id ?? null);
       if (chosen) {
@@ -225,6 +230,17 @@ export default function HomeScreen() {
     } finally { setSaving(false); }
   };
 
+  const restoreTank = async (tank: Tank) => {
+    try {
+      await tankRepository.restore(tank.id, today());
+      setActiveTankId(tank.id);
+      await refresh(tank.id);
+      setTab("Overview");
+    } catch (e) {
+      Alert.alert("Couldn't restore tank", e instanceof Error ? e.message : "Please try again.");
+    }
+  };
+
   const toggleTask = async (task: MaintenanceTask) => {
     try {
       await maintenanceRepository.update({
@@ -332,6 +348,7 @@ export default function HomeScreen() {
           <>
             <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color="#fff"/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></View>
             {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"} · {tank.type === "planted" ? "Planted" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityLabel="Edit tank"><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
+            {archivedTanks.length > 0 && <View style={{marginTop:22}}><View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Archived aquariums</Text><Text style={styles.sectionHint}>Their records are kept until you restore them.</Text></View></View>{archivedTanks.map((tank) => <View key={tank.id} style={styles.tankListCard}><View style={styles.tankListIcon}><Ionicons name="archive-outline" size={19} color={colors.muted}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>Archived · {tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"}</Text></View><Pressable onPress={() => void restoreTank(tank)} style={styles.restoreButton}><Text style={styles.restoreButtonText}>Restore</Text></Pressable></View>)}</View>}
             <View style={styles.trustNote}><Ionicons name="lock-closed-outline" size={17} color={colors.gold}/><Text style={styles.trustText}>Your tank records are stored locally on this device in this MVP. They are not synced to an account or cloud.</Text></View>
           </>
         )}
@@ -474,6 +491,8 @@ const styles = StyleSheet.create({
   tankListIcon:{width:40,height:40,borderRadius:13,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
   tankListName:{fontSize:13,fontWeight:"700",color:colors.ink},
   tankListMeta:{fontSize:10,color:colors.muted,marginTop:4},
+  restoreButton:{backgroundColor:colors.sage,paddingHorizontal:11,paddingVertical:8,borderRadius:10},
+  restoreButtonText:{fontSize:10,fontWeight:"700",color:colors.forest},
   editTankButton:{width:34,height:34,borderRadius:11,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center",marginLeft:8},
   archiveButton:{alignItems:"center",paddingVertical:13,marginTop:5},
   archiveButtonText:{fontSize:11,fontWeight:"700",color:colors.danger},
