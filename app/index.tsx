@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   metricCard:{width:"48%",flexGrow:1,minHeight:105,backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:12},
   metricTop:{flexDirection:"row",alignItems:"center",gap:7},
   metricIcon:{width:27,height:27,borderRadius:9,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
-  metricLabel:{fontSize:10,fontWeight:"650",color:colors.muted},
+  metricLabel:{fontSize:10,fontWeight:"600",color:colors.muted},
   metricValue:{fontSize:20,fontWeight:"700",color:colors.ink,marginTop:9},
   metricNote:{fontSize:9,color:colors.muted,marginTop:3},
   emptyInline:{flexDirection:"row",alignItems:"center",gap:9,padding:14,borderRadius:radius.lg,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border},
