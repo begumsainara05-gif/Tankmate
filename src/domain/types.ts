@@ -35,3 +35,13 @@ export type MaintenanceTask = {
   completedAt?: string;
   notes?: string;
 };
+
+export type TankLifeEntry = {
+  id: string;
+  tankId: string;
+  kind: "livestock" | "plant";
+  name: string;
+  quantity: number;
+  notes?: string;
+  createdAt: string;
+};
