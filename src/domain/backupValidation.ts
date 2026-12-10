@@ -29,7 +29,7 @@ const uniqueIds = (items: unknown[]) => {
   return ids.every((id) => typeof id === "string") && new Set(ids).size === ids.length;
 };
 
-function validTank(value: unknown): value is Tank {
+export function isValidTankRecord(value: unknown): value is Tank {
   if (!isRecord(value)) return false;
   return isText(value.id, 160) && isText(value.name, 60) &&
     isPositiveNumber(value.volumeValue) &&
@@ -40,7 +40,7 @@ function validTank(value: unknown): value is Tank {
     isOptionalText(value.notes, 5000);
 }
 
-function validWaterTest(value: unknown): value is WaterTest {
+export function isValidWaterTestRecord(value: unknown): value is WaterTest {
   if (!hasIdAndTank(value)) return false;
   const numeric = ["ph", "ammoniaMgL", "nitriteMgL", "nitrateMgL", "temperatureC"] as const;
   if (!isDate(value.testedAt) || !isDate(value.createdAt) || !isOptionalText(value.notes, 5000)) return false;
@@ -52,14 +52,14 @@ function validWaterTest(value: unknown): value is WaterTest {
     (value.temperatureC === undefined || (typeof value.temperatureC === "number" && value.temperatureC >= -5));
 }
 
-function validTask(value: unknown): value is MaintenanceTask {
+export function isValidMaintenanceTaskRecord(value: unknown): value is MaintenanceTask {
   return hasIdAndTank(value) && isText(value.title, 120) &&
     ["water_change", "filter", "fertilizer", "testing", "other"].includes(String(value.category)) &&
     isDate(value.dueAt) && (value.completedAt === undefined || isDate(value.completedAt)) &&
     isOptionalText(value.notes, 5000);
 }
 
-function validInventory(value: unknown): value is TankLifeEntry {
+export function isValidInventoryRecord(value: unknown): value is TankLifeEntry {
   return hasIdAndTank(value) && (value.kind === "livestock" || value.kind === "plant") &&
     isText(value.name, 120) && Number.isInteger(value.quantity) &&
     typeof value.quantity === "number" && value.quantity > 0 &&
@@ -93,8 +93,8 @@ export function validateTankmateBackup(input: unknown): TankmateBackup {
     throw new Error("The backup contains duplicate or invalid record identifiers.");
   }
 
-  if (!tanks.every(validTank) || !waterTests.every(validWaterTest) ||
-      !careTasks.every(validTask) || !inventory.every(validInventory)) {
+  if (!tanks.every(isValidTankRecord) || !waterTests.every(isValidWaterTestRecord) ||
+      !careTasks.every(isValidMaintenanceTaskRecord) || !inventory.every(isValidInventoryRecord)) {
     throw new Error("Some backup records are invalid or incomplete. No data has been changed.");
   }
 
