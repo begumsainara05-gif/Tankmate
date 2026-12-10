@@ -18,11 +18,14 @@ import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "@/domain/t
 type Tab = "Overview" | "Journal" | "Care" | "My tanks";
 type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC";
 type ModalKind = "tank" | "test" | "task" | "life" | "backup" | null;
+import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "@/domain/dateUtils";
+import { isValidDateOnly } from "@/domain/dateValidation";
+
 const today = () => new Date().toISOString();
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
-const formatDate = (value: string) => new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const formatDate = (value: string) => formatLocalDate(value);
 const displayValue = (value?: number, unit = "") => value === undefined ? "—" : `${value}${unit ? ` ${unit}` : ""}`;
-const isTaskOverdue = (task: MaintenanceTask, todayKey = new Date().toISOString().slice(0, 10)) => !task.completedAt && task.dueAt.slice(0, 10) < todayKey;
+const isTaskOverdue = (task: MaintenanceTask, todayKey = localDateKey()) => !task.completedAt && dateInputValue(task.dueAt) < todayKey;
 
 export default function HomeScreen() {
   const [tab, setTab] = useState<Tab>("Overview");
@@ -45,9 +48,9 @@ export default function HomeScreen() {
   const [volume, setVolume] = useState("60");
   const [volumeUnit, setVolumeUnit] = useState<"L" | "US_GAL">("L");
   const [tankType, setTankType] = useState<"freshwater" | "planted">("planted");
-  const [setupDate, setSetupDate] = useState(new Date().toISOString().slice(0,10));
-  const [testDate, setTestDate] = useState(new Date().toISOString().slice(0,10));
-  const [taskDueDate, setTaskDueDate] = useState(new Date(Date.now() + 86400000).toISOString().slice(0,10));
+  const [setupDate, setSetupDate] = useState(localDateKey());
+  const [testDate, setTestDate] = useState(localDateKey());
+  const [taskDueDate, setTaskDueDate] = useState(dateInputValue(addLocalDays(new Date(), 1)));
   const [ph, setPh] = useState("");
   const [ammonia, setAmmonia] = useState("");
   const [nitrite, setNitrite] = useState("");
@@ -124,7 +127,7 @@ export default function HomeScreen() {
 
   const openTestEditor = (test: WaterTest) => {
     setEditingTestId(test.id);
-    setTestDate(test.testedAt.slice(0,10));
+    setTestDate(dateInputValue(test.testedAt));
     setPh(test.ph === undefined ? "" : String(test.ph));
     setAmmonia(test.ammoniaMgL === undefined ? "" : String(test.ammoniaMgL));
     setNitrite(test.nitriteMgL === undefined ? "" : String(test.nitriteMgL));
@@ -146,7 +149,7 @@ export default function HomeScreen() {
   const openTaskEditor = (task: MaintenanceTask) => {
     setEditingTaskId(task.id);
     setTaskTitle(task.title);
-    setTaskDueDate(task.dueAt.slice(0,10));
+    setTaskDueDate(dateInputValue(task.dueAt));
     setTaskCategory(task.category);
     setTaskNotes(task.notes ?? "");
     setModal("task");
@@ -156,13 +159,13 @@ export default function HomeScreen() {
     setError("");
     if (kind === "test") {
       setEditingTestId(null);
-      setTestDate(new Date().toISOString().slice(0,10));
+      setTestDate(localDateKey());
       setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setTestNotes("");
     }
     if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); }
     if (kind === "task") {
       setEditingTaskId(null); setTaskTitle(""); setTaskNotes(""); setTaskCategory("other");
-      setTaskDueDate(new Date(Date.now() + 86400000).toISOString().slice(0,10));
+      setTaskDueDate(dateInputValue(addLocalDays(new Date(), 1)));
     }
     if (kind === "tank") {
       setEditingTankId(null);
@@ -170,7 +173,7 @@ export default function HomeScreen() {
       setVolume("60");
       setVolumeUnit("L");
       setTankType("planted");
-      setSetupDate(new Date().toISOString().slice(0,10));
+      setSetupDate(localDateKey());
     }
     setModal(kind);
   };
@@ -237,8 +240,8 @@ export default function HomeScreen() {
   const saveTest = async () => {
     if (!activeTank) return;
     const optionalNumber = (value: string) => value.trim() === "" ? undefined : Number(value);
-    const parsedTestDate = new Date(testDate + "T12:00:00");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(testDate) || Number.isNaN(parsedTestDate.getTime()) || parsedTestDate.toISOString().slice(0,10) !== testDate) {
+    const parsedTestDate = parseLocalDateOnly(testDate);
+    if (!isValidDateOnly(testDate) || !parsedTestDate) {
       Alert.alert("Check the test date", "Enter a real date in YYYY-MM-DD format.");
       return;
     }
@@ -273,7 +276,7 @@ export default function HomeScreen() {
       if (existing) await waterTestRepository.update(test);
       else await waterTestRepository.create(test);
       setEditingTestId(null);
-      setTestDate(new Date().toISOString().slice(0,10));
+      setTestDate(localDateKey());
       setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setTestNotes("");
       setModal(null);
       await refresh();
@@ -316,8 +319,8 @@ export default function HomeScreen() {
     }
     setSaving(true);
     try {
-      const parsedDue = new Date(taskDueDate + "T12:00:00");
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(taskDueDate) || Number.isNaN(parsedDue.getTime()) || parsedDue.toISOString().slice(0,10) !== taskDueDate) {
+      const parsedDue = parseLocalDateOnly(taskDueDate);
+      if (!isValidDateOnly(taskDueDate) || !parsedDue) {
         Alert.alert("Check the due date", "Enter a real date in YYYY-MM-DD format.");
         return;
       }
