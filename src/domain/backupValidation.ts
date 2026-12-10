@@ -48,8 +48,8 @@ function validWaterTest(value: unknown): value is WaterTest {
     const number = value[field];
     if (number !== undefined && (typeof number !== "number" || !Number.isFinite(number) || number < 0)) return false;
   }
-  return (value.ph === undefined || (value.ph <= 14)) &&
-    (value.temperatureC === undefined || value.temperatureC >= -5);
+  return (value.ph === undefined || (typeof value.ph === "number" && value.ph <= 14)) &&
+    (value.temperatureC === undefined || (typeof value.temperatureC === "number" && value.temperatureC >= -5));
 }
 
 function validTask(value: unknown): value is MaintenanceTask {
