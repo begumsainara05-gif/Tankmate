@@ -1,7 +1,7 @@
 # UX and Performance Principles
 
 ## Experience promise
-Tankmate should feel calm, clear, and dependable. The interface should reduce cognitive load for aquarium keepers, not make them feel they need to become water-chemistry experts before recording a test.
+Tankmate should feel calm, precise, and dependable—like premium marine hardware. The interface should reduce cognitive load, not make aquarium keepers feel they need to become water-chemistry experts before recording a test.
 
 ## Interaction principles
 - Put the next useful action near the information it belongs to.
@@ -11,6 +11,7 @@ Tankmate should feel calm, clear, and dependable. The interface should reduce co
 - Confirm destructive actions and prefer archive over permanent deletion.
 - Keep touch targets comfortable and maintain readable contrast.
 - Avoid decorative status indicators that imply fish health or water safety.
+- Use cyan for interaction and focus, gold sparingly for premium or informational emphasis, and semantic status colours only when a validated rule exists.
 
 ## Speed and responsiveness
 - Render a useful local screen before any optional network work.
@@ -36,24 +37,22 @@ Tankmate should feel calm, clear, and dependable. The interface should reduce co
 - Screen-reader labels and font scaling are supported.
 - A failed save can be retried without retyping the entire form.
 
+## Visual system — Abyssal Slate & Bioluminescence
+The app is dark-mode-first and uses centralized semantic tokens in `src/theme.ts`:
+- Abyssal Obsidian canvas: `#071117`.
+- Deep Trench elevated cards, sheets, and modals: `#0F202A`.
+- Subtle dividers: `rgba(237,246,249,0.08)`.
+- Bioluminescent Cyan interaction accent: `#2CE6D8`; filled primary actions use Abyssal Obsidian text for contrast.
+- Champagne Gold premium emphasis: `#DFBE7A`; reserve it for occasional highlights.
+- Seafoam Mist primary text: `#EDF6F9`.
+- Slate Current secondary labels: `#7E9AA8`.
+- Semantic status tokens: optimal `#22C55E`, warning `#F59E0B`, critical `#EF4444`. Status backgrounds use approximately 15% opacity.
 
-## Visual colour system
-Tankmate uses a restrained freshwater palette with a clear semantic hierarchy:
-- Canvas `#F4F7F3`: soft mist background that separates the app from stark white.
-- Surface `#FFFFFF`: cards, sheets, and input surfaces.
-- Ink `#17312B`: primary text and high-priority information.
-- Muted `#64776F`: secondary labels and supporting text; contrast against white is approximately 4.76:1.
-- Forest `#176B5B`: primary actions, active navigation, and key interactive accents; contrast against white is approximately 6.38:1.
-- Sage `#E2F0EA`: selected states and low-emphasis aquatic surfaces.
-- Sand `#F4EBDD`: occasional warm informational surfaces.
-- Gold `#B58A43`: decorative highlight only; do not use for small text on white.
-- Border `#DCE6DF`: quiet separation; do not rely on borders alone to communicate state.
-- Danger `#B4473D`: destructive actions and error states; contrast against white is approximately 5.37:1.
+Use clean system/geometric sans-serif typography, tabular numerals for parameter readouts, generous 16–24 point card padding, and a consistent 16-point card radius. Avoid generic bright-blue surfaces and cartoonish decorative graphics. Cyan glow/borders may identify future assistant entry points, but no assistant action should appear functional until a secure backend and consent flow exist.
 
-Use semantic theme tokens instead of introducing one-off colour values. Keep destructive actions distinct from primary actions, preserve readable text contrast, and never use colour alone to communicate aquarium health or water safety. Review screens in light mode and with larger system font settings before release.
+Never infer aquarium safety from colour alone. The app currently records and displays readings; it does not apply universal safe/unsafe classifications or diagnose fish health. Only show a semantic status pill when the threshold is species/setup-aware, sourced, and clearly explained. Until then, show the recorded value and date without a status judgement.
 
-
-## Touch, type, and accessibility polish
+## Touch, type, and accessibility
 - Keep primary and destructive actions visually distinct, with touch targets close to or above 44 logical points wherever practical.
 - Give navigation tabs, form fields, task completion controls, and icon-only actions meaningful accessibility labels and state.
 - Preserve platform font scaling; do not encode essential information only in colour or tiny helper text.
