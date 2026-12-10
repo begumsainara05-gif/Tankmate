@@ -30,7 +30,7 @@ Tankmate is a freshwater and planted-aquarium care journal designed around calm,
 - React Native + Expo SDK 54
 - TypeScript + Expo Router
 - AsyncStorage for local MVP persistence
-- GitHub Actions for backup and domain-validation tests, TypeScript checks
+- GitHub Actions for backup, domain, and local-persistence validation tests, TypeScript checks
 
 ## Run locally
 Requirements: Node.js LTS and npm.
@@ -40,10 +40,10 @@ npm install
 npx expo start
 ```
 
-Use Expo Go on a compatible phone to preview the app. To run the static TypeScript check:
+Use Expo Go on a compatible phone to preview the app. To run the automated validation suite and static TypeScript check:
 
 ```bash
-npm run test:backup
+npm test
 npm run typecheck
 ```
 
