@@ -9,7 +9,9 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test:backup": "node --experimental-strip-types scripts/backup-validation.test.mjs"
+    "test:backup": "node --experimental-strip-types scripts/backup-validation.test.mjs",
+    "test:domain": "node --experimental-strip-types scripts/domain-validation.test.mjs",
+    "test": "npm run test:backup && npm run test:domain"
   },
   "dependencies": {
     "expo": "~54.0.0",
