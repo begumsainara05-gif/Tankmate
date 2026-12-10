@@ -390,12 +390,12 @@ export default function HomeScreen() {
               <>
                 <View style={styles.heroCard}>
                   <View style={styles.heroVisual}>
-                    <View style={styles.heroGlow}/><Ionicons name="leaf" size={27} color=colors.heroIcon/><Text style={styles.heroCaption}>{activeTank.type === "planted" ? "PLANTED FRESHWATER" : "FRESHWATER AQUARIUM"}</Text>
+                    <View style={styles.heroGlow}/><Ionicons name="leaf" size={27} color={colors.heroIcon}/><Text style={styles.heroCaption}>{activeTank.type === "planted" ? "PLANTED FRESHWATER" : "FRESHWATER AQUARIUM"}</Text>
                   </View>
                   <View style={styles.heroDetails}>
                     <View style={styles.rowBetween}>
                       <View style={{ flex: 1 }}><Text style={styles.tankName}>{activeTank.name}</Text><Text style={styles.tankMeta}>{activeTank.volumeValue} {activeTank.volumeUnit === "L" ? "litres" : "US gallons"} · Since {formatDate(activeTank.setupDate)}</Text></View>
-                      <Pressable onPress={() => openTankEditor(activeTank)} style={styles.roundAction} accessibilityLabel="Edit aquarium"><Ionicons name="pencil-outline" size={17} color={colors.ink}/></Pressable>
+                      <Pressable onPress={() => openTankEditor(activeTank)} style={styles.roundAction} accessibilityRole="button" accessibilityLabel="Edit aquarium"><Ionicons name="pencil-outline" size={17} color={colors.ink}/></Pressable>
                     </View>
                     <View style={styles.heroDivider}/>
                     <View style={styles.rowBetween}>
@@ -468,7 +468,7 @@ export default function HomeScreen() {
           <Pressable style={styles.modalScrim} onPress={() => setModal(null)}/>
           <View style={styles.modalSheet}>
             <View style={styles.sheetHandle}/>
-            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? editingTankId ? "Edit aquarium" : "Add an aquarium" : modal === "test" ? "Record water test" : modal === "life" ? "Add life to your tank" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to keep your records accurate." : modal === "test" ? "Enter only the values you actually tested." : modal === "life" ? "Keep a simple record of fish or plants." : "Choose a reminder that matters to your tank."}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton}><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
+            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? editingTankId ? "Edit aquarium" : "Add an aquarium" : modal === "test" ? "Record water test" : modal === "life" ? "Add life to your tank" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to keep your records accurate." : modal === "test" ? "Enter only the values you actually tested." : modal === "life" ? "Keep a simple record of fish or plants." : "Choose a reminder that matters to your tank."}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close form"><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:20}}>
               {modal === "tank" && <>
                 <Field label="Tank name" value={tankName} onChangeText={setTankName} placeholder="e.g. Living room aquascape"/>
@@ -512,7 +512,7 @@ export default function HomeScreen() {
 }
 
 function Field({label,value,onChangeText,placeholder,keyboardType,multiline}:{label:string;value:string;onChangeText:(value:string)=>void;placeholder:string;keyboardType?:"default"|"decimal-pad";multiline?:boolean}) {
-  return <View style={styles.fieldWrap}><Text style={styles.fieldLabel}>{label}</Text><TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.placeholder} keyboardType={keyboardType ?? "default"} multiline={multiline} style={[styles.input,multiline && {height:78,textAlignVertical:"top"}]}/></View>;
+  return <View style={styles.fieldWrap}><Text style={styles.fieldLabel}>{label}</Text><TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.placeholder} keyboardType={keyboardType ?? "default"} multiline={multiline} accessibilityLabel={label} style={[styles.input,multiline && {height:88,textAlignVertical:"top"}]}/></View>;
 }
 function Choice({label,active,onPress}:{label:string;active:boolean;onPress:()=>void}) {
   return <Pressable onPress={onPress} style={[styles.choice,active && styles.choiceActive]}><Text style={[styles.choiceText,active && styles.choiceTextActive]}>{label}</Text></Pressable>;
@@ -524,7 +524,7 @@ function EmptyState({icon,title,body,action,onPress}:{icon:keyof typeof Ionicons
   return <View style={styles.emptyState}><View style={styles.emptyIcon}><Ionicons name={icon} size={26} color={colors.forest}/></View><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.emptyBody}>{body}</Text><Pressable onPress={onPress} style={styles.primaryButton}><Text style={styles.primaryButtonText}>{action}</Text></Pressable></View>;
 }
 function TaskRow({task,onToggle,onDelete}:{task:MaintenanceTask;onToggle:()=>void;onDelete:()=>void}) {
-  return <View style={styles.taskRow}><Pressable onPress={onToggle} style={[styles.taskCheck,!!task.completedAt && styles.taskCheckDone]}><Ionicons name={task.completedAt ? "checkmark" : "ellipse-outline"} size={18} color={task.completedAt ? "#fff" : colors.forest}/></Pressable><View style={{flex:1}}><Text style={[styles.taskName,!!task.completedAt && styles.taskNameDone]}>{task.title}</Text><Text style={styles.taskDue}>{task.completedAt ? `Completed ${formatDate(task.completedAt)}` : `Due ${formatDate(task.dueAt)}`}</Text></View><Pressable onPress={onDelete} style={styles.rowDelete} accessibilityLabel="Delete care task"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View>;
+  return <View style={styles.taskRow}><Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityState={{checked: !!task.completedAt}} accessibilityLabel={`Mark ${task.title} ${task.completedAt ? "incomplete" : "complete"}`} style={[styles.taskCheck,!!task.completedAt && styles.taskCheckDone]}><Ionicons name={task.completedAt ? "checkmark" : "ellipse-outline"} size={18} color={task.completedAt ? "#fff" : colors.forest}/></Pressable><View style={{flex:1}}><Text style={[styles.taskName,!!task.completedAt && styles.taskNameDone]}>{task.title}</Text><Text style={styles.taskDue}>{task.completedAt ? `Completed ${formatDate(task.completedAt)}` : `Due ${formatDate(task.dueAt)}`}</Text></View><Pressable onPress={onDelete} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete care task"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View>;
 }
 
 const styles = StyleSheet.create({
@@ -542,7 +542,7 @@ const styles = StyleSheet.create({
   activeDot:{width:6,height:6,borderRadius:4,backgroundColor:colors.forest},
   activeBadgeText:{fontSize:8,letterSpacing:1,fontWeight:"800",color:colors.forest},
   content:{paddingHorizontal:spacing.lg,paddingBottom:25},
-  heroCard:{backgroundColor:colors.surface,borderRadius:radius.xl,overflow:"hidden",borderWidth:1,borderColor:colors.border,marginBottom:25},
+  heroCard:{backgroundColor:colors.surface,borderRadius:radius.xl,overflow:"hidden",borderWidth:1,borderColor:colors.border,marginBottom:25,elevation:2},
   heroVisual:{height:124,backgroundColor:colors.hero,alignItems:"center",justifyContent:"center",overflow:"hidden"},
   heroGlow:{position:"absolute",width:190,height:190,borderRadius:100,backgroundColor:colors.heroGlow,opacity:0.55,top:-95,right:-35},
   heroCaption:{fontSize:9,letterSpacing:1.8,fontWeight:"700",color:colors.heroText,marginTop:8},
@@ -560,7 +560,7 @@ const styles = StyleSheet.create({
   sectionHint:{fontSize:10,color:colors.muted,marginTop:4},
   textLink:{fontSize:10,fontWeight:"700",color:colors.forest},
   readingGrid:{flexDirection:"row",flexWrap:"wrap",gap:9,marginBottom:24},
-  metricCard:{width:"48%",flexGrow:1,minHeight:105,backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:12},
+  metricCard:{width:"48%",flexGrow:1,minHeight:112,backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:14},
   metricTop:{flexDirection:"row",alignItems:"center",gap:7},
   metricIcon:{width:27,height:27,borderRadius:9,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
   metricLabel:{fontSize:10,fontWeight:"600",color:colors.muted},
@@ -570,9 +570,9 @@ const styles = StyleSheet.create({
   emptyInlineText:{fontSize:11,color:colors.muted,flex:1},
   trustNote:{flexDirection:"row",alignItems:"flex-start",gap:9,backgroundColor:colors.sand,borderRadius:radius.md,padding:12,marginTop:16},
   trustText:{fontSize:10,lineHeight:15,color:colors.muted,flex:1},
-  bottomNav:{flexDirection:"row",justifyContent:"space-around",alignItems:"center",backgroundColor:colors.surface,borderTopWidth:1,borderTopColor:colors.border,paddingTop:9,paddingBottom:8,paddingHorizontal:8},
-  navItem:{alignItems:"center",gap:3,minWidth:65},
-  navIconWrap:{width:34,height:27,borderRadius:10,alignItems:"center",justifyContent:"center"},
+  bottomNav:{flexDirection:"row",justifyContent:"space-around",alignItems:"center",backgroundColor:colors.surface,borderTopWidth:1,borderTopColor:colors.border,paddingTop:9,paddingBottom:8,paddingHorizontal:8,minHeight:64},
+  navItem:{alignItems:"center",justifyContent:"center",gap:3,minWidth:65,minHeight:46,paddingHorizontal:4},
+  navIconWrap:{width:42,height:30,borderRadius:11,alignItems:"center",justifyContent:"center"},
   navIconActive:{backgroundColor:colors.sage},
   navLabel:{fontSize:9,color:colors.muted,fontWeight:"600"},
   navLabelActive:{color:colors.forest,fontWeight:"800"},
@@ -580,13 +580,13 @@ const styles = StyleSheet.create({
   emptyIcon:{width:56,height:56,borderRadius:19,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center",marginBottom:13},
   emptyTitle:{fontSize:17,fontWeight:"700",color:colors.ink,textAlign:"center"},
   emptyBody:{fontSize:11,lineHeight:17,color:colors.muted,textAlign:"center",marginTop:7,marginBottom:17},
-  primaryButton:{backgroundColor:colors.forest,borderRadius:14,paddingVertical:13,paddingHorizontal:18,alignItems:"center",justifyContent:"center",minHeight:45},
+  primaryButton:{backgroundColor:colors.forest,borderRadius:14,paddingVertical:13,paddingHorizontal:18,alignItems:"center",justifyContent:"center",minHeight:48},
   primaryButtonText:{fontSize:12,fontWeight:"700",color:"#fff"},
-  primarySmall:{flexDirection:"row",alignItems:"center",gap:4,backgroundColor:colors.forest,borderRadius:11,paddingVertical:8,paddingHorizontal:11},
+  primarySmall:{flexDirection:"row",alignItems:"center",gap:4,backgroundColor:colors.forest,borderRadius:11,paddingVertical:10,paddingHorizontal:12,minHeight:40},
   primarySmallText:{fontSize:10,fontWeight:"700",color:"#fff"},
   chartCard:{backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:14,marginBottom:13},
   metricPicker:{flexDirection:"row",flexWrap:"wrap",gap:6,marginTop:13},
-  metricChip:{paddingHorizontal:9,paddingVertical:6,borderRadius:10,backgroundColor:colors.canvas},
+  metricChip:{paddingHorizontal:11,paddingVertical:9,borderRadius:10,backgroundColor:colors.canvas,minHeight:36,justifyContent:"center"},
   metricChipActive:{backgroundColor:colors.sage},
   metricChipText:{fontSize:9,color:colors.muted,fontWeight:"600"},
   metricChipTextActive:{color:colors.forest,fontWeight:"800"},
@@ -609,8 +609,8 @@ const styles = StyleSheet.create({
   taskRow:{flexDirection:"row",alignItems:"center",gap:11,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.lg,padding:13,marginBottom:9},
   lifeRow:{flexDirection:"row",alignItems:"center",gap:10,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:radius.lg,padding:11,marginBottom:8},
   lifeIcon:{width:34,height:34,borderRadius:11,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
-  rowDelete:{width:30,height:30,borderRadius:10,backgroundColor:colors.dangerSurface,alignItems:"center",justifyContent:"center"},
-  taskCheck:{width:27,height:27,borderRadius:9,borderWidth:1.4,borderColor:colors.border,alignItems:"center",justifyContent:"center"},
+  rowDelete:{width:40,height:40,borderRadius:12,backgroundColor:colors.dangerSurface,alignItems:"center",justifyContent:"center"},
+  taskCheck:{width:40,height:40,borderRadius:12,borderWidth:1.4,borderColor:colors.border,alignItems:"center",justifyContent:"center"},
   taskCheckDone:{backgroundColor:colors.forest,borderColor:colors.forest},
   taskName:{fontSize:12,fontWeight:"700",color:colors.ink},
   taskNameDone:{textDecorationLine:"line-through",color:colors.muted},
@@ -622,7 +622,7 @@ const styles = StyleSheet.create({
   tankListMeta:{fontSize:10,color:colors.muted,marginTop:4},
   restoreButton:{backgroundColor:colors.sage,paddingHorizontal:11,paddingVertical:8,borderRadius:10},
   restoreButtonText:{fontSize:10,fontWeight:"700",color:colors.forest},
-  editTankButton:{width:34,height:34,borderRadius:11,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center",marginLeft:8},
+  editTankButton:{width:40,height:40,borderRadius:12,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center",marginLeft:8},
   archiveButton:{alignItems:"center",paddingVertical:13,marginTop:5},
   archiveButtonText:{fontSize:11,fontWeight:"700",color:colors.danger},
   errorBox:{marginHorizontal:spacing.lg,marginBottom:10,backgroundColor:colors.dangerSurface,borderRadius:12,padding:11,flexDirection:"row",alignItems:"center",gap:8},
@@ -630,11 +630,11 @@ const styles = StyleSheet.create({
   muted:{color:colors.muted,fontSize:12},
   modalBackdrop:{flex:1,justifyContent:"flex-end"},
   modalScrim:{...StyleSheet.absoluteFillObject,backgroundColor:"rgba(20,35,29,0.38)"},
-  modalSheet:{backgroundColor:colors.canvas,borderTopLeftRadius:26,borderTopRightRadius:26,paddingTop:10,paddingHorizontal:20,maxHeight:"91%"},
+  modalSheet:{backgroundColor:colors.canvas,borderTopLeftRadius:26,borderTopRightRadius:26,paddingTop:12,paddingHorizontal:20,maxHeight:"94%"},
   sheetHandle:{width:38,height:4,borderRadius:5,backgroundColor:colors.handle,alignSelf:"center",marginBottom:17},
   modalTitle:{fontSize:20,fontWeight:"800",letterSpacing:-0.5,color:colors.ink},
   modalSubtitle:{fontSize:11,color:colors.muted,marginTop:4},
-  closeButton:{width:33,height:33,borderRadius:12,backgroundColor:colors.surface,alignItems:"center",justifyContent:"center"},
+  closeButton:{width:42,height:42,borderRadius:14,backgroundColor:colors.surface,alignItems:"center",justifyContent:"center"},
   fieldWrap:{marginTop:16},
   fieldLabel:{fontSize:11,fontWeight:"700",color:colors.ink,marginBottom:7},
   input:{minHeight:46,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:12,paddingHorizontal:12,fontSize:13,color:colors.ink},
