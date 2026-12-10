@@ -6,35 +6,32 @@
 - [x] Premium visual direction and responsive mobile dashboard foundation.
 - [x] Centralized Abyssal Slate dark palette, semantic water-status tokens, and consistent component styling.
 - [x] Refined navigation, form controls, icon-action touch targets, and key accessibility labels.
-- [x] CI workflow for TypeScript checks and Android JavaScript bundle export.
+- [x] CI workflow for tests, TypeScript checks, Expo diagnostics, and Android JavaScript bundle export.
 
 ## Phase 1 — reliable local MVP
 - [x] Create, edit, select, archive, and restore tank profiles.
 - [x] Typed domain models and basic input validation.
 - [x] Water-test entry for pH, ammonia, nitrite, nitrate, and temperature.
 - [x] Tank-specific chronological water journal.
-- [x] Versioned local repositories for tanks, water tests, and care tasks.
-- [x] Create and complete personal care tasks.
-- [x] Edit and delete water-test records.
-- [x] Create, edit/reschedule, complete, and delete care tasks; [ ] flexible recurrence.
+- [x] Versioned local repositories for tanks, water tests, care tasks, and inventory.
+- [x] Record-level validation and duplicate-ID rejection at all local repository read boundaries.
+- [x] Create, edit, complete, and delete personal care tasks.
 - [x] Basic livestock and plant inventory, including edit and delete.
-- [x] Automated backup schema and integrity validation tests in CI.
-- [x] Strict shared calendar-date validation and domain regression tests in CI.
+- [x] Strict shared calendar-date validation and domain regression tests.
+- [x] Automated backup schema and integrity validation tests.
 - [x] Backup restore round-trip and interrupted-write fault-injection tests.
-- [x] Strict calendar-date and domain input regression tests.\n- [x] Shared versioned-collection parsing and record-level integrity validation for all four local repositories.
 - [x] Local persistence helper tests for corrupt JSON, version mismatch, invalid records, duplicate IDs, and failed writes.
+- [x] Manual JSON backup export and validated paste-based restore with explicit replacement confirmation.
 - [ ] Broader repository integration and device persistence tests.
-- [ ] Verify Android/iOS builds and resolve all runtime issues.
+- [ ] Verify signed Android/iOS builds and resolve all runtime issues.
 
 ## Phase 2 — insight and daily usefulness
-- [x] Per-parameter trend visualisation with dates, accessible metric selection, 7-day/30-day/all ranges, and clear sparse-data states; [ ] advanced chart scaling and comparison.
+- [x] Per-parameter trend visualisation with dates, accessible metric selection, 7-day/30-day/all ranges, and sparse-data states.
+- [ ] Advanced chart scaling and comparison.
 - [ ] Optional test-kit / observation notes and source references.
 - [ ] Species- and setup-aware educational reference content, reviewed by qualified experts.
 - [ ] Flexible recurring care schedules.
 - [ ] Local notifications with permission controls.
-- [x] Manual JSON backup export through native share sheet.
-- [x] Validated paste-based JSON import/restore with explicit replacement confirmation and best-effort rollback.
-- [x] Backup round-trip and interrupted-write fault-injection tests.
 
 ## Phase 3 — private beta
 - [ ] Accessibility and real-device testing.
@@ -50,9 +47,4 @@
 - [ ] App-store compliance and release review.
 
 ## Release gates
-Do not call the app production-ready until tested builds, robust migrations and recovery, backup/export/deletion, accessibility, privacy/legal review, security review, monitoring, and closed-beta feedback are complete. Do not publish or deploy without the owner's explicit approval.
-
-
-## Care workflow refinement
-- [x] Add care-task filters for all, open, overdue, and completed tasks.
-- [x] Derive overdue status only from the keeper-defined due date; avoid implying animal-health or water-safety conclusions.
+Do not call the app production-ready until tested installable builds, robust migrations and recovery, backup/export/deletion, accessibility, privacy/legal review, security review, and closed-beta feedback are complete. Do not publish or deploy without the owner's explicit approval.
