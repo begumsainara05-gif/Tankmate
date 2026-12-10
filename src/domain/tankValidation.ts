@@ -1,5 +1,5 @@
 import type { Tank } from "./types";
-import { isValidDateOnly } from "./dateValidation";
+import { isValidDateOnly } from "./dateValidation.ts";
 
 export type TankDraft = Pick<
   Tank,
