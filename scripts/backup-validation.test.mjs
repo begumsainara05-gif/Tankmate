@@ -55,4 +55,44 @@ assert.throws(() => validateTankmateBackup(malformedTimestamp), /invalid or inco
 assert.throws(() => parseTankmateBackup(JSON.stringify({ ...validBackup(), schemaVersion: 99 })), /not a supported Tankmate backup/i);
 assert.throws(() => parseTankmateBackup("x".repeat(10_000_001)), /10 MB safety limit/i);
 
-console.log("Backup validation tests passed (10 checks).");
+
+const { restoreBackupCollections, BACKUP_STORAGE_KEYS } = await import("../src/domain/backupRestore.ts");
+const makeStorage = (initial = {}) => {
+  const data = new Map(Object.entries(initial));
+  let failNextWrite = false;
+  let failRollback = false;
+  return {
+    data,
+    getItem: async (key) => data.has(key) ? data.get(key) : null,
+    multiSet: async (values) => {
+      for (const [key, value] of values) data.set(key, value);
+      if (failNextWrite) { failNextWrite = false; throw new Error("simulated partial write"); }
+      if (failRollback) throw new Error("simulated rollback failure");
+    },
+    multiRemove: async (keys) => { for (const key of keys) data.delete(key); },
+    failWrite: () => { failNextWrite = true; },
+    failRollback: () => { failRollback = true; }
+  };
+};
+const seed = Object.fromEntries(BACKUP_STORAGE_KEYS.map((key, i) => [key, JSON.stringify({ version: 1, items: [{ id: "old-" + i }] })]));
+const storage = makeStorage(seed);
+const restored = await restoreBackupCollections(JSON.stringify(validBackup()), storage);
+assert.deepEqual(restored, { tanks: 1, waterTests: 1, careTasks: 1, inventory: 1 });
+assert.equal(JSON.parse(storage.data.get(BACKUP_STORAGE_KEYS[0])).items[0].id, "tank-1");
+assert.equal(JSON.parse(storage.data.get(BACKUP_STORAGE_KEYS[1])).items[0].id, "test-1");
+
+const rollbackStorage = makeStorage(seed);
+rollbackStorage.failWrite();
+await assert.rejects(() => restoreBackupCollections(JSON.stringify(validBackup()), rollbackStorage), /previous local records were restored/i);
+assert.deepEqual(Object.fromEntries(rollbackStorage.data), seed);
+
+const failedRollbackStorage = makeStorage(seed);
+failedRollbackStorage.failWrite();
+failedRollbackStorage.failRollback();
+await assert.rejects(() => restoreBackupCollections(JSON.stringify(validBackup()), failedRollbackStorage), /automatic rollback also failed/i);
+
+const invalidStorage = makeStorage(seed);
+await assert.rejects(() => restoreBackupCollections("{broken", invalidStorage), /not valid JSON/i);
+assert.deepEqual(Object.fromEntries(invalidStorage.data), seed);
+console.log("Backup restore fault-injection tests passed (4 scenarios).");
+
