@@ -9,13 +9,15 @@ import { tankRepository } from "@/data/tankRepository";
 import { waterTestRepository } from "@/data/waterTestRepository";
 import { maintenanceRepository } from "@/data/maintenanceRepository";
 import { inventoryRepository } from "@/data/inventoryRepository";
+import { restoreTankmateBackup } from "@/data/backupRepository";
+import { parseTankmateBackup } from "@/domain/backupValidation";
 import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "@/domain/types";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks";
 type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC";
-type ModalKind = "tank" | "test" | "task" | "life" | null;
+type ModalKind = "tank" | "test" | "task" | "life" | "backup" | null;
 const today = () => new Date().toISOString();
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
 const formatDate = (value: string) => new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -62,6 +64,7 @@ export default function HomeScreen() {
   const [lifeName, setLifeName] = useState("");
   const [lifeQuantity, setLifeQuantity] = useState("1");
   const [lifeNotes, setLifeNotes] = useState("");
+  const [backupJson, setBackupJson] = useState("");
 
   const activeTank = useMemo(
     () => tanks.find((tank) => tank.id === activeTankId) ?? tanks[0] ?? null,
@@ -366,6 +369,43 @@ export default function HomeScreen() {
     }
   };
 
+
+  const importLocalBackup = () => {
+    try {
+      const backup = parseTankmateBackup(backupJson);
+      const counts = backup.appData;
+      Alert.alert(
+        "Replace local Tankmate data?",
+        "This replaces the records currently stored on this device with " +
+          counts.tanks.length + " tanks, " + counts.waterTests.length + " water tests, " +
+          counts.careTasks.length + " care tasks, and " + counts.inventory.length +
+          " inventory entries. Export your current data first if you may need it.",
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Replace local data", style: "destructive", onPress: async () => {
+            setSaving(true);
+            try {
+              const summary = await restoreTankmateBackup(backupJson);
+              setBackupJson("");
+              setModal(null);
+              await refresh();
+              setTab("My tanks");
+              Alert.alert("Backup restored", summary.tanks + " tanks and " +
+                (summary.waterTests + summary.careTasks + summary.inventory) +
+                " related records were restored on this device.");
+            } catch (e) {
+              Alert.alert("Restore failed", e instanceof Error ? e.message : "Your local data could not be restored.");
+            } finally {
+              setSaving(false);
+            }
+          }}
+        ]
+      );
+    } catch (e) {
+      Alert.alert("Backup not recognised", e instanceof Error ? e.message : "Check the backup text and try again.");
+    }
+  };
+
   const restoreTank = async (tank: Tank) => {
     try {
       await tankRepository.restore(tank.id, today());
@@ -556,7 +596,7 @@ export default function HomeScreen() {
 
         {tab === "My tanks" && (
           <>
-            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><View style={{flexDirection:"row",gap:8}}><Pressable onPress={() => void exportLocalBackup()} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Export local backup"><Ionicons name="download-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Backup</Text></Pressable><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></View></View>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><View style={{flexDirection:"row",gap:6}}><Pressable onPress={() => void exportLocalBackup()} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Export local backup"><Ionicons name="download-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Export</Text></Pressable><Pressable onPress={() => { setBackupJson(""); setModal("backup"); }} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Import local backup"><Ionicons name="refresh-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Import</Text></Pressable><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></View></View>
             {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} accessibilityRole="button" accessibilityLabel={`Select tank ${tank.name}`} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"} · {tank.type === "planted" ? "Planted" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel={`Edit ${tank.name}`}><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
             {archivedTanks.length > 0 && <View style={{marginTop:22}}><View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Archived aquariums</Text><Text style={styles.sectionHint}>Their records are kept until you restore them.</Text></View></View>{archivedTanks.map((tank) => <View key={tank.id} style={styles.tankListCard}><View style={styles.tankListIcon}><Ionicons name="archive-outline" size={19} color={colors.muted}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>Archived · {tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"}</Text></View><Pressable onPress={() => void restoreTank(tank)} accessibilityRole="button" accessibilityLabel={`Restore ${tank.name}`} style={styles.restoreButton}><Text style={styles.restoreButtonText}>Restore</Text></Pressable></View>)}</View>}
             <View style={styles.trustNote}><Ionicons name="lock-closed-outline" size={17} color={colors.gold}/><Text style={styles.trustText}>Your tank records are stored locally on this device in this MVP. They are not synced to an account or cloud.</Text></View>
@@ -573,7 +613,7 @@ export default function HomeScreen() {
           <Pressable style={styles.modalScrim} onPress={() => setModal(null)}/>
           <View style={styles.modalSheet}>
             <View style={styles.sheetHandle}/>
-            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? editingTankId ? "Edit aquarium" : "Add an aquarium" : modal === "test" ? (editingTestId ? "Edit water test" : "Record water test") : modal === "life" ? (editingLifeId ? "Edit tank inventory" : "Add life to your tank") : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to keep your records accurate." : modal === "test" ? "Enter only the values you actually tested." : modal === "life" ? "Keep a simple record of fish or plants." : (editingTaskId ? "Update the reminder and its due date." : "Choose a reminder that matters to your tank.")}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close form"><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
+            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? editingTankId ? "Edit aquarium" : "Add an aquarium" : modal === "test" ? (editingTestId ? "Edit water test" : "Record water test") : modal === "life" ? (editingLifeId ? "Edit tank inventory" : "Add life to your tank") : modal === "backup" ? "Restore a backup" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to keep your records accurate." : modal === "test" ? "Enter only the values you actually tested." : modal === "life" ? "Keep a simple record of fish or plants." : modal === "backup" ? "Paste the JSON text from a Tankmate backup export." : (editingTaskId ? "Update the reminder and its due date." : "Choose a reminder that matters to your tank.")}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close form"><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:20}}>
               {modal === "tank" && <>
                 <Field label="Tank name" value={tankName} onChangeText={setTankName} placeholder="e.g. Living room aquascape"/>
@@ -602,6 +642,12 @@ export default function HomeScreen() {
                 <Field label="Quantity" value={lifeQuantity} onChangeText={setLifeQuantity} placeholder="1" keyboardType="decimal-pad"/>
                 <Field label="Notes (optional)" value={lifeNotes} onChangeText={setLifeNotes} placeholder="Variety, added date, observations…" multiline/>
                 <PrimaryButton title={editingLifeId ? "Save entry changes" : "Save to tank"} loading={saving} onPress={() => void saveLifeEntry()}/>
+              </>}
+              {modal === "backup" && <>
+                <View style={styles.formInfo}><Ionicons name="shield-checkmark-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>The backup is checked before anything is written. Restore replaces all four local collections. Export your current records first if you want to keep a separate copy.</Text></View>
+                <Text style={styles.fieldLabel}>Backup JSON</Text>
+                <TextInput value={backupJson} onChangeText={setBackupJson} placeholder="Paste the complete Tankmate backup JSON here…" placeholderTextColor={colors.placeholder} multiline autoCapitalize="none" autoCorrect={false} accessibilityLabel="Backup JSON text" style={styles.backupInput}/>
+                <PrimaryButton title="Validate and review restore" loading={saving} onPress={importLocalBackup}/>
               </>}
               {modal === "task" && <>
                 <Field label="What would you like to remember?" value={taskTitle} onChangeText={setTaskTitle} placeholder="e.g. Check filter flow"/>
@@ -751,6 +797,7 @@ const styles = StyleSheet.create({
   fieldWrap:{marginTop:16},
   fieldLabel:{fontSize:12,fontWeight:"700",color:colors.ink,marginBottom:7},
   input:{minHeight:48,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:12,paddingHorizontal:13,fontSize:14,color:colors.ink},
+  backupInput:{minHeight:190,maxHeight:320,textAlignVertical:"top",backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:12,padding:13,fontSize:12,lineHeight:18,color:colors.ink,marginTop:8,marginBottom:18},
   choiceRow:{flexDirection:"row",gap:9},
   choice:{flex:1,paddingVertical:11,paddingHorizontal:10,borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,alignItems:"center"},
   choiceActive:{borderColor:colors.forest,backgroundColor:colors.sage},
