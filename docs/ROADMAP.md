@@ -14,7 +14,7 @@
 - [x] Versioned local repositories for tanks, water tests, and care tasks.
 - [x] Create and complete personal care tasks.
 - [ ] Edit and delete water-test records.
-- [ ] Edit, reschedule, and delete care tasks.
+- [x] Delete and complete care tasks; [ ] edit/reschedule and flexible recurrence.
 - [x] Basic livestock and plant inventory.
 - [ ] Automated domain and persistence tests.
 - [ ] Verify Android/iOS builds and resolve all runtime issues.
