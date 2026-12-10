@@ -22,8 +22,9 @@
 - Paste-based backup restore with a replacement confirmation, a pre-write snapshot of all four AsyncStorage collections, and best-effort rollback on write failure.
 - Restore orchestration extracted behind a storage adapter and tested with simulated partial-write, rollback-failure, successful round-trip, and invalid-input scenarios.
 - Separate local repositories for tanks, water tests, maintenance, and tank inventory.
-- Automated backup schema/integrity and restore fault-injection tests using Node 22's built-in assertions.
+- Automated backup schema/integrity and restore fault-injection tests using Node 22's built-in assertions, including successful restore, invalid-input no-write, partial-write rollback, rollback failure, and empty-storage cases.
 - GitHub Actions workflow for backup validation tests, TypeScript checks, and an Android JavaScript bundle export.
+- Latest restore-adapter CI run (`48650273726`) exposed a Node ESM extensionless-import failure in the test path; the import has been corrected to an explicit `.ts` specifier and the TypeScript compiler option enabled. A fresh CI run is required before this fix is considered verified.
 
 ## Verification
 - GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
