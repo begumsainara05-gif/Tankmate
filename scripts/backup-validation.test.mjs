@@ -94,5 +94,15 @@ await assert.rejects(() => restoreBackupCollections(JSON.stringify(validBackup()
 const invalidStorage = makeStorage(seed);
 await assert.rejects(() => restoreBackupCollections("{broken", invalidStorage), /not valid JSON/i);
 assert.deepEqual(Object.fromEntries(invalidStorage.data), seed);
+const emptyStorage = makeStorage();
+const emptyRestore = await restoreBackupCollections(JSON.stringify(validBackup()), emptyStorage);
+assert.equal(emptyRestore.tanks, 1);
+assert.equal(emptyStorage.data.size, 4);
+
+const emptyRollbackStorage = makeStorage();
+emptyRollbackStorage.failWrite();
+await assert.rejects(() => restoreBackupCollections(JSON.stringify(validBackup()), emptyRollbackStorage), /previous local records were restored/i);
+assert.equal(emptyRollbackStorage.data.size, 0);
+
 console.log("Backup restore fault-injection tests passed (4 scenarios).");
 
