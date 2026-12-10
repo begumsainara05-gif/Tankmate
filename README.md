@@ -30,7 +30,7 @@ Tankmate is a freshwater and planted-aquarium care journal designed around calm,
 - React Native + Expo SDK 54
 - TypeScript + Expo Router
 - AsyncStorage for local MVP persistence
-- GitHub Actions for TypeScript checks
+- GitHub Actions for backup-validation tests, TypeScript checks
 
 ## Run locally
 Requirements: Node.js LTS and npm.
@@ -43,11 +43,12 @@ npx expo start
 Use Expo Go on a compatible phone to preview the app. To run the static TypeScript check:
 
 ```bash
+npm run test:backup
 npm run typecheck
 ```
 
 ## Current limitations
-This is an early interactive MVP, not a production release. The TypeScript check and Android JavaScript bundle export have passed in CI; a signed Android install package, iOS build, and on-device runtime test are not yet verified. Local data is not backed up or synced. Recurring reminders, local notifications, automated tests, authentication, and cloud sync are not implemented. Inventory entries can be created, edited, and removed. Backup export and validated paste-based restore are available. Restore replaces all four local collections after explicit confirmation; keep a separate export before replacing important data.
+This is an early interactive MVP, not a production release. The TypeScript check and Android JavaScript bundle export have passed in CI; a signed Android install package, iOS build, and on-device runtime test are not yet verified. Local data is not backed up or synced. Recurring reminders, local notifications, automated persistence/rollback tests, authentication, and cloud sync are not implemented. The backup schema validator has automated tests in CI. Inventory entries can be created, edited, and removed. Backup export and validated paste-based restore are available. Restore replaces all four local collections after explicit confirmation; keep a separate export before replacing important data.
 
 ## Aquarium safety
 Tankmate is an organisational and educational tool, not a fish-health diagnosis or veterinary service. It does not apply one universal safe range to every aquarium. Users should follow the instructions for their test kit and consult qualified aquatic professionals or experienced, reputable specialists when they have concerns about fish health.
