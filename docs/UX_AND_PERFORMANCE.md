@@ -35,3 +35,19 @@ Tankmate should feel calm, clear, and dependable. The interface should reduce co
 - Common actions require as few steps as practical without hiding important context.
 - Screen-reader labels and font scaling are supported.
 - A failed save can be retried without retyping the entire form.
+
+
+## Visual colour system
+Tankmate uses a restrained freshwater palette with a clear semantic hierarchy:
+- Canvas `#F4F7F3`: soft mist background that separates the app from stark white.
+- Surface `#FFFFFF`: cards, sheets, and input surfaces.
+- Ink `#17312B`: primary text and high-priority information.
+- Muted `#64776F`: secondary labels and supporting text; contrast against white is approximately 4.76:1.
+- Forest `#176B5B`: primary actions, active navigation, and key interactive accents; contrast against white is approximately 6.38:1.
+- Sage `#E2F0EA`: selected states and low-emphasis aquatic surfaces.
+- Sand `#F4EBDD`: occasional warm informational surfaces.
+- Gold `#B58A43`: decorative highlight only; do not use for small text on white.
+- Border `#DCE6DF`: quiet separation; do not rely on borders alone to communicate state.
+- Danger `#B4473D`: destructive actions and error states; contrast against white is approximately 5.37:1.
+
+Use semantic theme tokens instead of introducing one-off colour values. Keep destructive actions distinct from primary actions, preserve readable text contrast, and never use colour alone to communicate aquarium health or water safety. Review screens in light mode and with larger system font settings before release.
