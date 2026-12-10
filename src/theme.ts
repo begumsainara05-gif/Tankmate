@@ -11,7 +11,12 @@ export const colors = {
   border: "#DCE6DF",
   placeholder: "#87968F",
   danger: "#B4473D",
-  dangerSurface: "#FCEDEA"
+  dangerSurface: "#FCEDEA",
+  hero: "#164D48",
+  heroGlow: "#2A7468",
+  heroText: "#E4F5EF",
+  heroIcon: "#D3E8D9",
+  handle: "#CFD6CE"
 };
 
 export const spacing = { sm: 8, md: 12, lg: 20, xl: 28 };
