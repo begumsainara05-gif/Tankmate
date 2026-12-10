@@ -18,6 +18,8 @@
 - Overdue status is calculated from the user's own due date and is explicitly not presented as an aquarium-health assessment.
 - Basic livestock and plant inventory with edit, quantity, notes, and delete workflows.
 - User-initiated JSON backup export for all active and archived tanks, water tests, care tasks, and inventory using the native share sheet.
+- Pure backup parser and schema validator with format/version checks, record limits, duplicate-ID checks, required-field validation, numeric/date checks, and tank-reference integrity checks.
+- Paste-based backup restore with a replacement confirmation, a pre-write snapshot of all four AsyncStorage collections, and best-effort rollback on write failure.
 - Separate local repositories for tanks, water tests, maintenance, and tank inventory.
 - GitHub Actions workflow for TypeScript checks and an Android JavaScript bundle export.
 
@@ -25,7 +27,7 @@
 - GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
 - GitHub Actions passed on commit `cada8cc351b6c0c124b84aa0047d0f7348526c08`: TypeScript check and Android JavaScript bundle export both succeeded. The current theme-token change requires a fresh CI run before it can be marked verified.
 - A signed Android APK/AAB, iOS build, and on-device runtime test have not yet been confirmed. The Android export check verifies the JavaScript bundle, not a store-ready install package.
-- The current data store is local to the device; no cloud sync or automatic backup exists. User-initiated JSON export is available through the native share sheet; import/restore is not implemented.
+- The current data store is local to the device; no cloud sync or automatic backup exists. User-initiated JSON export and validated paste-based import/restore are implemented. Restore replaces the current local collections after explicit confirmation. Rollback is best-effort because AsyncStorage does not provide a multi-key transaction.
 
 ## Visual QA note
 - The shared theme now defines the Abyssal Slate & Bioluminescence palette; all existing screen styles consume semantic theme tokens.
@@ -38,11 +40,11 @@
 - Flexible recurrence for care tasks (single due-date editing is implemented).
 - Species reference details and photos for livestock and plants.
 - Advanced chart scaling, comparison views, and long-history performance.
-- Validated import/restore from exported JSON backup, local notifications, and automated backup round-trip tests.
+- Automated backup round-trip, interrupted-write, and persistence tests; local notifications.
 - Automated domain and persistence tests, real-device testing, and accessibility review.
 
 ## Production blockers
-No cloud backup/sync, no tested migration/recovery plan, no export/restore workflow, no formal privacy/legal review, no security review, and no production release testing.
+No cloud backup/sync, no automated migration/recovery test suite, no formal privacy/legal review, no security review, and no production release testing. Backup restore rollback is best-effort and still needs fault-injection testing.
 
 ## Product safety
 The app does not score fish health or classify water as universally safe/unsafe. Readings are displayed as recorded, with explicit units and dates. Tankmate is not a veterinary diagnostic tool.
