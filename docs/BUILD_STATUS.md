@@ -27,7 +27,7 @@
 - Restore-adapter module resolution was corrected with an explicit `.ts` import and TypeScript compiler option; CI run `48650660873` passed backup tests, TypeScript, and Android bundle export.
 
 ## Verification
-- Strict calendar-date and domain input regression tests added; CI verification is pending.\n- GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
+- The last CI run for the new strict date-validation batch failed at the initial Node import-resolution step. The extensionless imports have since been changed to explicit `.ts` imports; a fresh run against the corrected commit has not yet been observed.\n- Strict calendar-date and domain input regression tests added; CI verification is pending.\n- GitHub Actions TypeScript check passed on commit `9b1e1ec064ec9ff39f0af372ce40d4ef35fd3d85`, including tank inventory types and repository.
 - GitHub Actions passed on commit `cada8cc351b6c0c124b84aa0047d0f7348526c08`: TypeScript check and Android JavaScript bundle export both succeeded. The current theme-token change requires a fresh CI run before it can be marked verified.
 - A signed Android APK/AAB, iOS build, and on-device runtime test have not yet been confirmed. The Android export check verifies the JavaScript bundle, not a store-ready install package.
 - The current data store is local to the device; no cloud sync or automatic backup exists. User-initiated JSON export and validated paste-based import/restore are implemented. Restore replaces the current local collections after explicit confirmation. Rollback is best-effort because AsyncStorage does not provide a multi-key transaction.
