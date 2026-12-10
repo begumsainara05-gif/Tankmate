@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform,
-  Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View
+  Pressable, SafeAreaView, ScrollView, Share, StyleSheet, Text, TextInput, View
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, radius, spacing } from "@/theme";
@@ -330,6 +330,36 @@ export default function HomeScreen() {
     } finally { setSaving(false); }
   };
 
+  const exportLocalBackup = async () => {
+    try {
+      const [active, archived] = await Promise.all([tankRepository.list(), tankRepository.listArchived()]);
+      const allTanks = [...active, ...archived];
+      const [allTests, allTasks, allInventory] = await Promise.all([
+        Promise.all(allTanks.map((tank) => waterTestRepository.listForTank(tank.id))),
+        Promise.all(allTanks.map((tank) => maintenanceRepository.listForTank(tank.id))),
+        Promise.all(allTanks.map((tank) => inventoryRepository.listForTank(tank.id)))
+      ]);
+      const backup = {
+        format: "tankmate-local-backup",
+        schemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        appData: {
+          tanks: allTanks,
+          waterTests: allTests.flat(),
+          careTasks: allTasks.flat(),
+          inventory: allInventory.flat()
+        }
+      };
+      const payload = JSON.stringify(backup, null, 2);
+      await Share.share({
+        title: "Tankmate local backup",
+        message: payload
+      });
+    } catch (e) {
+      Alert.alert("Couldn't prepare backup", e instanceof Error ? e.message : "Please try again.");
+    }
+  };
+
   const restoreTank = async (tank: Tank) => {
     try {
       await tankRepository.restore(tank.id, today());
@@ -507,7 +537,7 @@ export default function HomeScreen() {
 
         {tab === "My tanks" && (
           <>
-            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color=colors.onPrimary/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></View>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><View style={{flexDirection:"row",gap:8}}><Pressable onPress={() => void exportLocalBackup()} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Export local backup"><Ionicons name="download-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Backup</Text></Pressable><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></View></View>
             {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} accessibilityRole="button" accessibilityLabel={`Select tank ${tank.name}`} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"} · {tank.type === "planted" ? "Planted" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel={`Edit ${tank.name}`}><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
             {archivedTanks.length > 0 && <View style={{marginTop:22}}><View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Archived aquariums</Text><Text style={styles.sectionHint}>Their records are kept until you restore them.</Text></View></View>{archivedTanks.map((tank) => <View key={tank.id} style={styles.tankListCard}><View style={styles.tankListIcon}><Ionicons name="archive-outline" size={19} color={colors.muted}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>Archived · {tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"}</Text></View><Pressable onPress={() => void restoreTank(tank)} accessibilityRole="button" accessibilityLabel={`Restore ${tank.name}`} style={styles.restoreButton}><Text style={styles.restoreButtonText}>Restore</Text></Pressable></View>)}</View>}
             <View style={styles.trustNote}><Ionicons name="lock-closed-outline" size={17} color={colors.gold}/><Text style={styles.trustText}>Your tank records are stored locally on this device in this MVP. They are not synced to an account or cloud.</Text></View>
