@@ -3,7 +3,7 @@
     "name": "Tankmate",
     "slug": "tankmate",
     "scheme": "tankmate",
-    "version": "0.1.0",
+    "version": "0.4.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
