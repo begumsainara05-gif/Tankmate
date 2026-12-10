@@ -17,7 +17,7 @@
 - [x] Record-level validation and duplicate-ID rejection at all local repository read boundaries.
 - [x] Create, edit, complete, and delete personal care tasks.
 - [x] Basic livestock and plant inventory, including edit and delete.
-- [x] Strict shared calendar-date validation and domain regression tests.
+- [x] Strict shared calendar-date validation, timezone-safe local date handling, and domain regression tests.
 - [x] Automated backup schema and integrity validation tests.
 - [x] Backup restore round-trip and interrupted-write fault-injection tests.
 - [x] Local persistence helper tests for corrupt JSON, version mismatch, invalid records, duplicate IDs, and failed writes.
