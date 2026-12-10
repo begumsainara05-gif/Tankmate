@@ -50,7 +50,7 @@ export default function HomeScreen() {
   const [tankType, setTankType] = useState<"freshwater" | "planted">("planted");
   const [setupDate, setSetupDate] = useState(localDateKey());
   const [testDate, setTestDate] = useState(localDateKey());
-  const [taskDueDate, setTaskDueDate] = useState(dateInputValue(addLocalDays(new Date(), 1)));
+  const [taskDueDate, setTaskDueDate] = useState(localDateKey(addLocalDays(new Date(), 1)));
   const [ph, setPh] = useState("");
   const [ammonia, setAmmonia] = useState("");
   const [nitrite, setNitrite] = useState("");
@@ -165,7 +165,7 @@ export default function HomeScreen() {
     if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); }
     if (kind === "task") {
       setEditingTaskId(null); setTaskTitle(""); setTaskNotes(""); setTaskCategory("other");
-      setTaskDueDate(dateInputValue(addLocalDays(new Date(), 1)));
+      setTaskDueDate(localDateKey(addLocalDays(new Date(), 1)));
     }
     if (kind === "tank") {
       setEditingTankId(null);
