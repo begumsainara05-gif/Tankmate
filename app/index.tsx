@@ -14,6 +14,7 @@ import { validateWaterTest } from "@/domain/measurements";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "@/domain/types";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks";
+type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC";
 type ModalKind = "tank" | "test" | "task" | "life" | null;
 const today = () => new Date().toISOString();
 const makeId = () => `${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
@@ -46,6 +47,7 @@ export default function HomeScreen() {
   const [temperature, setTemperature] = useState("");
   const [testNotes, setTestNotes] = useState("");
   const [taskTitle, setTaskTitle] = useState("");
+  const [selectedMetric, setSelectedMetric] = useState<MetricKey>("ph");
   const [lifeKind, setLifeKind] = useState<"livestock" | "plant">("livestock");
   const [lifeName, setLifeName] = useState("");
   const [lifeQuantity, setLifeQuantity] = useState("1");
@@ -289,6 +291,18 @@ export default function HomeScreen() {
   };
 
   const latest = tests[0];
+  const metricOptions: { key: MetricKey; label: string; unit: string }[] = [
+    { key: "ph", label: "pH", unit: "" },
+    { key: "ammoniaMgL", label: "Ammonia", unit: "mg/L" },
+    { key: "nitriteMgL", label: "Nitrite", unit: "mg/L" },
+    { key: "nitrateMgL", label: "Nitrate", unit: "mg/L" },
+    { key: "temperatureC", label: "Temp.", unit: "°C" }
+  ];
+  const activeMetric = metricOptions.find((item) => item.key === selectedMetric) ?? metricOptions[0];
+  const chartPoints = tests.slice(0, 7).reverse()
+    .map((test) => ({ id: test.id, date: test.testedAt, value: test[selectedMetric] }))
+    .filter((point) => point.value !== undefined);
+  const chartMax = Math.max(1, ...chartPoints.map((point) => point.value ?? 0));
   const tabs: { label: Tab; icon: keyof typeof Ionicons.glyphMap }[] = [
     { label: "Overview", icon: "grid-outline" },
     { label: "Journal", icon: "book-outline" },
