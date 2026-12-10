@@ -16,6 +16,7 @@
 - Create, edit, and confirmed delete actions for water tests, care tasks, and livestock/plant entries.
 - User-created care tasks with editable due dates and notes, completion toggles, and delete confirmation.
 - Basic livestock and plant inventory with edit, quantity, notes, and delete workflows.
+- User-initiated JSON backup export for all active and archived tanks, water tests, care tasks, and inventory using the native share sheet.
 - Separate local repositories for tanks, water tests, maintenance, and tank inventory.
 - GitHub Actions workflow for TypeScript checks and an Android JavaScript bundle export.
 
@@ -36,7 +37,7 @@
 - Flexible recurrence for care tasks (single due-date editing is implemented).
 - Species reference details and photos for livestock and plants.
 - Better chart accessibility, date-range controls, and sparse-data handling.
-- Local notifications and export/backup/restore.
+- Import/restore from exported JSON backup, local notifications, and automated backup round-trip tests.
 - Automated domain and persistence tests, real-device testing, and accessibility review.
 
 ## Production blockers
