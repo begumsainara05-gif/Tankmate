@@ -672,6 +672,8 @@ const styles = StyleSheet.create({
   primaryButtonText:{fontSize:13,fontWeight:"700",color:colors.onPrimary},
   primarySmall:{flexDirection:"row",alignItems:"center",gap:4,backgroundColor:colors.forest,borderRadius:11,paddingVertical:10,paddingHorizontal:12,minHeight:40},
   primarySmallText:{fontSize:11,fontWeight:"700",color:colors.onPrimary},
+  secondarySmall:{flexDirection:"row",alignItems:"center",gap:5,backgroundColor:colors.sage,borderRadius:11,paddingVertical:10,paddingHorizontal:11,minHeight:40,borderWidth:1,borderColor:colors.border},
+  secondarySmallText:{fontSize:11,fontWeight:"700",color:colors.forest},
   chartCard:{backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:16,marginBottom:13},
   metricPicker:{flexDirection:"row",flexWrap:"wrap",gap:6,marginTop:13},
   metricChip:{paddingHorizontal:11,paddingVertical:9,borderRadius:10,backgroundColor:colors.canvas,minHeight:36,justifyContent:"center"},
