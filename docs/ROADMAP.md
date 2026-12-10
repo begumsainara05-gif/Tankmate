@@ -4,9 +4,9 @@
 - [x] Product requirements, architecture, data model, safety, privacy, and decision records.
 - [x] Expo Router / React Native / TypeScript scaffold.
 - [x] Premium visual direction and responsive mobile dashboard foundation.
-- [x] Centralized freshwater palette, semantic status colours, and consistent component styling.
+- [x] Centralized Abyssal Slate dark palette, semantic water-status tokens, and consistent component styling.
 - [x] Refined navigation, form controls, icon-action touch targets, and key accessibility labels.
-- [x] CI workflow definition and successful TypeScript + Android JavaScript bundle export.
+- [x] CI workflow definition and CI workflow defined; latest dark-theme and editing batch awaits a fresh TypeScript + Android bundle run.
 
 ## Phase 1 — reliable local MVP
 - [x] Create, edit, select, archive, and restore tank profiles.
