@@ -19,7 +19,8 @@
 - [x] Create, edit/reschedule, complete, and delete care tasks; [ ] flexible recurrence.
 - [x] Basic livestock and plant inventory, including edit and delete.
 - [x] Automated backup schema and integrity validation tests in CI.
-- [ ] Broader domain and persistence tests.
+- [x] Backup restore round-trip and interrupted-write fault-injection tests.
+- [ ] Broader domain and repository persistence tests.
 - [ ] Verify Android/iOS builds and resolve all runtime issues.
 
 ## Phase 2 — insight and daily usefulness
@@ -30,7 +31,7 @@
 - [ ] Local notifications with permission controls.
 - [x] Manual JSON backup export through native share sheet.
 - [x] Validated paste-based JSON import/restore with explicit replacement confirmation and best-effort rollback.
-- [ ] Backup round-trip and interrupted-write fault-injection tests.
+- [x] Backup round-trip and interrupted-write fault-injection tests.
 
 ## Phase 3 — private beta
 - [ ] Accessibility and real-device testing.
