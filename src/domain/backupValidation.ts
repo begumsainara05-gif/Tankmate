@@ -18,8 +18,20 @@ const isText = (value: unknown, max = 5000): value is string =>
   typeof value === "string" && value.trim().length > 0 && value.length <= max;
 const isOptionalText = (value: unknown, max = 5000) =>
   value === undefined || (typeof value === "string" && value.length <= max);
-const isDate = (value: unknown): value is string =>
-  typeof value === "string" && value.length > 0 && Number.isFinite(Date.parse(value));
+const isDate = (value: unknown): value is string => {
+  if (typeof value !== "string" || value.length === 0 || !Number.isFinite(Date.parse(value))) return false;
+  // Date-only values must be real calendar dates; Date.parse alone normalizes
+  // impossible dates such as February 30 into a date in the following month.
+  const dateOnly = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
+  if (!dateOnly) return /^\\d{4}-\\d{2}-\\d{2}T/.test(value);
+  const year = Number(dateOnly[1]);
+  const month = Number(dateOnly[2]);
+  const day = Number(dateOnly[3]);
+  const normalized = new Date(Date.UTC(year, month - 1, day));
+  return normalized.getUTCFullYear() === year &&
+    normalized.getUTCMonth() === month - 1 &&
+    normalized.getUTCDate() === day;
+};
 const isPositiveNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;
 const hasIdAndTank = (value: unknown): value is Record<string, unknown> =>
