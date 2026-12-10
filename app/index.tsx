@@ -442,7 +442,7 @@ export default function HomeScreen() {
   const activeMetric = metricOptions.find((item) => item.key === selectedMetric) ?? metricOptions[0];
   const overdueTaskCount = tasks.filter((task) => isTaskOverdue(task)).length;
   const completedTaskCount = tasks.filter((task) => !!task.completedAt).length;
-  const visibleCareTasks = tasks.filter((task) => careFilter === "all" || (careFilter === "open" && !task.completedAt) || (careFilter === "overdue" && isTaskOverdue(task)) || (careFilter === "completed" && !!task.completedAt));
+  const visibleCareTasks = tasks.filter((task) => careFilter === "all" || (careFilter === "open" && !task.completedAt) || (careFilter === "overdue" && isTaskOverdue(task)) || (careFilter === "completed" && !!task.completedAt)).sort((a, b) => Number(!!a.completedAt) - Number(!!b.completedAt) || a.dueAt.localeCompare(b.dueAt));
   const rangeStart = chartRange === "all" ? 0 : Date.now() - (chartRange === "7d" ? 7 : 30) * 24 * 60 * 60 * 1000;
   const chartPoints = tests
     .filter((test) => chartRange === "all" || new Date(test.testedAt).getTime() >= rangeStart)
