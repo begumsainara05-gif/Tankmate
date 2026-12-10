@@ -430,7 +430,7 @@ export default function HomeScreen() {
 
         {tab === "Journal" && (
           <>
-            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>{activeTank?.name ?? "Choose a tank"}</Text><Text style={styles.sectionHint}>Water test history</Text></View>{activeTank && <Pressable onPress={() => openModal("test")} style={styles.primarySmall}><Ionicons name="add" size={15} color="#fff"/><Text style={styles.primarySmallText}>New test</Text></Pressable>}</View>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>{activeTank?.name ?? "Choose a tank"}</Text><Text style={styles.sectionHint}>Water test history</Text></View>{activeTank && <Pressable onPress={() => openModal("test")} style={styles.primarySmall}><Ionicons name="add" size={15} color=colors.onPrimary/><Text style={styles.primarySmallText}>New test</Text></Pressable>}</View>
             {tests.length >= 2 && <View style={styles.chartCard}>
               <View style={styles.rowBetween}><View><Text style={styles.sectionTitle}>Reading trend</Text><Text style={styles.sectionHint}>Your last recorded values · {activeMetric.unit || "unitless"}</Text></View><Ionicons name="stats-chart-outline" size={18} color={colors.forest}/></View>
               <View style={styles.metricPicker}>{metricOptions.map((metric) => <Pressable key={metric.key} onPress={() => setSelectedMetric(metric.key)} accessibilityRole="button" accessibilityLabel={`Show ${metric.label} trend`} accessibilityState={{selected:selectedMetric === metric.key}} style={[styles.metricChip,selectedMetric === metric.key && styles.metricChipActive]}><Text style={[styles.metricChipText,selectedMetric === metric.key && styles.metricChipTextActive]}>{metric.label}</Text></Pressable>)}</View>
@@ -443,7 +443,7 @@ export default function HomeScreen() {
 
         {tab === "Care" && (
           <>
-            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Care routine</Text><Text style={styles.sectionHint}>You decide what belongs on this list</Text></View>{activeTank && <Pressable onPress={() => openModal("task")} style={styles.primarySmall}><Ionicons name="add" size={15} color="#fff"/><Text style={styles.primarySmallText}>Add task</Text></Pressable>}</View>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Care routine</Text><Text style={styles.sectionHint}>You decide what belongs on this list</Text></View>{activeTank && <Pressable onPress={() => openModal("task")} style={styles.primarySmall}><Ionicons name="add" size={15} color=colors.onPrimary/><Text style={styles.primarySmallText}>Add task</Text></Pressable>}</View>
             {!activeTank ? <EmptyState icon="calendar-outline" title="Start with a tank" body="Your care routines are organised tank by tank." action="Create tank" onPress={() => openModal("tank")}/> : tasks.length === 0 ? <EmptyState icon="leaf-outline" title="Make care feel manageable" body="Add your own reminders for water changes, filter checks, plant care or anything you want to remember." action="Add a care task" onPress={() => openModal("task")}/> : tasks.map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)} onDelete={() => removeTask(task)}/>)}
             <Text style={styles.disclaimer}>Tankmate does not prescribe a universal water-change or dosing schedule. Set routines based on your aquarium and trusted guidance.</Text>
           </>
@@ -451,7 +451,7 @@ export default function HomeScreen() {
 
         {tab === "My tanks" && (
           <>
-            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color="#fff"/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></View>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color=colors.onPrimary/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></View>
             {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} accessibilityRole="button" accessibilityLabel={`Select tank ${tank.name}`} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"} · {tank.type === "planted" ? "Planted" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel={`Edit ${tank.name}`}><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
             {archivedTanks.length > 0 && <View style={{marginTop:22}}><View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Archived aquariums</Text><Text style={styles.sectionHint}>Their records are kept until you restore them.</Text></View></View>{archivedTanks.map((tank) => <View key={tank.id} style={styles.tankListCard}><View style={styles.tankListIcon}><Ionicons name="archive-outline" size={19} color={colors.muted}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>Archived · {tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"}</Text></View><Pressable onPress={() => void restoreTank(tank)} accessibilityRole="button" accessibilityLabel={`Restore ${tank.name}`} style={styles.restoreButton}><Text style={styles.restoreButtonText}>Restore</Text></Pressable></View>)}</View>}
             <View style={styles.trustNote}><Ionicons name="lock-closed-outline" size={17} color={colors.gold}/><Text style={styles.trustText}>Your tank records are stored locally on this device in this MVP. They are not synced to an account or cloud.</Text></View>
@@ -518,13 +518,13 @@ function Choice({label,active,onPress}:{label:string;active:boolean;onPress:()=>
   return <Pressable onPress={onPress} style={[styles.choice,active && styles.choiceActive]}><Text style={[styles.choiceText,active && styles.choiceTextActive]}>{label}</Text></Pressable>;
 }
 function PrimaryButton({title,loading,onPress}:{title:string;loading:boolean;onPress:()=>void}) {
-  return <Pressable onPress={onPress} disabled={loading} style={[styles.primaryButton,loading && {opacity:0.65}]}>{loading ? <ActivityIndicator color="#fff"/> : <Text style={styles.primaryButtonText}>{title}</Text>}</Pressable>;
+  return <Pressable onPress={onPress} disabled={loading} style={[styles.primaryButton,loading && {opacity:0.65}]}>{loading ? <ActivityIndicator color=colors.onPrimary/> : <Text style={styles.primaryButtonText}>{title}</Text>}</Pressable>;
 }
 function EmptyState({icon,title,body,action,onPress}:{icon:keyof typeof Ionicons.glyphMap;title:string;body:string;action:string;onPress:()=>void}) {
   return <View style={styles.emptyState}><View style={styles.emptyIcon}><Ionicons name={icon} size={26} color={colors.forest}/></View><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.emptyBody}>{body}</Text><Pressable onPress={onPress} style={styles.primaryButton}><Text style={styles.primaryButtonText}>{action}</Text></Pressable></View>;
 }
 function TaskRow({task,onToggle,onDelete}:{task:MaintenanceTask;onToggle:()=>void;onDelete:()=>void}) {
-  return <View style={styles.taskRow}><Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityState={{checked: !!task.completedAt}} accessibilityLabel={`Mark ${task.title} ${task.completedAt ? "incomplete" : "complete"}`} style={[styles.taskCheck,!!task.completedAt && styles.taskCheckDone]}><Ionicons name={task.completedAt ? "checkmark" : "ellipse-outline"} size={18} color={task.completedAt ? "#fff" : colors.forest}/></Pressable><View style={{flex:1}}><Text style={[styles.taskName,!!task.completedAt && styles.taskNameDone]}>{task.title}</Text><Text style={styles.taskDue}>{task.completedAt ? `Completed ${formatDate(task.completedAt)}` : `Due ${formatDate(task.dueAt)}`}</Text></View><Pressable onPress={onDelete} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete care task"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View>;
+  return <View style={styles.taskRow}><Pressable onPress={onToggle} accessibilityRole="checkbox" accessibilityState={{checked: !!task.completedAt}} accessibilityLabel={`Mark ${task.title} ${task.completedAt ? "incomplete" : "complete"}`} style={[styles.taskCheck,!!task.completedAt && styles.taskCheckDone]}><Ionicons name={task.completedAt ? "checkmark" : "ellipse-outline"} size={18} color={task.completedAt ? colors.onPrimary : colors.forest}/></Pressable><View style={{flex:1}}><Text style={[styles.taskName,!!task.completedAt && styles.taskNameDone]}>{task.title}</Text><Text style={styles.taskDue}>{task.completedAt ? `Completed ${formatDate(task.completedAt)}` : `Due ${formatDate(task.dueAt)}`}</Text></View><Pressable onPress={onDelete} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete care task"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View>;
 }
 
 const styles = StyleSheet.create({
@@ -581,9 +581,9 @@ const styles = StyleSheet.create({
   emptyTitle:{fontSize:17,fontWeight:"700",color:colors.ink,textAlign:"center"},
   emptyBody:{fontSize:12,lineHeight:18,color:colors.muted,textAlign:"center",marginTop:7,marginBottom:17},
   primaryButton:{backgroundColor:colors.forest,borderRadius:14,paddingVertical:13,paddingHorizontal:18,alignItems:"center",justifyContent:"center",minHeight:48},
-  primaryButtonText:{fontSize:13,fontWeight:"700",color:"#fff"},
+  primaryButtonText:{fontSize:13,fontWeight:"700",color:colors.onPrimary},
   primarySmall:{flexDirection:"row",alignItems:"center",gap:4,backgroundColor:colors.forest,borderRadius:11,paddingVertical:10,paddingHorizontal:12,minHeight:40},
-  primarySmallText:{fontSize:11,fontWeight:"700",color:"#fff"},
+  primarySmallText:{fontSize:11,fontWeight:"700",color:colors.onPrimary},
   chartCard:{backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:14,marginBottom:13},
   metricPicker:{flexDirection:"row",flexWrap:"wrap",gap:6,marginTop:13},
   metricChip:{paddingHorizontal:11,paddingVertical:9,borderRadius:10,backgroundColor:colors.canvas,minHeight:36,justifyContent:"center"},
@@ -629,7 +629,7 @@ const styles = StyleSheet.create({
   errorText:{fontSize:10,color:colors.danger,flex:1},
   muted:{color:colors.muted,fontSize:12},
   modalBackdrop:{flex:1,justifyContent:"flex-end"},
-  modalScrim:{...StyleSheet.absoluteFillObject,backgroundColor:"rgba(20,35,29,0.38)"},
+  modalScrim:{...StyleSheet.absoluteFillObject,backgroundColor:colors.scrim},
   modalSheet:{backgroundColor:colors.canvas,borderTopLeftRadius:26,borderTopRightRadius:26,paddingTop:12,paddingHorizontal:20,maxHeight:"94%"},
   sheetHandle:{width:38,height:4,borderRadius:5,backgroundColor:colors.handle,alignSelf:"center",marginBottom:17},
   modalTitle:{fontSize:20,fontWeight:"800",letterSpacing:-0.5,color:colors.ink},
