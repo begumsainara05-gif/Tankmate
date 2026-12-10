@@ -7,7 +7,9 @@ export const colors = {
   sage: "#E7EFE9",
   sand: "#F1EBDD",
   gold: "#B58B45",
-  border: "#E7E9E2"
+  border: "#E7E9E2",
+  placeholder: "#A1AAA3",
+  danger: "#A64E43"
 };
 
 export const spacing = { sm: 8, md: 12, lg: 20, xl: 28 };
