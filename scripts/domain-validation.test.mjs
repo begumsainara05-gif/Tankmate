@@ -25,7 +25,8 @@ assert.equal(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ph: 7 }).
 
 const fixedDate = new Date(2026, 11, 11, 8, 30, 0);
 assert.equal(localDateKey(fixedDate), "2026-12-11");
-assert.equal(dateInputValue("2026-12-11T23:30:00.000Z"), "2026-12-12");
+const localMidday = new Date(2026, 11, 11, 12, 0, 0);
+assert.equal(dateInputValue(localMidday.toISOString()), "2026-12-11");
 assert.equal(dateInputValue("2026-12-11"), "2026-12-11");
 assert.equal(formatLocalDate("2026-12-11"), new Date(2026, 11, 11, 12).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }));
 assert.equal(parseLocalDateOnly("2026-02-30"), null);
