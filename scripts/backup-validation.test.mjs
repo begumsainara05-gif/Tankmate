@@ -46,7 +46,13 @@ invalidTask.appData.careTasks[0].category = "chemical-treatment";
 assert.throws(() => validateTankmateBackup(invalidTask), /invalid or incomplete/i);
 
 assert.throws(() => parseTankmateBackup("{not json"), /not valid JSON/i);
+const impossibleDate = validBackup();
+impossibleDate.appData.tanks[0].setupDate = "2026-02-30";
+assert.throws(() => validateTankmateBackup(impossibleDate), /invalid or incomplete/i);
+const malformedTimestamp = validBackup();
+malformedTimestamp.appData.tanks[0].createdAt = "not-a-date";
+assert.throws(() => validateTankmateBackup(malformedTimestamp), /invalid or incomplete/i);
 assert.throws(() => parseTankmateBackup(JSON.stringify({ ...validBackup(), schemaVersion: 99 })), /not a supported Tankmate backup/i);
 assert.throws(() => parseTankmateBackup("x".repeat(10_000_001)), /10 MB safety limit/i);
 
-console.log("Backup validation tests passed (8 checks).");
+console.log("Backup validation tests passed (10 checks).");
