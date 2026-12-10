@@ -26,7 +26,7 @@ export function parseLocalDateOnly(value: string): Date | null {
 export function dateInputValue(value: string): string {
   if (isValidDateOnly(value)) return value;
   const date = new Date(value);
-  return Number.isFinite(date.getTime()) ? localDateKey(date) : value.slice(0, 10);
+  return Number.isFinite(date.getTime()) ? localDateKey(date) : value;
 }
 
 /** Formats date-only values as local calendar dates; timestamps use device locale. */
