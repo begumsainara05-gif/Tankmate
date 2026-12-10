@@ -6,7 +6,7 @@
 - [x] Premium visual direction and responsive mobile dashboard foundation.
 - [x] Centralized Abyssal Slate dark palette, semantic water-status tokens, and consistent component styling.
 - [x] Refined navigation, form controls, icon-action touch targets, and key accessibility labels.
-- [x] CI workflow definition and CI workflow defined; latest dark-theme and editing batch awaits a fresh TypeScript + Android bundle run.
+- [x] CI workflow for TypeScript checks and Android JavaScript bundle export.
 
 ## Phase 1 — reliable local MVP
 - [x] Create, edit, select, archive, and restore tank profiles.
@@ -22,12 +22,12 @@
 - [ ] Verify Android/iOS builds and resolve all runtime issues.
 
 ## Phase 2 — insight and daily usefulness
-- [x] Basic per-parameter trend visualisation with dates; [ ] improve chart accessibility and scale controls.
+- [x] Per-parameter trend visualisation with dates, accessible metric selection, 7-day/30-day/all ranges, and clear sparse-data states; [ ] advanced chart scaling and comparison.
 - [ ] Optional test-kit / observation notes and source references.
 - [ ] Species- and setup-aware educational reference content, reviewed by qualified experts.
 - [ ] Flexible recurring care schedules.
 - [ ] Local notifications with permission controls.
-- [ ] Export, backup, and restore.
+- [x] Manual JSON backup export through native share sheet; [ ] validated import/restore and backup round-trip tests.
 
 ## Phase 3 — private beta
 - [ ] Accessibility and real-device testing.
