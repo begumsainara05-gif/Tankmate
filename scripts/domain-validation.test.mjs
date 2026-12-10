@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { isValidDateOnly, isValidIsoDateTime, isValidDateOrDateTime } from "../src/domain/dateValidation.ts";
 import { validateTankDraft } from "../src/domain/tankValidation.ts";
 import { validateWaterTest } from "../src/domain/measurements.ts";
+import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "../src/domain/dateUtils.ts";
 
 assert.equal(isValidDateOnly("2026-02-28"), true);
 assert.equal(isValidDateOnly("2026-02-30"), false);
@@ -20,5 +21,15 @@ assert.equal(validateTankDraft({ ...tank, setupDate: "2026-02-28" }).length, 0);
 assert.ok(validateWaterTest({ testedAt: "not-a-date", ph: 7 }).some((issue) => issue.field === "testedAt"));
 assert.ok(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ph: 15 }).some((issue) => issue.field === "ph"));
 assert.equal(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ph: 7 }).length, 0);
+
+
+const fixedDate = new Date(2026, 11, 11, 8, 30, 0);
+assert.equal(localDateKey(fixedDate), "2026-12-11");
+assert.equal(dateInputValue("2026-12-11T23:30:00.000Z"), "2026-12-12");
+assert.equal(dateInputValue("2026-12-11"), "2026-12-11");
+assert.equal(formatLocalDate("2026-12-11"), new Date(2026, 11, 11, 12).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }));
+assert.equal(parseLocalDateOnly("2026-02-30"), null);
+assert.equal(parseLocalDateOnly("2024-02-29")?.getDate(), 29);
+assert.equal(dateInputValue(addLocalDays(fixedDate, 1)), "2026-12-12");
 
 console.log("Domain validation tests passed.");
