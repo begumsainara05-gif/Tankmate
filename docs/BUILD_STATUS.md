@@ -14,7 +14,7 @@
 - Basic numeric/date validation and tank-specific chronological journal.
 - Per-parameter trend bars based only on recorded readings, with accessible metric selection, 7-day/30-day/all ranges, date labels, and explicit sparse-data states.
 - Create, edit, and confirmed delete actions for water tests, care tasks, and livestock/plant entries.
-- User-created care tasks with editable due dates and notes, completion toggles, and delete confirmation.
+- User-created care tasks with editable categories (water change, filter, fertilizer, testing, other), due dates and notes, completion toggles, and delete confirmation.
 - Basic livestock and plant inventory with edit, quantity, notes, and delete workflows.
 - User-initiated JSON backup export for all active and archived tanks, water tests, care tasks, and inventory using the native share sheet.
 - Separate local repositories for tanks, water tests, maintenance, and tank inventory.
