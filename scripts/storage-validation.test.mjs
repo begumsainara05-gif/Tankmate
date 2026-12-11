@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { parseVersionedCollection, writeVersionedCollection, updateVersionedCollection } from "../src/data/versionedCollection.ts";
+import { parseVersionedCollection, readVersionedCollection, writeVersionedCollection, updateVersionedCollection } from "../src/data/versionedCollection.ts";
 import {
   isValidTankRecord, isValidWaterTestRecord,
   isValidMaintenanceTaskRecord, isValidInventoryRecord
@@ -77,6 +77,15 @@ await assert.rejects(() => updateVersionedCollection(
 ), /simulated mutation failure/);
 await addTank({ ...tank, id: "tank-4", name: "Office 2" });
 assert.equal(JSON.parse(concurrentStorage.get("tanks")).items.length, 4);
+
+// A read queued during a write must see the completed collection, not a partial restore/save.
+const pendingWrite = updateVersionedCollection(
+  concurrentAdapter, "tanks", 1, isValidTankRecord, "tank data",
+  (collection) => ({ ...collection, items: [...collection.items, { ...tank, id: "tank-5", name: "Queued" }] })
+);
+const queuedRead = readVersionedCollection(concurrentAdapter, "tanks", 1, isValidTankRecord, "tank data");
+await pendingWrite;
+assert.equal((await queuedRead).items.length, 5);
 
 console.log("Local collection integrity and concurrent-write tests passed.");
 
