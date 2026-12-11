@@ -119,3 +119,12 @@ The project owner has explicitly accepted the original approved branding asset r
 - [x] Added npm overrides for patched `decode-uri-component`, `image-size`, `postcss` and `tar` versions based on the advisories detected by CI.
 - [ ] Re-run CI to verify the resolved dependency tree, full tests and TypeScript. Do not treat the audit as clean until the workflow reports success.
 - [ ] Moderate-severity `glob` and `minimatch` findings remain under review; avoid broad major-version overrides without compatibility tests.
+
+## Verification checkpoint — 2026-12-11, commit b5412396
+
+- [x] Branding branch validation run 48848759934 passed: dependency audit, import tooling/schema validation, complete automated test suite, TypeScript, catalog coverage report and Expo public configuration.
+- [x] High-severity npm audit gate passed after pinning patched transitive versions of `decode-uri-component`, `image-size`, `postcss` and `tar`. Moderate `glob`/`minimatch` advisories remain documented for compatibility-aware review.
+- [x] CodeQL run 48848759855 passed.
+- [x] Added the 400 KB npm package lockfile to this working branch from the existing lockfile PR's exact source file; no PR merge was performed.
+- [ ] Dedicated reproducible-install workflow run 48848759861 is still pending; wait for `npm ci` verification before declaring lockfile verification complete.
+- [ ] The original approved artwork, EAS owner signing, physical-device QA, source reuse permissions and owner-approved privacy/legal review remain release gates.
