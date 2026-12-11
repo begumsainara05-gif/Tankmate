@@ -17,6 +17,7 @@ import { deleteTankmateLocalData } from "@/domain/localDataDeletion";
 import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "@/domain/types";
+import { freshwaterPlantCatalog } from "@/domain/plantCatalog";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks";
 type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC";
@@ -74,6 +75,9 @@ export default function HomeScreen() {
   const [fishFood, setFishFood] = useState("");
   const [fishHabitat, setFishHabitat] = useState("");
   const [fishFeedingFrequency, setFishFeedingFrequency] = useState("");
+  const [plantGroup, setPlantGroup] = useState("");
+  const [plantPlacement, setPlantPlacement] = useState("");
+  const [plantLightLevel, setPlantLightLevel] = useState("");
   const [backupJson, setBackupJson] = useState("");
 
   const activeTank = useMemo(
@@ -154,6 +158,9 @@ export default function HomeScreen() {
     setFishFood(entry.food ?? "");
     setFishHabitat(entry.habitat ?? "");
     setFishFeedingFrequency(entry.feedingFrequency ?? "");
+    setPlantGroup(entry.plantGroup ?? "");
+    setPlantPlacement(entry.placement ?? "");
+    setPlantLightLevel(entry.lightLevel ?? "");
     setModal("life");
   };
 
@@ -173,7 +180,7 @@ export default function HomeScreen() {
       setTestDate(localDateKey());
       setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setTestNotes("");
     }
-    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); }
+    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setPlantGroup(""); setPlantPlacement(""); setPlantLightLevel(""); }
     if (kind === "task") {
       setEditingTaskId(null); setTaskTitle(""); setTaskNotes(""); setTaskCategory("other");
       setTaskDueDate(localDateKey(addLocalDays(new Date(), 1)));
@@ -308,8 +315,8 @@ export default function HomeScreen() {
     try {
       const existing = editingLifeId ? inventory.find((item) => item.id === editingLifeId) : undefined;
       const entry: TankLifeEntry = existing
-        ? { ...existing, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, species: lifeKind === "livestock" ? fishSpecies.trim() || undefined : undefined, food: lifeKind === "livestock" ? fishFood.trim() || undefined : undefined, habitat: lifeKind === "livestock" ? fishHabitat.trim() || undefined : undefined, feedingFrequency: lifeKind === "livestock" ? fishFeedingFrequency.trim() || undefined : undefined }
-        : { id: makeId(), tankId: activeTank.id, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, species: lifeKind === "livestock" ? fishSpecies.trim() || undefined : undefined, food: lifeKind === "livestock" ? fishFood.trim() || undefined : undefined, habitat: lifeKind === "livestock" ? fishHabitat.trim() || undefined : undefined, feedingFrequency: lifeKind === "livestock" ? fishFeedingFrequency.trim() || undefined : undefined, createdAt: today() };
+        ? { ...existing, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, species: lifeKind === "livestock" ? fishSpecies.trim() || undefined : undefined, food: lifeKind === "livestock" ? fishFood.trim() || undefined : undefined, habitat: lifeKind === "livestock" ? fishHabitat.trim() || undefined : undefined, feedingFrequency: lifeKind === "livestock" ? fishFeedingFrequency.trim() || undefined : undefined, plantGroup: lifeKind === "plant" ? plantGroup || undefined : undefined, placement: lifeKind === "plant" ? plantPlacement || undefined : undefined, lightLevel: lifeKind === "plant" ? plantLightLevel || undefined : undefined }
+        : { id: makeId(), tankId: activeTank.id, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, species: lifeKind === "livestock" ? fishSpecies.trim() || undefined : undefined, food: lifeKind === "livestock" ? fishFood.trim() || undefined : undefined, habitat: lifeKind === "livestock" ? fishHabitat.trim() || undefined : undefined, feedingFrequency: lifeKind === "livestock" ? fishFeedingFrequency.trim() || undefined : undefined, plantGroup: lifeKind === "plant" ? plantGroup || undefined : undefined, placement: lifeKind === "plant" ? plantPlacement || undefined : undefined, lightLevel: lifeKind === "plant" ? plantLightLevel || undefined : undefined, createdAt: today() };
       if (existing) await inventoryRepository.update(entry);
       else await inventoryRepository.create(entry);
       setEditingLifeId(null);
@@ -672,8 +679,20 @@ export default function HomeScreen() {
               </>}
               {modal === "life" && <>
                 <Text style={styles.fieldLabel}>What are you adding?</Text><View style={styles.choiceRow}><Choice label="Fish / livestock" active={lifeKind === "livestock"} onPress={() => setLifeKind("livestock")}/><Choice label="Plant" active={lifeKind === "plant"} onPress={() => setLifeKind("plant")}/></View>
+                {lifeKind === "plant" && <>
+                  <Text style={styles.fieldLabel}>Quick plant suggestions</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}>
+                    <View style={styles.metricPicker}>{freshwaterPlantCatalog.map((plant) => <Choice key={plant.name} label={plant.name} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(plant.group); setPlantPlacement(plant.placement); setPlantLightLevel(plant.lightLevel); }}/>)}</View>
+                  </ScrollView>
+                  <Text style={styles.helperText}>Starter suggestions for freshwater tanks. Check the exact plant and your tank conditions before adding it.</Text>
+                </>}
                 <Field label={lifeKind === "plant" ? "Plant name" : "Common fish / livestock name"} value={lifeName} onChangeText={setLifeName} placeholder={lifeKind === "plant" ? "e.g. Java fern" : "e.g. Neon tetra"}/>
                 <Field label="Quantity" value={lifeQuantity} onChangeText={setLifeQuantity} placeholder="1" keyboardType="decimal-pad"/>
+                {lifeKind === "plant" && <>
+                  <Field label="Plant group (optional)" value={plantGroup} onChangeText={setPlantGroup} placeholder="e.g. Rhizome, stem, moss, floating"/>
+                  <Field label="Placement (optional)" value={plantPlacement} onChangeText={setPlantPlacement} placeholder="Foreground, midground, background…"/>
+                  <Field label="Typical light category (optional)" value={plantLightLevel} onChangeText={setPlantLightLevel} placeholder="Use verified species guidance"/>
+                </>}
                 {lifeKind === "livestock" && <>
                   <Field label="Species (optional)" value={fishSpecies} onChangeText={setFishSpecies} placeholder="Scientific or exact species name"/>
                   <Field label="Food and diet (optional)" value={fishFood} onChangeText={setFishFood} placeholder="Species-appropriate foods" multiline/>
