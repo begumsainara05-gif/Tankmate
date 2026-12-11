@@ -25,6 +25,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Validate fish import tooling and schema
+        run: |
+          node --check scripts/validate-fish-catalog-import.mjs
+          node -e "JSON.parse(require('node:fs').readFileSync('data/fish-catalog-import.schema.json', 'utf8'))"
       - name: Automated tests
         run: npm test
       - name: TypeScript
