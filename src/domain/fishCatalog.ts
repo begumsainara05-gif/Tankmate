@@ -222,6 +222,15 @@ export const fishSources: readonly FishSource[] = [
     url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-pick-and-look-after-fish-in-unheated-aquariums-tanks/",
     accessedOn: "2026-12-11",
     scope: "Specific notes for zebra/leopard danios, white clouds, bronze and peppered corydoras, and hillstream loaches."
+  },
+  {
+    id: "oata-freshwater-catfish",
+    commercialReuseStatus: "review_required",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to look after freshwater catfish",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-freshwater-catfish/",
+    accessedOn: "2026-12-12",
+    scope: "Group-level freshwater catfish diet variation, water guidance, substrate, shelter, filtration, social needs and predatory-size cautions."
   }
 
 ];
@@ -563,6 +572,61 @@ const barbGroupProfile: FishCareProfile = {
   unknownFields: ["species-specific native habitat", "species-specific adult size", "minimum tank volume for this exact species", "species-specific social group size", "exact species-specific diet proportions", "fine-grained compatibility", "breeding details"]
 };
 
+const catfishGroupProfile: FishCareProfile = {
+  diet: {
+    value: "Diet varies widely: Corydoras are omnivorous, many plecos are herbivorous, and some catfish are predatory and carnivorous.",
+    sourceIds: ["oata-freshwater-catfish"],
+    note: "Broad catfish-group differences; the exact species must be identified before choosing food."
+  },
+  foodOptions: {
+    value: {
+      prepared: ["Species-appropriate sinking foods"],
+      frozen: [],
+      live: [],
+      plantFoods: ["Species-appropriate algae or vegetable-based foods for herbivorous species"],
+      notes: ["Catfish are not automatically scavengers. Provide food suited to the exact species and its feeding ecology; some grazing species need longer access to food."]
+    },
+    sourceIds: ["oata-freshwater-catfish"],
+    note: "The care sheet stresses species-specific feeding and suitable sinking foods; this is not a complete menu for every catfish."
+  },
+  temperatureC: {
+    value: { min: 22, max: 27 },
+    sourceIds: ["oata-freshwater-catfish"],
+    note: "General freshwater catfish guidance only; specialist and wild-caught species may need different conditions."
+  },
+  ph: {
+    value: { min: 6, max: 8 },
+    sourceIds: ["oata-freshwater-catfish"],
+    note: "General group guidance; verify the exact species."
+  },
+  ghDgh: {
+    value: { min: 4, max: 18 },
+    sourceIds: ["oata-freshwater-catfish"],
+    note: "General group guidance; verify the exact species."
+  },
+  khDkh: {
+    value: { min: 3, max: 15 },
+    sourceIds: ["oata-freshwater-catfish"],
+    note: "General group guidance; verify the exact species."
+  },
+  aquariumSetup: {
+    value: "Use sand or fine gravel to protect sensitive barbels. Smaller or shy species may need plants and cover; many catfish appreciate wood, pots or caves, while large active species need open space. A filter is essential.",
+    sourceIds: ["oata-freshwater-catfish"],
+    note: "Group-level guidance; tank layout must match the adult size and behaviour of the exact species."
+  },
+  socialNeeds: {
+    value: "Some Corydoras species should be kept in groups of at least five; other catfish may be solitary and need space.",
+    sourceIds: ["oata-freshwater-catfish"],
+    note: "Do not apply the Corydoras group recommendation to every catfish."
+  },
+  cautions: {
+    value: "Catfish range from small peaceful species to very large predators. Check adult size and compatibility before choosing tankmates; many have fin spines and should be handled carefully.",
+    sourceIds: ["oata-freshwater-catfish"],
+    note: "Group-level warning; this profile does not determine whether an individual species is safe for a community tank."
+  },
+  unknownFields: ["species-specific natural habitat", "species-specific adult size", "minimum tank volume for this exact species", "species-specific diet proportions", "exact social requirements", "fine-grained compatibility"]
+};
+
 const gouramiFoodProfile: FishCareProfile = {
   diet: { value: "Omnivorous; the source gives group-level guidance for gouramis and paradise fish.", sourceIds: ["oata-gouramis"] },
   foodOptions: { value: { prepared: ["Quality tropical flakes", "Granules", "Pellets"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Offer only what the fish can eat within a few minutes; remove uneaten food."] }, sourceIds: ["oata-gouramis"], note: "Group-level OATA guidance. Species vary in adult size, temperament and feeding behaviour; check the exact gourami." },
@@ -576,6 +640,14 @@ const rainbowfishFoodProfile: FishCareProfile = {
 };
 
 const killifishFoodProfile: FishCareProfile = {
+  naturalHabitat: { value: "Killifish occur in Africa, Asia, and North and South America; many species inhabit small pools that may dry periodically.", sourceIds: ["oata-killifish"], note: "Broad group-level distribution and habitat summary; the ecology and seasonal strategy vary substantially by species." },
+  temperatureC: { value: { min: 22, max: 27 }, sourceIds: ["oata-killifish"], note: "General group guidance; confirm species-specific conditions." },
+  ph: { value: { min: 6, max: 7.5 }, sourceIds: ["oata-killifish"], note: "General group guidance; confirm species-specific conditions." },
+  ghDgh: { value: { min: 4, max: 12 }, sourceIds: ["oata-killifish"], note: "General group guidance; confirm species-specific conditions." },
+  khDkh: { value: { min: 3, max: 10 }, sourceIds: ["oata-killifish"], note: "General group guidance; confirm species-specific conditions." },
+  socialNeeds: { value: "The care sheet suggests keeping at least three, often with two females per male to reduce stress.", sourceIds: ["oata-killifish"], note: "Group-level advice; some species require specialist or species-only setups." },
+  aquariumSetup: { value: "Use a filtered aquarium with a secure cover; provide plants and cover, while allowing open swimming space for larger species.", sourceIds: ["oata-killifish"], note: "General group-level setup; match layout to the exact species." },
+  cautions: { value: "Some killifish are shy or may be bullied; some males can be aggressive and larger-mouthed species may eat smaller tankmates.", sourceIds: ["oata-killifish"], note: "Group-level compatibility warning; check the exact species." },
   diet: { value: "Omnivorous; the source gives group-level killifish feeding guidance.", sourceIds: ["oata-killifish"] },
   foodOptions: { value: { prepared: ["Quality flakes", "Granules"], frozen: ["Daphnia", "Brine shrimp", "Tubifex"], live: ["Daphnia", "Brine shrimp", "Tubifex"], notes: ["Some killifish are shy or have specialist needs; confirm the exact species and feeding response."] }, sourceIds: ["oata-killifish"], note: "Group-level OATA guidance; not every killifish species has identical feeding or habitat needs." },
   unknownFields: ["species-specific portions", "adult size", "temperature", "pH", "GH", "KH", "minimum tank volume", "social needs", "fine-grained compatibility"]
@@ -998,6 +1070,7 @@ const fishWithGroupCareProfiles: readonly FishSpecies[] = fish.map((entry) => {
   else if (entry.group === "Gouramis") groupProfile = addGroupLevelNotes(gouramiFoodProfile, "gourami");
   else if (entry.group === "Rainbowfish") groupProfile = addGroupLevelNotes(rainbowfishFoodProfile, "rainbowfish");
   else if (entry.group === "Killifish") groupProfile = addGroupLevelNotes(killifishFoodProfile, "killifish");
+  else if (entry.group === "Corydoras and small catfish" || entry.group === "Plecos and suckermouth catfish") groupProfile = addGroupLevelNotes(catfishGroupProfile, "freshwater catfish");
   if (!groupProfile) return entry;
   return {
     ...entry,
