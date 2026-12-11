@@ -31,6 +31,7 @@ assert.equal(parseTankmateBackup(JSON.stringify(validBackup())).appData.inventor
 const fishProfile = validBackup();
 fishProfile.appData.inventory[0] = {
   id: "fish-1", tankId: "tank-1", kind: "livestock", name: "Neon tetra", quantity: 6,
+  speciesId: "7d0d0c5a-2c3b-4e5f-8a9b-0c1d2e3f4a5b",
   species: "Paracheirodon innesi", food: "Species-appropriate prepared and frozen foods",
   habitat: "Soft, planted freshwater habitat", feedingFrequency: "Keeper-verified schedule",
   adultSize: "Keeper-entered adult size", temperament: "Peaceful shoaling fish",
@@ -39,6 +40,10 @@ fishProfile.appData.inventory[0] = {
 };
 fishProfile.appData.careTasks[0].category = "livestock_check";
 assert.equal(validateTankmateBackup(fishProfile).appData.inventory[0].food, "Species-appropriate prepared and frozen foods");
+assert.equal(validateTankmateBackup(fishProfile).appData.inventory[0].speciesId, "7d0d0c5a-2c3b-4e5f-8a9b-0c1d2e3f4a5b");
+const invalidSpeciesId = validBackup();
+invalidSpeciesId.appData.inventory[0].speciesId = "neon-tetra";
+assert.throws(() => validateTankmateBackup(invalidSpeciesId), /invalid or incomplete/i);
 
 const duplicate = validBackup();
 duplicate.appData.tanks.push({ ...duplicate.appData.tanks[0] });
@@ -86,6 +91,7 @@ assert.equal(exportedBackup.appData.inventory.length, 1);
 assert.equal(exportedBackup.appData.inventory[0].food, fishProfile.appData.inventory[0].food);
 assert.equal(exportedBackup.appData.inventory[0].habitat, fishProfile.appData.inventory[0].habitat);
 assert.equal(exportedBackup.appData.inventory[0].minimumTankVolume, fishProfile.appData.inventory[0].minimumTankVolume);
+assert.equal(exportedBackup.appData.inventory[0].speciesId, fishProfile.appData.inventory[0].speciesId);
 assert.equal(exportedBackup.exportedAt, "2026-12-11T10:00:00.000Z");
 
 const corruptExportData = new Map(exportData);
