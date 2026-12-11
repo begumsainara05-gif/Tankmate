@@ -64,8 +64,18 @@ export function isValidMaintenanceTaskRecord(value: unknown): value is Maintenan
 }
 
 export function isValidInventoryRecord(value: unknown): value is TankLifeEntry {
-  return hasIdAndTank(value) && hasOnlyKeys(value, ["id", "tankId", "kind", "name", "quantity", "notes", "speciesId", "species", "food", "habitat", "feedingFrequency", "adultSize", "temperament", "tankZone", "waterTemperature", "phRange", "minimumTankVolume", "plantGroup", "placement", "lightLevel", "createdAt"]) && (value.kind === "livestock" || value.kind === "plant") &&
-    isText(value.name, 120) && Number.isInteger(value.quantity) &&
+  if (!hasIdAndTank(value) || !hasOnlyKeys(value, ["id", "tankId", "kind", "name", "quantity", "notes", "speciesId", "species", "food", "habitat", "feedingFrequency", "adultSize", "temperament", "tankZone", "waterTemperature", "phRange", "minimumTankVolume", "plantGroup", "placement", "lightLevel", "createdAt"])) return false;
+  if (value.kind !== "livestock" && value.kind !== "plant") return false;
+
+  // Keep livestock-only and plant-only metadata attached to the correct record
+  // type. This prevents malformed imports from silently mixing unrelated fields.
+  const livestockFields = ["speciesId", "species", "food", "habitat", "feedingFrequency", "adultSize", "temperament", "tankZone", "waterTemperature", "phRange", "minimumTankVolume"];
+  const plantFields = ["plantGroup", "placement", "lightLevel"];
+  const hasLivestockFields = livestockFields.some((field) => value[field] !== undefined);
+  const hasPlantFields = plantFields.some((field) => value[field] !== undefined);
+  if ((value.kind === "livestock" && hasPlantFields) || (value.kind === "plant" && hasLivestockFields)) return false;
+
+  return isText(value.name, 120) && Number.isInteger(value.quantity) &&
     typeof value.quantity === "number" && value.quantity > 0 &&
     isDate(value.createdAt) && isOptionalText(value.notes, 5000) &&
     (value.speciesId === undefined || (typeof value.speciesId === "string" && (/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.speciesId) || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.speciesId)))) &&
