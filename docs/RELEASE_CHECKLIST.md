@@ -11,6 +11,8 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 - [ ] Run/review CodeQL for both `main` and `branding-eas-setup`; the workflow now targets both branches.
 - [ ] Review Dependabot pull requests manually; coordinate Expo SDK, React Native, and native-module upgrades rather than merging them blindly.
 - [ ] Review dependency licenses and known vulnerabilities before each release.
+- [x] Record a preliminary aquarium data-source rights review in `docs/DATA_SOURCE_RIGHTS_REVIEW.md`.
+- [ ] Obtain source-owner permissions or suitable commercial licenses; the preliminary review does not grant reuse rights.
 
 ## 2. App identity and build configuration
 
