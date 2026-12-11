@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Tank } from "@/domain/types";
 import { isValidTankRecord } from "@/domain/backupValidation";
-import { parseVersionedCollection, updateVersionedCollection, type VersionedCollection } from "@/data/versionedCollection";
+import { readVersionedCollection, updateVersionedCollection, type VersionedCollection } from "@/data/versionedCollection";
 
 const STORAGE_KEY = "@tankmate/tanks";
 const STORAGE_VERSION = 1;
@@ -16,8 +16,8 @@ export class StorageDataError extends Error {
 
 async function readCollection(): Promise<StoredTankCollection> {
   try {
-    return parseVersionedCollection(
-      await AsyncStorage.getItem(STORAGE_KEY), STORAGE_VERSION, isValidTankRecord, "tank"
+    return await readVersionedCollection(
+      AsyncStorage, STORAGE_KEY, STORAGE_VERSION, isValidTankRecord, "tank"
     );
   } catch (error) {
     throw new StorageDataError(error instanceof Error ? error.message : "Tank data could not be read.");
