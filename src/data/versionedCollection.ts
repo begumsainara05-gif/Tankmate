@@ -95,6 +95,17 @@ export function updateVersionedCollection<T extends { id: string }>(
     const collection = parseVersionedCollection(
       await storage.getItem(key), expectedVersion, isValidItem, label
     );
-    await writeVersionedCollection(storage, key, update(collection), label);
+    const nextCollection = update(collection);
+    if (!nextCollection || nextCollection.version !== expectedVersion || !Array.isArray(nextCollection.items)) {
+      throw new Error(`Your ${label} update produced an unsupported collection format.`);
+    }
+    const ids = nextCollection.items.map((item) =>
+      typeof item === "object" && item !== null && "id" in item ? item.id : undefined
+    );
+    if (ids.some((id) => typeof id !== "string" || id.length === 0) ||
+        new Set(ids).size !== ids.length || !nextCollection.items.every(isValidItem)) {
+      throw new Error(`Your ${label} update contains invalid or duplicate records; nothing was saved.`);
+    }
+    await writeVersionedCollection(storage, key, nextCollection, label);
   });
 }
