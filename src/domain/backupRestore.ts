@@ -1,5 +1,5 @@
 import { parseTankmateBackup } from "./backupValidation.ts";
-import { withStorageLock } from "../data/versionedCollection.ts";
+import { withStorageLock } from "./storageLock.ts";
 
 export const BACKUP_STORAGE_KEYS = [
   "@tankmate/tanks",
