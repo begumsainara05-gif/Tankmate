@@ -23,6 +23,11 @@ export type WaterTest = {
   nitrateMgL?: number;
   temperatureC?: number;
   notes?: string;
+  /** Optional keeper-entered care notes; not verified species guidance. */
+  species?: string;
+  food?: string;
+  habitat?: string;
+  feedingFrequency?: string;
   createdAt: string;
 };
 
