@@ -1,4 +1,4 @@
-export type TankType = "freshwater" | "planted";
+export type TankType = "freshwater" | "planted" | "brackish" | "marine";
 
 export type Tank = {
   id: string;
@@ -25,6 +25,9 @@ export type WaterTest = {
   ghDgh?: number;
   khDkh?: number;
   chlorineMgL?: number;
+  /** Optional salinity readings for brackish and marine systems. */
+  salinityPpt?: number;
+  specificGravity?: number;
   notes?: string;
   createdAt: string;
 };
