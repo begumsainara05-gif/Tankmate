@@ -25,6 +25,8 @@ export type SourcedFact<T> = {
 };
 
 export type FishCareProfile = {
+  /** Market-ready food examples; each list is supported by the cited care-sheet source. */
+  foodOptions?: SourcedFact<{ prepared: string[]; frozen: string[]; live: string[]; plantFoods?: string[]; notes: string[] }>;
   naturalHabitat?: SourcedFact<string>;
   diet?: SourcedFact<string>;
   adultSizeCm?: SourcedFact<{ min?: number; max?: number; note?: string }>;
@@ -144,6 +146,14 @@ export const fishSources: readonly FishSource[] = [
     scope: "General barb care with tiger barb size and shoaling guidance; individual species may differ."
   },
   {
+    id: "oata-betta",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to look after Siamese fighting fish (Bettas)",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-siamese-fighting-fish-bettas/",
+    accessedOn: "2026-12-11",
+    scope: "Betta-specific prepared pellet and small live/frozen food guidance."
+  },
+  {
     id: "oata-unheated-aquarium",
     publisher: "Ornamental Aquatic Trade Association (OATA)",
     title: "How to pick and look after fish in unheated aquariums / tanks",
@@ -176,6 +186,7 @@ const goldfishProfile: FishCareProfile = {
     sourceIds: ["aqueon-goldfish"]
   },
   unknownFields: ["exact adult size by variety", "species/form-specific temperature range", "pH range", "GH", "KH", "minimum aquarium volume by variety", "group size"]
+  foodOptions: { value: { prepared: ["Goldfish-specific prepared food"], frozen: [], live: [], notes: ["Exact market food choices and portions still need a dedicated goldfish feeding source; do not use this broad diet note as a shopping prescription."] }, sourceIds: ["aqueon-goldfish"] },
 };
 
 const guppyProfile: FishCareProfile = {
@@ -224,6 +235,7 @@ const guppyProfile: FishCareProfile = {
     sourceIds: ["oata-guppy-molly"]
   },
   unknownFields: ["tank zone", "lifespan range", "specific disease risks", "fine-grained compatibility"]
+  foodOptions: { value: { prepared: ["Quality tropical flakes or small granules with algae content"], frozen: ["Small frozen daphnia", "Small frozen bloodworms", "Frozen tubifex"], live: ["Small live daphnia", "Small live bloodworms", "Live tubifex"], notes: ["Use small food pieces suitable for the fish. Live/frozen foods are additions to the prepared staple, not the only food."] }, sourceIds: ["oata-guppy-molly"] },
 };
 
 const goldfish = (id: string, commonName: string, scientificName: string, aliases: string[]): FishSpecies => ({
@@ -244,6 +256,7 @@ const danioProfile: FishCareProfile = {
   socialNeeds: { value: "Keep in a shoal of at least five; larger groups are generally preferable.", sourceIds: ["oata-danios-whitecloud"] },
   aquariumSetup: { value: "Provide swimming space, plant or decor cover, moderate current, secure cover and effective filtration.", sourceIds: ["oata-danios-whitecloud"] },
   unknownFields: ["species-specific wild habitat", "species-specific tank volume", "exact adult size for this species", "fine-grained compatibility"]
+  foodOptions: { value: { prepared: ["Quality tropical flakes", "Small granules"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Choose pieces the fish can swallow; live/frozen foods supplement the prepared staple."] }, sourceIds: ["oata-danios-whitecloud"] },
 };
 
 const whiteCloudProfile: FishCareProfile = {
@@ -260,6 +273,7 @@ const whiteCloudProfile: FishCareProfile = {
   aquariumSetup: { value: "Provide open swimming space, cover, moderate current, high oxygenation and a filter. A heater may not be needed if the room remains within the recommended range.", sourceIds: ["oata-danios-whitecloud"] },
   cautions: { value: "Do not house with large goldfish: larger goldfish may eat them.", sourceIds: ["oata-danios-whitecloud"] },
   unknownFields: ["exact lifespan", "sex-specific differences", "fine-grained compatibility"]
+  foodOptions: { value: { prepared: ["Quality flakes", "Small granules"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Use small pieces appropriate to this small species; live/frozen foods supplement the prepared staple."] }, sourceIds: ["oata-danios-whitecloud"] },
 };
 
 const weatherLoachProfile: FishCareProfile = {
@@ -275,6 +289,7 @@ const weatherLoachProfile: FishCareProfile = {
   socialNeeds: { value: "Keep in a small group of at least 3-4.", sourceIds: ["oata-hillstream-weather-loaches"] },
   aquariumSetup: { value: "Provide plants or other cover, a secure lid, and sand or smooth gravel to protect their skin; use a filter.", sourceIds: ["oata-hillstream-weather-loaches"] },
   unknownFields: ["exact regional habitat detail", "lifespan for all populations", "fine-grained compatibility"]
+  foodOptions: { value: { prepared: ["Sinking catfish pellets"], frozen: ["Daphnia", "Bloodworms", "Tubifex"], live: ["Daphnia", "Bloodworms", "Tubifex"], notes: ["Use sinking foods so bottom-feeding fish can reach them; remove uneaten food to protect water quality."] }, sourceIds: ["oata-hillstream-weather-loaches"] },
 };
 
 const hillstreamLoachProfile: FishCareProfile = {
@@ -290,6 +305,7 @@ const hillstreamLoachProfile: FishCareProfile = {
   aquariumSetup: { value: "Requires a mature specialist aquarium with strong one-directional flow, high oxygenation, large flat smooth stones and established algae/biofilm.", sourceIds: ["oata-hillstream-weather-loaches"] },
   cautions: { value: "Not a general-purpose algae cleaner. Do not pair with goldfish; their preferred flow and habitat needs conflict.", sourceIds: ["oata-hillstream-weather-loaches"] },
   unknownFields: ["species-specific parameter refinements", "exact diet proportions", "fine-grained compatibility"]
+  foodOptions: { value: { prepared: ["Sinking catfish pellets", "Algae wafers"], frozen: ["Daphnia", "Bloodworms", "Brine shrimp"], live: ["Daphnia", "Bloodworms", "Brine shrimp"], plantFoods: ["Suitable fresh vegetables"], notes: ["This species also needs a mature tank with natural algae/biofilm to graze; do not rely on it as a tank cleaner."] }, sourceIds: ["oata-hillstream-weather-loaches"] },
 };
 
 const platyProfile: FishCareProfile = {
@@ -305,6 +321,7 @@ const platyProfile: FishCareProfile = {
   socialNeeds: { value: "Keep at least three; a ratio of two females per male is suggested to reduce stress.", sourceIds: ["oata-platies-swordtails"] },
   aquariumSetup: { value: "Use a filter, provide plant or decor cover and swimming space. Platies can tolerate cooler conditions than many tropical fish.", sourceIds: ["oata-platies-swordtails"] },
   unknownFields: ["wild microhabitat detail", "lifespan", "fine-grained compatibility"]
+  foodOptions: { value: { prepared: ["Quality flakes or granules with higher algae content"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Live/frozen foods are additions to the prepared staple."] }, sourceIds: ["oata-platies-swordtails"] },
 };
 
 const swordtailProfile: FishCareProfile = {
@@ -320,6 +337,7 @@ const swordtailProfile: FishCareProfile = {
   socialNeeds: { value: "Keep at least three; a ratio of two females per male is suggested to reduce stress.", sourceIds: ["oata-platies-swordtails"] },
   aquariumSetup: { value: "Use a filter, plant or decor cover, and generous open swimming space.", sourceIds: ["oata-platies-swordtails"] },
   unknownFields: ["wild microhabitat detail", "lifespan", "fine-grained compatibility"]
+  foodOptions: { value: { prepared: ["Quality flakes or granules with higher algae content"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Live/frozen foods are additions to the prepared staple."] }, sourceIds: ["oata-platies-swordtails"] },
 };
 
 const tigerBarbProfile: FishCareProfile = {
@@ -336,6 +354,7 @@ const tigerBarbProfile: FishCareProfile = {
   aquariumSetup: { value: "Provide open swimming space, cover, filtration, a lid, water movement and extra aeration.", sourceIds: ["oata-barbs"] },
   cautions: { value: "Avoid slow, timid or long-finned tankmates; check plant compatibility because some barbs may eat plants.", sourceIds: ["oata-barbs"] },
   unknownFields: ["species-specific habitat", "fine-grained compatibility", "diet proportions"]
+  foodOptions: { value: { prepared: ["Quality tropical flakes", "Small granules"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Live/frozen foods supplement the prepared staple."] }, sourceIds: ["oata-barbs"] },
 };
 
 const rasboraProfile: FishCareProfile = {
@@ -352,6 +371,7 @@ const rasboraProfile: FishCareProfile = {
   aquariumSetup: { value: "Provide plants or other cover, open swimming space, gentle current for smaller species and filtration.", sourceIds: ["oata-rasboras"] },
   cautions: { value: "Tiny Boraras species must not be housed with fish large enough to eat them; some rasboras need specialist setups.", sourceIds: ["oata-rasboras"] },
   unknownFields: ["species-specific wild habitat", "exact species-specific parameters", "fine-grained compatibility"]
+  foodOptions: { value: { prepared: ["Quality flakes", "Small granules"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["For tiny Boraras species, select suitably tiny food particles; live/frozen foods supplement the prepared staple."] }, sourceIds: ["oata-rasboras"] },
 };
 
 const bronzeCoryProfile: FishCareProfile = {
@@ -364,6 +384,7 @@ const bronzeCoryProfile: FishCareProfile = {
   socialNeeds: { value: "Keep in a group of at least five.", sourceIds: ["oata-unheated-aquarium"] },
   aquariumSetup: { value: "Use sand or fine gravel to protect sensitive barbels; provide a mature, filtered aquarium.", sourceIds: ["oata-unheated-aquarium"] },
   unknownFields: ["natural habitat", "minimum tank volume for this exact species", "fine-grained compatibility"]
+  foodOptions: { value: { prepared: ["Sinking catfish pellets"], frozen: ["Daphnia", "Bloodworms", "Tubifex"], live: [], notes: ["Provide sinking food rather than assuming leftovers from other fish are enough."] }, sourceIds: ["oata-unheated-aquarium"] },
 };
 
 const fish: FishSpecies[] = [
@@ -373,7 +394,9 @@ const fish: FishSpecies[] = [
     waterType: "freshwater", profileStatus: "partial",
     profile: {
       naturalHabitat: { value: "Shallow, slow-moving waters such as pools, streams, roadside ditches and rice paddies in Southeast Asia, often shaded by vegetation.", sourceIds: ["aqueon-betta"] },
-      unknownFields: ["diet", "adult size", "aquarium temperature", "pH", "GH", "KH", "minimum tank volume", "social needs", "tank zone", "species-specific compatibility"]
+      diet: { value: "Carnivorous; OATA recommends specialist Betta pellets with small live or frozen foods as additions.", sourceIds: ["oata-betta"] },
+      foodOptions: { value: { prepared: ["Specialist Betta pellets"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Use foods sized for the Betta; do not assume generic community flakes are a complete staple."] }, sourceIds: ["oata-betta"] },
+      unknownFields: ["adult size", "aquarium temperature", "pH", "GH", "KH", "minimum tank volume", "social needs", "tank zone", "species-specific compatibility"]
     }
   },
   {
