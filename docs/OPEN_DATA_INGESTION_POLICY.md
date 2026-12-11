@@ -25,7 +25,7 @@ A source suitable for one layer is not automatically suitable for another. Taxon
 
 ## Automated fish taxonomy candidate import
 
-Run `npm run build:gbif-fish-review` to query the GBIF Backbone Taxonomy for accepted, extant species in four fish classes. The script writes a normalized taxonomy-only source file under `data/imports/`; it does not edit the production catalogue. Then run `npm run build:fish-review-queue -- <input> <output>` to create a review queue. The queue deliberately leaves water type, aquarium group, food and husbandry unclassified. Review candidates and reconcile the legacy GBIF backbone against a current taxonomic release before production import. GBIF recommends using its current Catalogue of Life Extended Release for updated taxonomy; the backbone remains for backward compatibility.
+Run `npm run build:gbif-fish-review` to query the GBIF Backbone Taxonomy for accepted, extant species in four fish classes. The script writes a normalized taxonomy-only source file under `data/imports/`; it does not edit the production catalogue. Then run `npm run build:fish-review-queue -- <input> <output>` to create a review queue. A manual GitHub Actions workflow named **Fish taxonomy review import** runs both steps and uploads the source export plus review queue as a seven-day artifact; it uses no secrets and does not commit data into the production catalogue. The queue deliberately leaves water type, aquarium group, food and husbandry unclassified. Review candidates and reconcile the legacy GBIF backbone against a current taxonomic release before production import. GBIF recommends using its current Catalogue of Life Extended Release for updated taxonomy; the backbone remains for backward compatibility.
 
 ## Required ingestion record
 
