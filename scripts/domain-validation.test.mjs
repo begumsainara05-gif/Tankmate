@@ -3,7 +3,7 @@ import { isValidDateOnly, isValidIsoDateTime, isValidDateOrDateTime } from "../s
 import { validateTankDraft } from "../src/domain/tankValidation.ts";
 import { validateWaterTest } from "../src/domain/measurements.ts";
 import { filterPlantCatalog, freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
-import { freshwaterPetFishCatalog, fishSources, getFishById, searchFishCatalog } from "../src/domain/fishCatalog.ts";
+import { filterFishForCurrentTankType, freshwaterPetFishCatalog, fishSources, getFishById, searchFishCatalog } from "../src/domain/fishCatalog.ts";
 import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "../src/domain/dateUtils.ts";
 
 assert.equal(isValidDateOnly("2026-02-28"), true);
@@ -59,6 +59,9 @@ assert.ok(freshwaterPetFishCatalog.every((fish) => fish.aliases.every((alias) =>
 assert.ok(searchFishCatalog("ember tetra").some((fish) => fish.id === "hyphessobrycon-amandae"));
 assert.ok(searchFishCatalog("Dario dario").some((fish) => fish.commonName === "Scarlet badis"));
 assert.ok(searchFishCatalog("", "Killifish").every((fish) => fish.group === "Killifish"));
+assert.ok(filterFishForCurrentTankType(freshwaterPetFishCatalog, "freshwater").every((fish) => fish.waterType === "freshwater"));
+assert.ok(filterFishForCurrentTankType(freshwaterPetFishCatalog, "planted").every((fish) => fish.waterType === "freshwater"));
+assert.ok(!filterFishForCurrentTankType(freshwaterPetFishCatalog, "freshwater").some((fish) => fish.waterType === "brackish" || fish.waterType === "marine" || fish.waterType === "variable"));
 assert.ok(freshwaterPetFishCatalog.every((fish) => fish.commonName && fish.scientificName && fish.group && fish.waterType));
 assert.ok(freshwaterPetFishCatalog.every((fish) => fish.profileStatus === "needs_review" || fish.profile));
 assert.ok(freshwaterPetFishCatalog.filter((fish) => fish.profile).every((fish) =>
