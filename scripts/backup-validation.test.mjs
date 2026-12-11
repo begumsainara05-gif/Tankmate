@@ -114,6 +114,7 @@ const makeStorage = (initial = {}) => {
   const data = new Map(Object.entries(initial));
   let failNextWrite = false;
   let silentlySkipRollbackKey = null;
+  let silentlySkipNextWriteKey = null;
   return {
     data,
     getItem: async (key) => data.has(key) ? data.get(key) : null,
@@ -124,13 +125,15 @@ const makeStorage = (initial = {}) => {
         throw new Error("simulated partial write");
       }
       for (const [key, value] of values) {
-        if (key !== silentlySkipRollbackKey) data.set(key, value);
+        if (key !== silentlySkipRollbackKey && key !== silentlySkipNextWriteKey) data.set(key, value);
       }
       silentlySkipRollbackKey = null;
+      silentlySkipNextWriteKey = null;
     },
     multiRemove: async (keys) => { for (const key of keys) data.delete(key); },
     failWrite: () => { failNextWrite = true; },
-    skipRollbackKey: (key) => { silentlySkipRollbackKey = key; }
+    skipRollbackKey: (key) => { silentlySkipRollbackKey = key; },
+    skipNextWriteKey: (key) => { silentlySkipNextWriteKey = key; }
   };
 };
 const seed = Object.fromEntries(BACKUP_STORAGE_KEYS.map((key, i) => [key, JSON.stringify({ version: 1, items: [{ id: "old-" + i }] })]));
@@ -139,6 +142,15 @@ const restored = await restoreBackupCollections(JSON.stringify(validBackup()), s
 assert.deepEqual(restored, { tanks: 1, waterTests: 1, careTasks: 1, inventory: 1 });
 assert.equal(JSON.parse(storage.data.get(BACKUP_STORAGE_KEYS[0])).items[0].id, "tank-1");
 assert.equal(JSON.parse(storage.data.get(BACKUP_STORAGE_KEYS[1])).items[0].id, "test-1");
+
+// A storage adapter may resolve multiSet while silently omitting one key.
+const silentPartialStorage = makeStorage(seed);
+silentPartialStorage.skipNextWriteKey(BACKUP_STORAGE_KEYS[2]);
+await assert.rejects(
+  () => restoreBackupCollections(JSON.stringify(validBackup()), silentPartialStorage),
+  /previous local records were restored and verified/i
+);
+assert.deepEqual(Object.fromEntries(silentPartialStorage.data), seed);
 
 const rollbackStorage = makeStorage(seed);
 rollbackStorage.failWrite();
