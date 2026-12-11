@@ -89,11 +89,15 @@ const makeStorage = (initial = {}) => {
     data,
     getItem: async (key) => data.has(key) ? data.get(key) : null,
     multiSet: async (values) => {
+      if (failNextWrite) {
+        for (const [key, value] of values) data.set(key, value);
+        failNextWrite = false;
+        throw new Error("simulated partial write");
+      }
       for (const [key, value] of values) {
         if (key !== silentlySkipRollbackKey) data.set(key, value);
       }
       silentlySkipRollbackKey = null;
-      if (failNextWrite) { failNextWrite = false; throw new Error("simulated partial write"); }
     },
     multiRemove: async (keys) => { for (const key of keys) data.delete(key); },
     failWrite: () => { failNextWrite = true; },
