@@ -1,5 +1,5 @@
 import { petFishCatalog, fishSources, FISH_CATALOG_TARGET } from "../src/domain/fishCatalog.ts";
-import { freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
+import { freshwaterPlantCatalog, isPlantFieldSourceLinked } from "../src/domain/plantCatalog.ts";
 import { plantReferences } from "../src/domain/plantSources.ts";
 
 const normalizedFishNames = petFishCatalog.map((fish) => fish.scientificName.trim().toLowerCase());
@@ -23,7 +23,7 @@ for (const plant of freshwaterPlantCatalog) {
   }
 }
 const plantsByReviewStatus = Object.fromEntries(["source_linked", "needs_review"].map((status) => [status, freshwaterPlantCatalog.filter((plant) => plant.reviewStatus === status).length]));
-const plantFieldCoverage = Object.fromEntries(["identity", "growth form", "placement", "beginner difficulty", "shade tolerance", "lighting"].map((field) => [field, freshwaterPlantCatalog.filter((plant) => plant.sourceLinkedFields.some((item) => item.toLowerCase().includes(field))).length]));
+const plantFieldCoverage = Object.fromEntries(["identity", "growth form", "placement", "beginner difficulty", "lighting"].map((field) => [field, freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, field)).length]));
 const duplicateFishNames = duplicateValues(normalizedFishNames);
 const duplicateFishIds = duplicateValues(fishIds);
 const duplicatePlantNames = duplicateValues(freshwaterPlantCatalog.map((plant) => plant.name.trim().toLowerCase()));
