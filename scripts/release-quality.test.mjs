@@ -60,7 +60,7 @@ const androidLayoutChecks = [
   ["safe-area inset hook", app.includes('import { useSafeAreaInsets } from "react-native-safe-area-context";') && app.includes("const insets = useSafeAreaInsets();")],
   ["root respects top and bottom system insets", app.includes("paddingTop: insets.top, paddingBottom: insets.bottom")],
   ["main content scroll fills remaining space", app.includes("mainScroll:{flex:1}") && app.includes("style={styles.mainScroll}")],
-  ["three collection filters share available width", app.includes("inventoryFilters:{flexDirection:\\"row\\"") && app.includes("inventoryFilterChip:{flex:1,minWidth:0")]
+  ["three collection filters share available width", app.includes('inventoryFilters:{flexDirection:"row"') && app.includes("inventoryFilterChip:{flex:1,minWidth:0")]
 ];
 for (const [name, passed] of androidLayoutChecks) assert.ok(passed, `Android layout smoke check failed: ${name}`);
 function readOpeningTags(source, componentName) {
