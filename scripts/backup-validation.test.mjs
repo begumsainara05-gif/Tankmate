@@ -78,6 +78,12 @@ fishProfile.appData.inventory[0] = {
 fishProfile.appData.careTasks[0].category = "livestock_check";
 assert.equal(validateTankmateBackup(fishProfile).appData.inventory[0].food, "Species-appropriate prepared and frozen foods");
 assert.equal(validateTankmateBackup(fishProfile).appData.inventory[0].speciesId, "poecilia-reticulata");
+const plantWithLivestockMetadata = validBackup();
+plantWithLivestockMetadata.appData.inventory[0].food = "Unexpected fish-only field";
+assert.throws(() => validateTankmateBackup(plantWithLivestockMetadata), /invalid or incomplete/i);
+const livestockWithPlantMetadata = structuredClone(fishProfile);
+livestockWithPlantMetadata.appData.inventory[0].placement = "Foreground";
+assert.throws(() => validateTankmateBackup(livestockWithPlantMetadata), /invalid or incomplete/i);
 const invalidSpeciesId = validBackup();
 invalidSpeciesId.appData.inventory[0].speciesId = "Neon Tetra!";
 assert.throws(() => validateTankmateBackup(invalidSpeciesId), /invalid or incomplete/i);
