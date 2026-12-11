@@ -91,3 +91,12 @@ Tankmate is production-ready only when all release blockers above are either com
 - [ ] Plant index remains freshwater-only and does not contain complete husbandry coverage.
 - [ ] Approved brand pack, EAS credentials, signed Android artifact and physical-device evidence remain missing.
 - [ ] Published legal disclosures and owner-supplied support contact remain release blockers.
+
+
+## Engineering batch — 2026-12-11
+
+- [x] Added a dedicated care-data quality test to the full automated test command. It checks source metadata, HTTPS references, source dates, fish identity uniqueness, care-fact provenance, numeric range sanity, and plant review-state integrity.
+- [x] Added explicit accessibility roles and labels to all 42 Pressable controls in the primary app screen, including primary actions, filters, links and navigation shortcuts.
+- [x] Added a source-level regression gate that parses JSX opening tags and fails when a Pressable lacks an accessibility role or label.
+- [ ] Await the latest branch CI run for the new care-data and accessibility regression gates.
+- [ ] Source-level accessibility checks do not replace TalkBack, font scaling, contrast, focus-order, touch-target and physical-device testing.
