@@ -68,10 +68,15 @@ export async function writeVersionedCollection<T>(
   collection: VersionedCollection<T>,
   label: string
 ): Promise<void> {
+  const serialized = JSON.stringify(collection);
   try {
-    await storage.setItem(key, JSON.stringify(collection));
+    await storage.setItem(key, serialized);
+    // A resolved storage promise is not proof that the expected value was persisted.
+    // Read back the exact payload so silent no-op/partial adapters cannot report success.
+    const persisted = await storage.getItem(key);
+    if (persisted !== serialized) throw new Error("Storage read-back did not match the saved collection.");
   } catch {
-    throw new Error(`Your ${label} could not be saved. Check available device storage and try again.`);
+    throw new Error(`Your ${label} could not be saved and verified. Check available device storage and try again.`);
   }
 }
 
