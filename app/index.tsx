@@ -95,6 +95,7 @@ export default function HomeScreen() {
   const [plantGroup, setPlantGroup] = useState("");
   const [plantPlacement, setPlantPlacement] = useState("");
   const [plantLightLevel, setPlantLightLevel] = useState("");
+  const [plantGroupFilter, setPlantGroupFilter] = useState<"all" | "Rhizome" | "Rosette" | "Stem" | "Moss" | "Floating" | "Carpet">("all");
   const [backupJson, setBackupJson] = useState("");
 
   const activeTank = useMemo(
@@ -211,7 +212,7 @@ export default function HomeScreen() {
       setTestDate(localDateKey());
       setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setGh(""); setKh(""); setChlorine(""); setTestNotes("");
     }
-    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setFishAdultSize(""); setFishTemperament(""); setFishTankZone(""); setFishWaterTemperature(""); setFishPhRange(""); setFishMinimumTankVolume(""); setPlantGroup(""); setPlantPlacement(""); setPlantLightLevel(""); }
+    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setFishAdultSize(""); setFishTemperament(""); setFishTankZone(""); setFishWaterTemperature(""); setFishPhRange(""); setFishMinimumTankVolume(""); setPlantGroup(""); setPlantPlacement(""); setPlantLightLevel(""); setPlantGroupFilter("all"); }
     if (kind === "task") {
       setEditingTaskId(null); setTaskTitle(""); setTaskNotes(""); setTaskCategory("other");
       setTaskDueDate(localDateKey(addLocalDays(new Date(), 1)));
@@ -748,9 +749,12 @@ export default function HomeScreen() {
               {modal === "life" && <>
                 <Text style={styles.fieldLabel}>What are you adding?</Text><View style={styles.choiceRow}><Choice label="Fish / livestock" active={lifeKind === "livestock"} onPress={() => setLifeKind("livestock")}/><Choice label="Plant" active={lifeKind === "plant"} onPress={() => setLifeKind("plant")}/></View>
                 {lifeKind === "plant" && <>
-                  <Text style={styles.fieldLabel}>Quick plant suggestions</Text>
+                  <Text style={styles.fieldLabel}>Browse plants by growth type</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}>
-                    <View style={styles.metricPicker}>{freshwaterPlantCatalog.map((plant) => <Choice key={plant.name} label={plant.name} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(plant.group); setPlantPlacement(plant.placement); setPlantLightLevel(plant.lightLevel); }}/>)}</View>
+                    <View style={styles.metricPicker}>{(["all","Rhizome","Rosette","Stem","Moss","Floating","Carpet"] as const).map((group) => <Pressable key={group} onPress={() => setPlantGroupFilter(group)} accessibilityRole="button" accessibilityState={{selected:plantGroupFilter === group}} style={[styles.metricChip,plantGroupFilter === group && styles.metricChipActive]}><Text style={[styles.metricChipText,plantGroupFilter === group && styles.metricChipTextActive]}>{group === "all" ? "All types" : group}</Text></Pressable>)}</View>
+                  </ScrollView>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}>
+                    <View style={styles.metricPicker}>{freshwaterPlantCatalog.filter((plant) => plantGroupFilter === "all" || plant.group === plantGroupFilter).map((plant) => <Choice key={plant.name} label={plant.name} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(plant.group); setPlantPlacement(plant.placement); setPlantLightLevel(plant.lightLevel); }}/>)}</View>
                   </ScrollView>
                   <Text style={styles.helperText}>Starter suggestions for freshwater tanks. Check the exact plant and your tank conditions before adding it.</Text>
                 </>}
