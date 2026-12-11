@@ -18,7 +18,7 @@ import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "@/domain/types";
 import { filterPlantCatalog, freshwaterPlantCatalog, type PlantGroup, type PlantPlacement } from "@/domain/plantCatalog";
-import { getFishById, searchFishCatalog, fishSources, type FishSpecies } from "@/domain/fishCatalog";
+import { filterFishForCurrentTankType, getFishById, searchFishCatalog, fishSources, type FishSpecies } from "@/domain/fishCatalog";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks";
 type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC" | "ghDgh" | "khDkh" | "chlorineMgL";
@@ -108,7 +108,7 @@ export default function HomeScreen() {
     [tanks, activeTankId]
   );
   const selectedFish = useMemo(() => selectedFishId ? getFishById(selectedFishId) : undefined, [selectedFishId]);
-  const fishSearchResults = useMemo(() => searchFishCatalog(fishSearchQuery).slice(0, 8), [fishSearchQuery]);
+  const fishSearchResults = useMemo(() => filterFishForCurrentTankType(searchFishCatalog(fishSearchQuery), activeTank?.type ?? tankType).slice(0, 8), [fishSearchQuery, activeTank?.type, tankType]);
 
   const refresh = useCallback(async (preferredTankId?: string) => {
     const requestId = ++loadRequestRef.current;
@@ -789,7 +789,7 @@ export default function HomeScreen() {
                 {lifeKind === "livestock" && <>
                   <Text style={styles.fieldLabel}>Find a fish species</Text>
                   <Field label="Search common or scientific name" value={fishSearchQuery} onChangeText={(value) => { setFishSearchQuery(value); setSelectedFishId(null); }} placeholder="e.g. Betta, guppy, Paracheirodon innesi"/>
-                  {!selectedFish && fishSearchQuery.trim().length > 0 && <View style={styles.fishResults}>{fishSearchResults.map((fish) => <Pressable key={fish.id} onPress={() => { setSelectedFishId(fish.id); setFishSearchQuery(fish.commonName); setFishSpecies(fish.scientificName); setLifeName(fish.commonName); }} style={styles.fishResult} accessibilityRole="button" accessibilityLabel={"Select " + fish.commonName}><View style={{flex:1}}><Text style={styles.fishResultName}>{fish.commonName}</Text><Text style={styles.fishResultMeta}>{fish.scientificName} · {fish.group}</Text></View><Ionicons name="chevron-forward" size={16} color={colors.muted}/></Pressable>)}
+                  {!selectedFish && fishSearchQuery.trim().length > 0 && <View style={styles.fishResults}>{fishSearchResults.map((fish) => <Pressable key={fish.id} onPress={() => { setSelectedFishId(fish.id); setFishSearchQuery(fish.commonName); setFishSpecies(fish.scientificName); setLifeName(fish.commonName); }} style={styles.fishResult} accessibilityRole="button" accessibilityLabel={"Select " + fish.commonName}><View style={{flex:1}}><Text style={styles.fishResultName}>{fish.commonName}</Text><Text style={styles.fishResultMeta}>{fish.scientificName} · {fish.group} · {fish.profileStatus === "needs_review" ? "Needs review" : "Care profile available"}</Text></View><Ionicons name="chevron-forward" size={16} color={colors.muted}/></Pressable>)}
                     {fishSearchResults.length === 0 && <Text style={styles.helperText}>No catalog match yet. You can still save a manual livestock entry below.</Text>}
                   </View>}
                   {selectedFish && <View style={styles.fishProfileCard}>
