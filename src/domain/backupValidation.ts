@@ -54,7 +54,7 @@ export function isValidWaterTestRecord(value: unknown): value is WaterTest {
 
 export function isValidMaintenanceTaskRecord(value: unknown): value is MaintenanceTask {
   return hasIdAndTank(value) && isText(value.title, 120) &&
-    ["water_change", "filter", "fertilizer", "testing", "other"].includes(String(value.category)) &&
+    ["water_change", "filter", "fertilizer", "testing", "feeding", "lighting", "plant_trim", "livestock_check", "glass_clean", "substrate_clean", "equipment_check", "other"].includes(String(value.category)) &&
     isDate(value.dueAt) && (value.completedAt === undefined || isDate(value.completedAt)) &&
     isOptionalText(value.notes, 5000);
 }
