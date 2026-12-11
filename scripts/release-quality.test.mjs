@@ -101,6 +101,7 @@ assert.equal(appConfig.scheme, "tankmate", "Deep links must retain the approved 
 assert.equal(appConfig.android?.package, "app.tankmate.mobile", "Android application ID must remain stable");
 assert.equal(appConfig.ios?.bundleIdentifier, "app.tankmate.mobile", "iOS bundle ID must remain stable");
 assert.equal(appConfig.android?.versionCode, 1, "Android version code must be explicitly configured");
+assert.equal(appConfig.android?.allowBackup, true, "Android OS backup behavior must be an explicit, reviewed product decision");
 assert.equal(appConfig.version, "1.0.0", "App semantic version must be explicitly configured");
 assert.equal(eas.build?.development?.android?.buildType, "apk", "Development profile must produce an installable Android APK");
 assert.equal(eas.build?.preview?.distribution, "internal", "Preview builds must remain internal distribution");
