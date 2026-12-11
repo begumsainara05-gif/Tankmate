@@ -1,16 +1,9 @@
+import { withStorageLock } from "../domain/storageLock";
+
 export type VersionedCollection<T> = {
   version: number;
   items: T[];
 };
-
-let writeQueue: Promise<void> = Promise.resolve();
-
-/** Serializes local read-modify-write operations and multi-collection restores. */
-export function withStorageLock<T>(operation: () => Promise<T>): Promise<T> {
-  const result = writeQueue.then(operation, operation);
-  writeQueue = result.then(() => undefined, () => undefined);
-  return result;
-}
 
 export type KeyValueStorage = {
   getItem(key: string): Promise<string | null>;
@@ -55,6 +48,18 @@ export function parseVersionedCollection<T extends { id: string }>(
   }
 
   return parsed as VersionedCollection<T>;
+}
+
+export function readVersionedCollection<T extends { id: string }>(
+  storage: KeyValueStorage,
+  key: string,
+  expectedVersion: number,
+  isValidItem: (value: unknown) => value is T,
+  label: string
+): Promise<VersionedCollection<T>> {
+  return withStorageLock(async () => parseVersionedCollection(
+    await storage.getItem(key), expectedVersion, isValidItem, label
+  ));
 }
 
 export async function writeVersionedCollection<T>(
