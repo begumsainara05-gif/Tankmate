@@ -56,6 +56,12 @@ export type TankLifeEntry = {
   food?: string;
   habitat?: string;
   feedingFrequency?: string;
+  adultSize?: string;
+  temperament?: string;
+  tankZone?: string;
+  waterTemperature?: string;
+  phRange?: string;
+  minimumTankVolume?: string;
   /** Optional plant classification entered by the keeper. */
   plantGroup?: string;
   placement?: string;
