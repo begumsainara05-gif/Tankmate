@@ -139,3 +139,14 @@ Tankmate is production-ready only when all release blockers above are either com
 - [ ] Privacy notice remains a draft: owner contact, effective date, age range/regions, and qualified legal review are required before public distribution.
 - [ ] Re-audit final transitive dependencies, Android manifest, Expo/EAS services and diagnostics before making any final data-collection claims.
 - [ ] No public privacy URL or support contact has been invented.
+
+
+## Verified source-evidence checkpoint — 2026-12-11
+
+- [x] Plant UI now pre-fills only attributes for which the catalog lists explicit field-level evidence.
+- [x] Catalog report counts explicit plant evidence separately: 30 identities, 25 growth forms, 12 placements, 6 lighting facts and 14 beginner-difficulty facts.
+- [x] Fish and plant sources have explicit commercial-reuse review states; report covers 17 fish sources and 4 plant references.
+- [ ] All 17 fish sources and all 4 plant references remain `review_required`; commercial reuse rights are not confirmed.
+- [x] Latest CI checkpoint `ba30218354eb143e32bcdb74a3c523db3a3d07d1` passed branding validation (48842050996), dependency lockfile verification (48842051004) and CodeQL (48842050958).
+- [ ] Android export is still deferred: original approved branding assets remain absent (0/6).
+- [ ] Privacy notice is a draft only; owner-approved contact, age/region scope and review remain required.
