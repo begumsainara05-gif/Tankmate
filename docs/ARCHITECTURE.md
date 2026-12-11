@@ -24,6 +24,12 @@ Use a layered design so domain rules do not depend on UI or a vendor backend.
 ## Future cloud option
 Supabase may be evaluated for authentication, Postgres, and object storage. Before enabling it, define row-level security, ownership constraints, retention, backups, deletion, and offline conflict resolution. Client apps must use only appropriately scoped public keys; privileged secrets remain server-side.
 
+## Shared species knowledge
+
+The species catalog is a separate, read-only knowledge domain from keeper-owned tank inventory. Species selection resolves to a stable canonical species ID; common names are aliases. Care profiles are versioned, field-level sourced, reviewed records. Draft or unsourced profiles must never be presented as verified guidance. See [SPECIES-DATABASE.md](./SPECIES-DATABASE.md) for the data contract, security rules, offline cache, rollout gates, and current implementation status.
+
+The current app has no live backend. Do not connect the UI directly to Supabase. Add a species repository interface and validated local cache first; introduce a remote read-only catalog adapter only after the schema, source review, RLS, backup, and offline behavior are tested.
+
 ## Suggested data flow
 Screen → application use case → domain validation → repository interface → local store.
 The UI should not query Supabase directly.
