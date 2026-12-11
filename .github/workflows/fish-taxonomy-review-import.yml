@@ -1,0 +1,61 @@
+name: Fish taxonomy review import
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_per_class:
+        description: Maximum accepted species fetched per fish class (1–100000)
+        required: false
+        default: 10000
+        type: number
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fish-taxonomy-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-review-queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch open GBIF fish taxonomy candidates
+        run: npm run build:gbif-fish-review -- --max-per-class=${{ inputs.max_per_class }}
+      - name: Convert candidates into a non-production review queue
+        run: npm run build:fish-review-queue -- data/imports/gbif-fish-taxonomy-review.json data/review-queues/gbif-fish-review-queue.json
+      - name: Summarize candidate coverage
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const data = JSON.parse(await readFile("data/review-queues/gbif-fish-review-queue.json", "utf8"));
+          const summary = [
+            "# Tankmate fish taxonomy review import",
+            "",
+            `- Candidate fish species: ${data.counts.candidateFishSpecies}`,
+            `- Duplicate names merged: ${data.counts.duplicateScientificNamesMerged}`,
+            `- Non-accepted taxa excluded: ${data.counts.nonAcceptedTaxaExcluded}`,
+            `- Rejected/non-fish rows: ${data.counts.rejectedOrNonFishRows}`,
+            "",
+            "**Review queue only. These are not production fish profiles or stocking recommendations.**",
+            "",
+            "Every candidate still requires water-type, aquarium-suitability, source and husbandry review."
+          ].join("\n");
+          await import("node:fs/promises").then(({ appendFile }) => appendFile(process.env.GITHUB_STEP_SUMMARY, summary));
+          NODE
+      - name: Upload taxonomy source and review queue
+        uses: actions/upload-artifact@v4
+        with:
+          name: tankmate-gbif-fish-review-queue
+          path: |
+            data/imports/gbif-fish-taxonomy-review.json
+            data/review-queues/gbif-fish-review-queue.json
+          if-no-files-found: error
+          retention-days: 7
