@@ -345,7 +345,7 @@ export default function HomeScreen() {
       else await waterTestRepository.create(test);
       setEditingTestId(null);
       setTestDate(localDateKey());
-      setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setGh(""); setKh(""); setChlorine(""); setTestNotes("");
+      setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setGh(""); setKh(""); setChlorine(""); setSalinity(""); setSpecificGravity(""); setTestNotes("");
       setModal(null);
       await refresh();
       setTab("Journal");
@@ -791,7 +791,7 @@ export default function HomeScreen() {
                     <View style={styles.metricPicker}>{visiblePlantSuggestions.map((plant) => <Choice key={plant.name} label={plant.name + " · " + plant.lightLevel} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(plant.group); setPlantPlacement(plant.placement); setPlantLightLevel(plant.lightLevel); }}/>)}</View>
                   </ScrollView>
                   {beginnerPlantsOnly && visiblePlantSuggestions.length === 0 && <Text style={styles.helperText}>No beginner-friendly suggestions in this growth group yet. Choose another group or show all plants.</Text>}
-                  <Text style={styles.helperText}>{activeTank?.type === "brackish" || activeTank?.type === "marine" ? "No sourced plant suggestions are available for this water type yet. Do not use freshwater plant guidance in brackish or marine systems." : "{activePlantWaterType !== "freshwater" ? "No sourced plant suggestions are available for this water type yet. Do not use freshwater plant guidance in brackish or marine systems." : "Starter suggestions for freshwater tanks. Check the exact plant and your tank conditions before adding it."}"}</Text>
+                  <Text style={styles.helperText}>{activePlantWaterType !== "freshwater" ? "No sourced plant suggestions are available for this water type yet. Do not use freshwater plant guidance in brackish or marine systems." : "Starter suggestions for freshwater tanks. Check the exact plant and your tank conditions before adding it."}</Text>
                 </>}
                 <Field label={lifeKind === "plant" ? "Plant name" : "Common fish / livestock name"} value={lifeName} onChangeText={(value) => { setLifeName(value); if (lifeKind === "livestock" && selectedFish) setSelectedFishId(null); }} placeholder={lifeKind === "plant" ? "e.g. Java fern" : "e.g. Neon tetra"}/>
                 <Field label="Quantity" value={lifeQuantity} onChangeText={setLifeQuantity} placeholder="1" keyboardType="decimal-pad"/>
