@@ -74,6 +74,13 @@ for (const fish of petFishCatalog) {
   if (fish.profileStatus === "partial") assert.ok(fish.profile.unknownFields.length > 0, `Partial profile must disclose unknown fields: ${fish.id}`);
 }
 
+assert.ok(freshwaterPlantCatalog.length >= 50, "Freshwater plant identity coverage should include the expanded starter set.");
+for (const name of ["Aegagropila linnaei", "Anubias gracilis", "Bacopa caroliniana", "Hygrophila difformis", "Microsorum pteropus 'Narrow'"]) {
+  assert.ok(freshwaterPlantCatalog.some((plant) => plant.name === name), `Expanded plant identity missing: ${name}`);
+}
+assert.ok(plantReferences.some((source) => source.id === "tropica-layout-60" && source.scope.includes("layout 60")));
+assert.ok(plantReferences.filter((source) => source.id.startsWith("tropica-")).every((source) => source.commercialReuseStatus === "review_required"), "Tropica reuse must remain pending legal review.");
+
 const seenPlants = new Set();
 for (const plant of freshwaterPlantCatalog) {
   const key = plant.name.trim().toLocaleLowerCase();
