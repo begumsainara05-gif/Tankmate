@@ -10,10 +10,10 @@ const VERSION = 1;
 type Collection = VersionedCollection<WaterTest>;
 
 async function read(): Promise<Collection> {
-  return readVersionedCollection(AsyncStorage, KEY, VERSION, isValidWaterTestRecord, "water journal");
+  return readVersionedCollection(AsyncStorage, KEY, VERSION, isValidWaterTestRecord, "water journal", 20000);
 }
 function updateCollection(update: (collection: Collection) => Collection): Promise<void> {
-  return updateVersionedCollection(AsyncStorage, KEY, VERSION, isValidWaterTestRecord, "water journal", update);
+  return updateVersionedCollection(AsyncStorage, KEY, VERSION, isValidWaterTestRecord, "water journal", update, 20000);
 }
 
 export const waterTestRepository = {
