@@ -36,8 +36,8 @@ const numericFields = [
 ] as const;
 
 /** Reject salinity-only measurements on freshwater tanks at every write boundary. */
-export function validateWaterTestForTank(input: WaterTestInput, tankType: TankType): ValidationIssue[] {
-  const issues = validateWaterTest(input);
+export function validateWaterTestForTank(input: WaterTestInput, tankType: TankType, now = Date.now()): ValidationIssue[] {
+  const issues = validateWaterTest(input, now);
   if ((tankType === "freshwater" || tankType === "planted") &&
       (input.salinityPpt !== undefined || input.specificGravity !== undefined)) {
     issues.push({
@@ -48,10 +48,13 @@ export function validateWaterTestForTank(input: WaterTestInput, tankType: TankTy
   return issues;
 }
 
-export function validateWaterTest(input: WaterTestInput): ValidationIssue[] {
+export function validateWaterTest(input: WaterTestInput, now = Date.now()): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  if (!input.testedAt || Number.isNaN(Date.parse(input.testedAt))) {
+  const testedAt = input.testedAt ? Date.parse(input.testedAt) : Number.NaN;
+  if (!Number.isFinite(testedAt)) {
     issues.push({ field: "testedAt", message: "Enter a valid test date and time." });
+  } else if (testedAt > now) {
+    issues.push({ field: "testedAt", message: "A water test date cannot be in the future. Check the date and time." });
   }
 
   for (const field of numericFields) {
