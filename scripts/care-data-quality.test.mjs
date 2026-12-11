@@ -74,6 +74,25 @@ for (const fish of petFishCatalog) {
   if (fish.profileStatus === "partial") assert.ok(fish.profile.unknownFields.length > 0, `Partial profile must disclose unknown fields: ${fish.id}`);
 }
 
+const speciesCareExpectations = [
+  ["betta-splendens", "seriouslyfish-betta-splendens"],
+  ["poecilia-reticulata", "seriouslyfish-guppy"],
+  ["paracheirodon-innesi", "seriouslyfish-neon-tetra"],
+  ["paracheirodon-simulans", "seriouslyfish-green-neon"]
+];
+for (const [id, sourceId] of speciesCareExpectations) {
+  const fish = petFishCatalog.find((entry) => entry.id === id);
+  assert.ok(fish, `Expected species care profile is missing: ${id}`);
+  assert.equal(fish.profileStatus, "partial", `${id} must remain partial until its full review is complete`);
+  assert.ok(fish.profile?.temperatureC?.sourceIds.includes(sourceId), `${id} temperature must cite its species source`);
+  assert.ok(fish.profile?.ph?.sourceIds.includes(sourceId), `${id} pH must cite its species source`);
+  assert.ok(fish.profile?.unknownFields.length > 0, `${id} must disclose remaining unknown fields`);
+  assert.equal(fishSources.find((source) => source.id === sourceId)?.commercialReuseStatus, "review_required", `${id} source rights must not be assumed`);
+}
+const greenNeon = petFishCatalog.find((entry) => entry.id === "paracheirodon-simulans");
+assert.deepEqual(greenNeon.profile?.temperatureC?.value, { min: 24, max: 27 });
+assert.deepEqual(greenNeon.profile?.ghDgh?.value, { min: 1, max: 8 });
+
 assert.ok(freshwaterPlantCatalog.length >= 50, "Freshwater plant identity coverage should include the expanded starter set.");
 for (const name of ["Alternanthera reineckii 'Mini'", "Anubias gracilis", "Bacopa caroliniana", "Hygrophila difformis", "Microsorum pteropus 'Narrow'"]) {
   assert.ok(freshwaterPlantCatalog.some((plant) => plant.name === name), `Expanded plant identity missing: ${name}`);
