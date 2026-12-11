@@ -46,6 +46,7 @@ export type FishSpecies = {
   commonName: string;
   scientificName: string;
   aliases: readonly string[];
+  forms?: readonly string[];
   group: FishGroup;
   waterType: FishWaterType;
   profileStatus: FishProfileStatus;
@@ -116,11 +117,6 @@ const goldfishProfile: FishCareProfile = {
   temperament: {
     value: "Generally sociable, but size and activity differences between common/comet/shubunkin and fancy forms can make some pairings unsuitable.",
     sourceIds: ["aqueon-goldfish"]
-  },
-  temperatureC: {
-    value: { min: 15.5, max: 23.5, context: "This broad field is intentionally not set as one universal range: the cited source gives different recommendations for fancy forms versus common/comet/shubunkin forms. Open the source for the morph-specific values." },
-    sourceIds: ["aqueon-goldfish"],
-    note: "Do not use this broad placeholder as a stocking or heater target. Morph-specific profile review is required."
   },
   aquariumSetup: {
     value: "Requires a properly filtered, adequately sized aquarium or suitable pond; bowls and small unfiltered containers are inappropriate. High waste production and oxygen demand require robust filtration and aeration.",
@@ -323,8 +319,10 @@ const fish: FishSpecies[] = [
     id: "labidochromis-caeruleus", commonName: "Electric yellow lab", scientificName: "Labidochromis caeruleus",
     aliases: ["Yellow lab cichlid"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review"
   },
-  goldfish("carassius-auratus", "Goldfish", "Carassius auratus", ["Common goldfish"]),
-  goldfish("carassius-auratus-fancy", "Fancy goldfish", "Carassius auratus", ["Oranda", "Fantail", "Ryukin", "Black moor", "Ranchu"]),
+  {
+    ...goldfish("carassius-auratus", "Goldfish", "Carassius auratus", ["Common goldfish"]),
+    forms: ["Common", "Comet", "Shubunkin", "Fantail", "Oranda", "Ryukin", "Black moor", "Ranchu"]
+  },
   {
     id: "tanichthys-albonubes", commonName: "White cloud mountain minnow", scientificName: "Tanichthys albonubes",
     aliases: ["White cloud minnow"], group: "Goldfish and coldwater", waterType: "freshwater", profileStatus: "needs_review"
