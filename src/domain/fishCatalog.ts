@@ -720,6 +720,15 @@ export const petFishCatalog: readonly FishSpecies[] = fish;
 /** Backwards-compatible alias; this index now includes freshwater, brackish and marine fish. */
 export const freshwaterPetFishCatalog: readonly FishSpecies[] = petFishCatalog;
 export const FISH_CATALOG_TARGET = 1000;
+export const fishCatalogStats = {
+  total: petFishCatalog.length,
+  freshwater: petFishCatalog.filter((entry) => entry.waterType === "freshwater").length,
+  brackish: petFishCatalog.filter((entry) => entry.waterType === "brackish").length,
+  marine: petFishCatalog.filter((entry) => entry.waterType === "marine").length,
+  variable: petFishCatalog.filter((entry) => entry.waterType === "variable").length,
+  withFoodGuidance: petFishCatalog.filter((entry) => !!entry.profile?.foodOptions).length,
+  target: FISH_CATALOG_TARGET
+};
 
 export function searchFishCatalog(query: string, group?: FishGroup | "all"): FishSpecies[] {
   const normalized = query.trim().toLocaleLowerCase();
