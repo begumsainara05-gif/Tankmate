@@ -19,7 +19,7 @@ import { validateWaterTest } from "@/domain/measurements";
 import { convertTemperature, convertVolume, centimetresToInches, preferredTemperatureUnit, preferredVolumeUnit, type UnitSystem } from "@/domain/unitConversion";
 import { plantReferences } from "@/domain/plantSources";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest, TankType } from "@/domain/types";
-import { filterPlantCatalog, freshwaterPlantCatalog, type PlantGroup, type PlantPlacement } from "@/domain/plantCatalog";
+import { filterPlantCatalog, freshwaterPlantCatalog, isPlantFieldSourceLinked, type PlantGroup, type PlantPlacement } from "@/domain/plantCatalog";
 import { filterFishForCurrentTankType, getFishById, searchFishCatalog, fishSources, petFishCatalog, FISH_CATALOG_TARGET, fishCatalogStats, type FishSpecies } from "@/domain/fishCatalog";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks" | "Settings";
@@ -607,6 +607,7 @@ export default function HomeScreen() {
   const visibleInventory = useMemo(() => inventory.filter((entry) => inventoryFilter === "all" || entry.kind === inventoryFilter), [inventory, inventoryFilter]);
   const activePlantWaterType = activeTank?.type === "brackish" ? "brackish" : activeTank?.type === "marine" ? "marine" : "freshwater";
   const visiblePlantSuggestions = useMemo(() => filterPlantCatalog(freshwaterPlantCatalog, { group: plantGroupFilter, placement: plantPlacementFilter, beginnerFriendlyOnly: beginnerPlantsOnly, waterType: activePlantWaterType }), [plantGroupFilter, plantPlacementFilter, beginnerPlantsOnly, activePlantWaterType]);
+  const visiblePlantReference = plantReferences.find((source) => visiblePlantSuggestions.some((plant) => plant.sourceIds.includes(source.id)));
   const metricOptions: { key: MetricKey; label: string; unit: string }[] = [
     { key: "ph", label: "pH", unit: "" },
     { key: "ammoniaMgL", label: "Ammonia", unit: "mg/L" },
@@ -846,11 +847,11 @@ export default function HomeScreen() {
                   </ScrollView>
                   <View style={styles.rowBetween}><Text style={styles.fieldLabel}>Plant suggestions</Text><Pressable onPress={() => setBeginnerPlantsOnly((value) => !value)} accessibilityRole="button" accessibilityLabel="Filter beginner-friendly plants" accessibilityState={{selected:beginnerPlantsOnly}}><Text style={styles.textLink}>{beginnerPlantsOnly ? "Show all" : "Beginner-friendly"}</Text></Pressable></View>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}>
-                    <View style={styles.metricPicker}>{visiblePlantSuggestions.map((plant) => <Choice key={plant.name} label={plant.name + " · " + plant.lightLevel + (plant.sourceIds.length ? " · Source linked" : " · Needs review")} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(plant.group); setPlantPlacement(plant.placement); setPlantLightLevel(plant.lightLevel); }}/>)}</View>
+                    <View style={styles.metricPicker}>{visiblePlantSuggestions.map((plant) => <Choice key={plant.name} label={plant.name + (isPlantFieldSourceLinked(plant, "lighting") ? " · Lighting sourced" : " · Lighting not sourced") + (plant.sourceIds.length ? " · Identity linked" : " · Needs review")} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(isPlantFieldSourceLinked(plant, "growth form") ? plant.group : ""); setPlantPlacement(isPlantFieldSourceLinked(plant, "placement") ? plant.placement : ""); setPlantLightLevel(isPlantFieldSourceLinked(plant, "lighting") ? plant.lightLevel : ""); }}/>)}</View>
                   </ScrollView>
-                  {visiblePlantSuggestions.some((plant) => plant.sourceIds.length > 0) && <Pressable onPress={() => { void Linking.openURL(plantReferences[0].url).catch(() => Alert.alert("Could not open plant reference", "Check your connection and try again.")); }} accessibilityRole="link" accessibilityLabel={`Open plant reference: ${plantReferences[0].publisher} — ${plantReferences[0].title}`} style={{marginTop:8}}><Text style={styles.textLink}>Open plant reference: {plantReferences[0].publisher} — {plantReferences[0].title}</Text></Pressable>}
+                  {visiblePlantReference && <Pressable onPress={() => { void Linking.openURL(visiblePlantReference.url).catch(() => Alert.alert("Could not open plant reference", "Check your connection and try again.")); }} accessibilityRole="link" accessibilityLabel={`Open plant reference: ${visiblePlantReference.publisher} — ${visiblePlantReference.title}`} style={{marginTop:8}}><Text style={styles.textLink}>Open plant reference: {visiblePlantReference.publisher} — {visiblePlantReference.title}</Text></Pressable>}
                   {beginnerPlantsOnly && visiblePlantSuggestions.length === 0 && <Text style={styles.helperText}>No beginner-friendly suggestions in this growth group yet. Choose another group or show all plants.</Text>}
-                  <Text style={styles.helperText}>{activePlantWaterType !== "freshwater" ? "No sourced plant suggestions are available for this water type yet. Do not use freshwater plant guidance in brackish or marine systems." : "Starter suggestions for freshwater tanks. Source-linked entries have a reference; entries marked Needs review are discovery-only and are not verified suitability recommendations."}</Text>
+                  <Text style={styles.helperText}>{activePlantWaterType !== "freshwater" ? "No sourced plant suggestions are available for this water type yet. Do not use freshwater plant guidance in brackish or marine systems." : "Plant source links may support identity or growth form only. Lighting, placement and beginner suitability are shown as sourced only when their individual field has explicit evidence; otherwise verify them before relying on the suggestion."}</Text>
                 </>}
                 <Field label={lifeKind === "plant" ? "Plant name" : "Common fish / livestock name"} value={lifeName} onChangeText={(value) => { setLifeName(value); if (lifeKind === "livestock" && selectedFish) setSelectedFishId(null); }} placeholder={lifeKind === "plant" ? "e.g. Java fern" : "e.g. Neon tetra"}/>
                 <Field label="Quantity" value={lifeQuantity} onChangeText={setLifeQuantity} placeholder="1" keyboardType="decimal-pad"/>
