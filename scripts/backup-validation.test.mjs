@@ -57,6 +57,32 @@ assert.throws(() => parseTankmateBackup("x".repeat(10_000_001)), /10 MB safety l
 
 
 const { restoreBackupCollections, BACKUP_STORAGE_KEYS } = await import("../src/domain/backupRestore.ts");
+const { exportTankmateBackupFromStorage } = await import("../src/data/backupExport.ts");
+const exportData = new Map([
+  [BACKUP_STORAGE_KEYS[0], JSON.stringify({ version: 1, items: validBackup().appData.tanks })],
+  [BACKUP_STORAGE_KEYS[1], JSON.stringify({ version: 1, items: validBackup().appData.waterTests })],
+  [BACKUP_STORAGE_KEYS[2], JSON.stringify({ version: 1, items: validBackup().appData.careTasks })],
+  [BACKUP_STORAGE_KEYS[3], JSON.stringify({ version: 1, items: validBackup().appData.inventory })]
+]);
+const exportedJson = await exportTankmateBackupFromStorage(
+  { getItem: async (key) => exportData.get(key) ?? null },
+  "2026-12-11T10:00:00.000Z"
+);
+const exportedBackup = parseTankmateBackup(exportedJson);
+assert.equal(exportedBackup.appData.tanks.length, 1);
+assert.equal(exportedBackup.appData.waterTests.length, 1);
+assert.equal(exportedBackup.appData.careTasks.length, 1);
+assert.equal(exportedBackup.appData.inventory.length, 1);
+assert.equal(exportedBackup.exportedAt, "2026-12-11T10:00:00.000Z");
+
+const corruptExportData = new Map(exportData);
+corruptExportData.set(BACKUP_STORAGE_KEYS[0], "{broken");
+await assert.rejects(
+  () => exportTankmateBackupFromStorage({ getItem: async (key) => corruptExportData.get(key) ?? null }),
+  /not valid JSON/i
+);
+
+
 const makeStorage = (initial = {}) => {
   const data = new Map(Object.entries(initial));
   let failNextWrite = false;
@@ -104,5 +130,5 @@ emptyRollbackStorage.failWrite();
 await assert.rejects(() => restoreBackupCollections(JSON.stringify(validBackup()), emptyRollbackStorage), /previous local records were restored/i);
 assert.equal(emptyRollbackStorage.data.size, 0);
 
-console.log("Backup restore fault-injection tests passed (4 scenarios).");
+console.log("Backup export, restore, and fault-injection tests passed.");
 
