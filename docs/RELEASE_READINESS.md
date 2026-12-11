@@ -80,3 +80,14 @@ This document is the release gate for the current Expo application. A checked it
 
 ## Definition of production-ready
 Tankmate is production-ready only when all release blockers above are either completed or explicitly scoped out with a documented risk decision, the final candidate passes all CI gates, the Android build installs and behaves correctly on supported physical devices, data rights and animal-care claims are reviewed, and the project owner approves release.
+
+
+## Consolidated release-readiness update — 2026-12-11
+
+- [x] Added 15 freshwater plant discovery entries with explicit source scopes; entries only claim the facts the linked catalogue/layout supports.
+- [x] Added catalog-quality and accessibility smoke checks to the automated suite.
+- [x] Expanded CodeQL to the active development branch.
+- [ ] Fish species target and species-level care/food evidence are not complete.
+- [ ] Plant index remains freshwater-only and does not contain complete husbandry coverage.
+- [ ] Approved brand pack, EAS credentials, signed Android artifact and physical-device evidence remain missing.
+- [ ] Published legal disclosures and owner-supplied support contact remain release blockers.
