@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { isValidDateOnly, isValidIsoDateTime, isValidDateOrDateTime } from "../src/domain/dateValidation.ts";
 import { validateTankDraft } from "../src/domain/tankValidation.ts";
 import { validateWaterTest } from "../src/domain/measurements.ts";
-import { freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
+import { filterPlantCatalog, freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
 import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "../src/domain/dateUtils.ts";
 
 assert.equal(isValidDateOnly("2026-02-28"), true);
@@ -42,5 +42,10 @@ assert.ok(freshwaterPlantCatalog.some((plant) => plant.beginnerFriendly));
 assert.deepEqual(new Set(freshwaterPlantCatalog.map((plant) => plant.group)), new Set(["Rhizome", "Rosette", "Stem", "Moss", "Carpet"]));
 assert.ok(freshwaterPlantCatalog.every((plant) => ["Low", "Low–medium", "Medium", "Medium–high"].includes(plant.lightLevel)));
 assert.ok(freshwaterPlantCatalog.some((plant) => plant.placement === "Floating"));
+assert.ok(filterPlantCatalog(freshwaterPlantCatalog, { placement: "Floating" }).every((plant) => plant.placement === "Floating"));
+assert.ok(filterPlantCatalog(freshwaterPlantCatalog, { group: "Rhizome" }).every((plant) => plant.group === "Rhizome"));
+assert.ok(filterPlantCatalog(freshwaterPlantCatalog, { beginnerFriendlyOnly: true }).every((plant) => plant.beginnerFriendly));
+assert.deepEqual(filterPlantCatalog(freshwaterPlantCatalog, { group: "Carpet", placement: "Floating" }), []);
+assert.equal(filterPlantCatalog(freshwaterPlantCatalog, { beginnerFriendlyOnly: true }).length > 0, true);
 
 console.log("Domain validation tests passed.");
