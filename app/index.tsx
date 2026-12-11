@@ -816,6 +816,7 @@ export default function HomeScreen() {
                   {selectedFish && <View style={styles.fishProfileCard}>
                     <View style={styles.rowBetween}><View style={{flex:1}}><Text style={styles.fishResultName}>{selectedFish.commonName}</Text><Text style={styles.fishResultMeta}>{selectedFish.scientificName} · {selectedFish.group} · {selectedFish.waterType}</Text></View><Pressable onPress={() => { setSelectedFishId(null); setFishSearchQuery(""); setFishSpecies(""); }}><Text style={styles.textLink}>Change</Text></Pressable></View>
                     <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>{selectedFish.profileStatus === "verified" ? "Reviewed species profile." : selectedFish.profileStatus === "partial" ? "Partial sourced profile. Missing fields are intentionally not guessed." : "Species identity is in the catalog; care details are awaiting source review."}</Text></View>
+                    <Text style={styles.fishSourceText}>{fishProfileCoverageLabel(selectedFish)}</Text>
                     {fishProfileSummary(selectedFish).map((line) => <Text key={line} style={styles.fishProfileText}>{line}</Text>)}
                     {fishProfileSources(selectedFish).map((source) => <View key={source.id} style={{marginTop:7}}><Pressable onPress={() => { void Linking.openURL(source.url).catch(() => Alert.alert("Could not open source", "Check your connection and try again.")); }} accessibilityRole="link" accessibilityLabel={"Open source: " + source.publisher + " — " + source.title} style={{flexDirection:"row",alignItems:"center",gap:5}}><Ionicons name="open-outline" size={13} color={colors.forest}/><Text style={[styles.fishSourceText,{color:colors.forest,fontWeight:"700",flex:1}]}>Source: {source.publisher} — {source.title}</Text></Pressable><Text style={styles.fishSourceText}>{source.scope} · Accessed {source.accessedOn}</Text></View>)}
                     {!!selectedFish.profile?.unknownFields.length && <Text style={styles.fishSourceText}>Not yet verified: {selectedFish.profile.unknownFields.join(", ")}.</Text>}
@@ -856,6 +857,16 @@ export default function HomeScreen() {
       </Modal>
     </SafeAreaView>
   );
+}
+
+function fishProfileCoverageLabel(fish: FishSpecies): string {
+  if (!fish.profile) return "No source-linked care fields yet · care profile pending review.";
+  const sourced = Object.entries(fish.profile).filter(([key, value]) =>
+    key !== "unknownFields" && !!value && typeof value === "object" &&
+    "sourceIds" in value && Array.isArray(value.sourceIds) && value.sourceIds.length > 0
+  ).length;
+  const unknown = fish.profile.unknownFields.length;
+  return sourced + " source-linked care areas · " + unknown + " fields not yet verified.";
 }
 
 function fishFactSourceLabel(fact: { sourceIds: string[] }): string {
