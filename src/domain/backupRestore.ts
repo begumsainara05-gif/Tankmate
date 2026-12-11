@@ -1,4 +1,5 @@
 import { parseTankmateBackup } from "./backupValidation.ts";
+import { withStorageLock } from "../data/versionedCollection.ts";
 
 export const BACKUP_STORAGE_KEYS = [
   "@tankmate/tanks",
@@ -22,6 +23,7 @@ export type BackupRestoreSummary = {
 
 /** AsyncStorage has no multi-key transaction; rollback is best-effort. */
 export async function restoreBackupCollections(json: string, storage: BackupStorage): Promise<BackupRestoreSummary> {
+  return withStorageLock(async () => {
   const backup = parseTankmateBackup(json);
   const previous = await Promise.all(BACKUP_STORAGE_KEYS.map((key) => storage.getItem(key)));
   const nextValues: [string, string][] = [
@@ -55,4 +57,5 @@ export async function restoreBackupCollections(json: string, storage: BackupStor
     careTasks: backup.appData.careTasks.length,
     inventory: backup.appData.inventory.length
   };
+  });
 }
