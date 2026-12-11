@@ -25,7 +25,7 @@
 - Expo SDK 54 peer dependencies for expo-constants, expo-linking, and expo-font are explicitly installed.
 
 ## Latest automated verification
-Latest storage-serialization and backup-snapshot changes are awaiting GitHub Actions verification. The last fully successful run was **48653708649** on commit 51fd9ab70707421361a0e2368d3809851aa1951f:
+GitHub Actions run **48695457509** completed successfully on commit 54a474208581a000779341f95307253bc0269f1d, including the serialized-storage and consistent-backup-snapshot changes:
 - npm test — passed (backup/restore, domain/date, and local collection tests).
 - npm run typecheck — passed.
 - npx expo-doctor — passed.
