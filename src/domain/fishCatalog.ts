@@ -102,8 +102,7 @@ export const fishSources: readonly FishSource[] = [
     url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/",
     accessedOn: "2026-12-11",
     scope: "Care sheet index for danios, loaches, tetras, rasboras, livebearers, barbs, bettas, gouramis, catfish and rainbowfish."
-  }
-
+  },
   {
     id: "oata-danios-whitecloud",
     publisher: "Ornamental Aquatic Trade Association (OATA)",
