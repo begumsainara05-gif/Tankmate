@@ -27,8 +27,8 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 - [ ] Test export, fresh-install restore, malformed backup rejection, duplicate IDs, missing tank references, and older schema handling.
 - [ ] Test storage failures during every restore write and verify the documented best-effort rollback behavior.
 - [ ] Confirm restore replacement counts and user confirmation text match the actual collections.
-- [ ] Add a user-facing permanent local-data deletion workflow with an explicit destructive confirmation.
-- [ ] Verify deletion of all Tankmate-owned storage keys and confirm that no app-managed copy remains.
+- [x] Add a user-facing permanent local-data deletion workflow with an explicit destructive confirmation.
+- [x] Add automated verification that every Tankmate-owned storage key is absent after deletion; physical-device verification remains open.
 - [ ] Clearly explain that uninstall/device loss can remove local-only data and that backups are user-managed.
 
 ## 4. Device UX and accessibility
@@ -63,7 +63,7 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 - No committed dependency lockfile; CI currently installs with `npm install`.
 - No confirmed permanent Android/iOS identifiers, final icon/splash assets, or signed builds.
 - No physical-device QA evidence in the repository.
-- No user-facing permanent local-data deletion workflow is currently documented as implemented.
+- Local-data deletion is implemented and automated tests cover success, partial removal, incomplete verification, and queue recovery; physical-device verification remains open.
 - No published privacy policy, terms, or support contact.
 - The storage layer is local AsyncStorage, not an encrypted transactional database; multi-key restore rollback is best-effort.
 
