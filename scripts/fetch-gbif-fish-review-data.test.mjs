@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { fetchFishTaxonomy, normalizeGbifTaxon, FISH_CLASSES, GBIF_BACKBONE_KEY } from "./fetch-gbif-fish-review-data.mjs";
 
 const normalized = normalizeGbifTaxon({
@@ -34,5 +38,27 @@ assert.equal(result.datasetLicense, "CC BY 4.0");
 assert.equal(result.results[0].scientificName, "Danio rerio");
 assert.ok(calls.some((url) => url.pathname.endsWith("/species/search") && url.searchParams.get("status") === "ACCEPTED"));
 assert.equal(FISH_CLASSES.length, 4);
+assert.equal(result.results[0].foodOptions, undefined);
+assert.equal(result.results[0].waterType, undefined);
 
-console.log("GBIF fish taxonomy fetcher tests passed.");
+const directory = await mkdtemp(join(tmpdir(), "tankmate-gbif-queue-"));
+try {
+  const input = join(directory, "gbif.json");
+  const output = join(directory, "review-queue.json");
+  await writeFile(input, JSON.stringify(result));
+  const built = spawnSync(process.execPath, ["scripts/build-fish-review-queue.mjs", input, output], { encoding: "utf8" });
+  assert.equal(built.status, 0, built.stderr);
+  const queue = JSON.parse(await readFile(output, "utf8"));
+  assert.equal(queue.counts.candidateFishSpecies, 1);
+  const candidate = queue.species[0];
+  assert.equal(candidate.scientificName, "Danio rerio");
+  assert.equal(candidate.reviewStatus, "license_candidate");
+  assert.equal(candidate.waterType, "unclassified");
+  assert.equal(candidate.careProfileStatus, "needs_review");
+  assert.equal(candidate.foodGuide, null);
+  assert.match(queue.policy, /NOT production catalog entries/);
+} finally {
+  await rm(directory, { recursive: true, force: true });
+}
+
+console.log("GBIF fish taxonomy fetcher and review-queue integration tests passed.");
