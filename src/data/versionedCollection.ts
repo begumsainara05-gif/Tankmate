@@ -29,8 +29,9 @@ export function parseVersionedCollection<T extends { id: string }>(
     throw new Error(`Your saved ${label} data is not valid JSON. The original data has been left untouched.`);
   }
 
-  if (typeof parsed !== "object" || parsed === null ||
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed) ||
       !("version" in parsed) || !("items" in parsed) ||
+      Object.keys(parsed).some((key) => key !== "version" && key !== "items") ||
       typeof parsed.version !== "number" || !Array.isArray(parsed.items)) {
     throw new Error(`Your saved ${label} data has an unsupported format. The original data has been left untouched.`);
   }
