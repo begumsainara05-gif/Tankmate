@@ -10,6 +10,7 @@ import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocal
 import { celsiusToFahrenheit, fahrenheitToCelsius, litresToUsGallons, usGallonsToLitres, convertTemperature, convertVolume, centimetresToInches, inchesToCentimetres } from "../src/domain/unitConversion.ts";
 import { plantReferences } from "../src/domain/plantSources.ts";
 import { openDataSources, isCommerciallyUsableOpenDataSource } from "../src/domain/openDataSources.ts";
+import { buildTankOverviewMetrics, buildWaterTrendPoints } from "../src/domain/tankInsights.ts";
 
 assert.equal(isValidDateOnly("2026-02-28"), true);
 assert.equal(isValidDateOnly("2026-02-30"), false);
@@ -198,3 +199,49 @@ assert.equal(isCommerciallyUsableOpenDataSource(iNaturalistSource), false);
 const cc0Candidate = { ...gbifTaxonomy, id: "cc0-test", license: "CC0-1.0" };
 assert.equal(isCommerciallyUsableOpenDataSource(cc0Candidate), true);
 assert.match(gbifTaxonomy?.restrictions ?? "", /legacy checklist last updated in 2023/i);
+
+
+// Tank overview and water trend calculations are deliberately descriptive,
+// tank-scoped and never convert an unrecorded measurement into zero.
+const insightsNow = Date.parse("2026-12-12T12:00:00.000Z");
+const insightTests = [
+  { id: "w-old", tankId: "tank-a", testedAt: "2026-12-01T10:00:00.000Z", ph: 6.8, nitrateMgL: 10, createdAt: "2026-12-01T10:00:00.000Z" },
+  { id: "w-new", tankId: "tank-a", testedAt: "2026-12-11T10:00:00.000Z", ph: 7.1, ammoniaMgL: 0, createdAt: "2026-12-11T10:00:00.000Z" },
+  { id: "w-other", tankId: "tank-b", testedAt: "2026-12-12T09:00:00.000Z", ph: 8, createdAt: "2026-12-12T09:00:00.000Z" },
+  { id: "w-future", tankId: "tank-a", testedAt: "2026-12-13T10:00:00.000Z", ph: 9, createdAt: "2026-12-13T10:00:00.000Z" },
+  { id: "w-invalid", tankId: "tank-a", testedAt: "not-a-date", ph: 9, createdAt: "2026-12-11T10:00:00.000Z" }
+];
+const insightTasks = [
+  { id: "t-overdue", tankId: "tank-a", title: "Test water", category: "testing", dueAt: "2026-12-10T00:00:00.000Z" },
+  { id: "t-open", tankId: "tank-a", title: "Trim plants", category: "plant_trim", dueAt: "2026-12-12T00:00:00.000Z" },
+  { id: "t-done", tankId: "tank-a", title: "Clean glass", category: "glass_clean", dueAt: "2026-12-01T00:00:00.000Z", completedAt: "2026-12-02T00:00:00.000Z" },
+  { id: "t-other", tankId: "tank-b", title: "Other tank task", category: "other", dueAt: "2026-12-01T00:00:00.000Z" }
+];
+const insightInventory = [
+  { id: "i-fish", tankId: "tank-a", kind: "livestock", name: "Tetra", quantity: 6, createdAt: "2026-12-01T00:00:00.000Z" },
+  { id: "i-plant", tankId: "tank-a", kind: "plant", name: "Anubias", quantity: 3, createdAt: "2026-12-01T00:00:00.000Z" },
+  { id: "i-other", tankId: "tank-b", kind: "livestock", name: "Guppy", quantity: 4, createdAt: "2026-12-01T00:00:00.000Z" }
+];
+const overview = buildTankOverviewMetrics("tank-a", insightTests, insightTasks, insightInventory, insightsNow);
+assert.equal(overview.waterTestCount, 2);
+assert.equal(overview.latestTest?.id, "w-new");
+assert.equal(overview.recordedMeasurements, 2);
+assert.equal(overview.openTaskCount, 2);
+assert.equal(overview.overdueTaskCount, 1);
+assert.equal(overview.completedTaskCount, 1);
+assert.equal(overview.livestockUnits, 6);
+assert.equal(overview.plantUnits, 3);
+assert.equal(overview.inventoryEntryCount, 2);
+assert.equal(overview.latestTestAgeDays, 1);
+const emptyOverview = buildTankOverviewMetrics("missing", insightTests, insightTasks, insightInventory, insightsNow);
+assert.equal(emptyOverview.latestTest, null);
+assert.equal(emptyOverview.latestTestAgeDays, null);
+assert.equal(emptyOverview.recordedMeasurements, 0);
+
+const sevenDayTrend = buildWaterTrendPoints(insightTests, "ph", 7, insightsNow, 10);
+assert.deepEqual(sevenDayTrend.map((point) => point.id), ["w-new"]);
+const allTrend = buildWaterTrendPoints(insightTests, "ph", null, insightsNow, 10);
+assert.deepEqual(allTrend.map((point) => point.id), ["w-old", "w-new"]);
+assert.deepEqual(buildWaterTrendPoints(insightTests, "nitrateMgL", null, insightsNow).map((point) => point.value), [10]);
+assert.deepEqual(buildWaterTrendPoints(insightTests, "ph", null, insightsNow, 1, (value) => value * 2).map((point) => point.value), [14]);
+assert.deepEqual(buildWaterTrendPoints(insightTests, "salinityPpt", null, insightsNow), []);
