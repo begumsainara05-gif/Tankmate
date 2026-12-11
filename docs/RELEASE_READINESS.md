@@ -171,3 +171,12 @@ The owner has accepted original approved branding assets and authenticated Andro
 - [x] Added npm overrides for patched `decode-uri-component`, `image-size`, `postcss` and `tar` versions based on the advisories detected by CI.
 - [ ] Re-run CI to verify the resolved dependency tree, full tests and TypeScript. Do not treat the audit as clean until the workflow reports success.
 - [ ] Moderate-severity `glob` and `minimatch` findings remain under review; avoid broad major-version overrides without compatibility tests.
+
+## Verification checkpoint — 2026-12-11, commit b5412396
+
+- [x] Full branding-branch validation passed (run 48848759934), including npm audit, all automated tests, TypeScript, catalog report and Expo configuration.
+- [x] CodeQL passed (run 48848759855).
+- [x] A package lockfile is now present on the working branch.
+- [ ] Dedicated `npm ci` lockfile verification remains pending (run 48848759861); do not mark reproducible installs complete until it succeeds.
+- [ ] Original approved brand assets and authenticated Android signing remain intentionally deferred to the final stage.
+- [ ] Commercial data permissions, physical-device testing and owner-approved privacy/legal review remain open; these cannot be replaced by source-level tests.
