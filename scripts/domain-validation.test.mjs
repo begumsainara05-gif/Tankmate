@@ -23,7 +23,9 @@ assert.equal(validateTankDraft({ ...tank, setupDate: "2026-02-28" }).length, 0);
 assert.ok(validateWaterTest({ testedAt: "not-a-date", ph: 7 }).some((issue) => issue.field === "testedAt"));
 assert.ok(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ph: 15 }).some((issue) => issue.field === "ph"));
 assert.equal(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ph: 7 }).length, 0);
-assert.equal(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ghDgh: 8, khDkh: 4, chlorineMgL: 0 }).length, 0);
+assert.equal(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ghDgh: 8, khDkh: 4, chlorineMgL: 0, salinityPpt: 35, specificGravity: 1.025 }).length, 0);
+assert.ok(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", salinityPpt: 60 }).some((issue) => issue.field === "salinityPpt"));
+assert.ok(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", specificGravity: 1.2 }).some((issue) => issue.field === "specificGravity"));
 assert.ok(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", chlorineMgL: -0.1 }).some((issue) => issue.field === "chlorineMgL"));
 
 
@@ -38,7 +40,7 @@ assert.equal(parseLocalDateOnly("2024-02-29")?.getDate(), 29);
 assert.equal(dateInputValue(addLocalDays(fixedDate, 1)), "2026-12-12");
 
 assert.ok(freshwaterPlantCatalog.length >= 10);
-assert.ok(freshwaterPlantCatalog.every((plant) => plant.name && plant.group && plant.placement && plant.lightLevel));
+assert.ok(freshwaterPlantCatalog.every((plant) => plant.name && plant.group && plant.placement && plant.lightLevel && plant.waterType === "freshwater"));
 assert.ok(freshwaterPlantCatalog.some((plant) => plant.beginnerFriendly));
 assert.deepEqual(new Set(freshwaterPlantCatalog.map((plant) => plant.group)), new Set(["Rhizome", "Rosette", "Stem", "Moss", "Carpet"]));
 assert.ok(freshwaterPlantCatalog.every((plant) => ["Low", "Low–medium", "Medium", "Medium–high"].includes(plant.lightLevel)));
@@ -46,11 +48,12 @@ assert.ok(freshwaterPlantCatalog.some((plant) => plant.placement === "Floating")
 assert.ok(filterPlantCatalog(freshwaterPlantCatalog, { placement: "Floating" }).every((plant) => plant.placement === "Floating"));
 assert.ok(filterPlantCatalog(freshwaterPlantCatalog, { group: "Rhizome" }).every((plant) => plant.group === "Rhizome"));
 assert.ok(filterPlantCatalog(freshwaterPlantCatalog, { beginnerFriendlyOnly: true }).every((plant) => plant.beginnerFriendly));
+assert.ok(filterPlantCatalog(freshwaterPlantCatalog, { waterType: "marine" }).length === 0);
 assert.deepEqual(filterPlantCatalog(freshwaterPlantCatalog, { group: "Carpet", placement: "Floating" }), []);
 assert.equal(filterPlantCatalog(freshwaterPlantCatalog, { beginnerFriendlyOnly: true }).length > 0, true);
 
 
-assert.ok(freshwaterPetFishCatalog.length >= 160);
+assert.ok(freshwaterPetFishCatalog.length >= 175);
 assert.equal(new Set(freshwaterPetFishCatalog.map((fish) => fish.id)).size, freshwaterPetFishCatalog.length);
 assert.equal(new Set(freshwaterPetFishCatalog.map((fish) => fish.scientificName.toLowerCase())).size, freshwaterPetFishCatalog.length);
 assert.ok(freshwaterPetFishCatalog.every((fish) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fish.id)));
@@ -61,6 +64,10 @@ assert.ok(searchFishCatalog("Dario dario").some((fish) => fish.commonName === "S
 assert.ok(searchFishCatalog("", "Killifish").every((fish) => fish.group === "Killifish"));
 assert.ok(filterFishForCurrentTankType(freshwaterPetFishCatalog, "freshwater").every((fish) => fish.waterType === "freshwater"));
 assert.ok(filterFishForCurrentTankType(freshwaterPetFishCatalog, "planted").every((fish) => fish.waterType === "freshwater"));
+assert.ok(filterFishForCurrentTankType(freshwaterPetFishCatalog, "brackish").every((fish) => fish.waterType === "brackish"));
+assert.ok(filterFishForCurrentTankType(freshwaterPetFishCatalog, "marine").every((fish) => fish.waterType === "marine"));
+assert.ok(searchFishCatalog("clownfish").some((fish) => fish.waterType === "marine"));
+assert.ok(searchFishCatalog("bumblebee goby").some((fish) => fish.waterType === "brackish"));
 assert.ok(!filterFishForCurrentTankType(freshwaterPetFishCatalog, "freshwater").some((fish) => fish.waterType === "brackish" || fish.waterType === "marine" || fish.waterType === "variable"));
 assert.ok(freshwaterPetFishCatalog.every((fish) => fish.commonName && fish.scientificName && fish.group && fish.waterType));
 assert.ok(freshwaterPetFishCatalog.every((fish) => fish.profileStatus === "needs_review" || fish.profile));
@@ -82,6 +89,9 @@ assert.ok(freshwaterPetFishCatalog.filter((fish) => fish.profile?.foodOptions).e
   fish.profile?.foodOptions?.sourceIds.every((sourceId) => fishSources.some((source) => source.id === sourceId))
 ));
 assert.ok(freshwaterPetFishCatalog.some((fish) => fish.profileStatus === "needs_review"));
+assert.equal(getFishById("amphiprion-ocellaris")?.waterType, "marine");
+assert.equal(getFishById("scatophagus-argus")?.waterType, "brackish");
+assert.equal(getFishById("amphiprion-ocellaris")?.profile, undefined);
 assert.equal(getFishById("tanichthys-albonubes")?.profile?.temperatureC?.value.min, 17);
 assert.equal(getFishById("misgurnus-anguillicaudatus")?.profile?.adultSizeCm?.value.max, 25);
 assert.equal(getFishById("sewellia-lineolata")?.profile?.cautions?.sourceIds[0], "oata-hillstream-weather-loaches");
