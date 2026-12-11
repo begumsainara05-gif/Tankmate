@@ -850,10 +850,10 @@ export default function HomeScreen() {
                   <Field label="Food and diet (optional)" value={fishFood} onChangeText={setFishFood} placeholder="Species-appropriate foods" multiline/>
                   <Field label="Natural habitat (optional)" value={fishHabitat} onChangeText={setFishHabitat} placeholder="Natural habitat and water flow" multiline/>
                   <Field label="Feeding frequency (optional)" value={fishFeedingFrequency} onChangeText={setFishFeedingFrequency} placeholder="Enter verified care guidance"/>
-                  <Field label={"Adult size (" + (unitSystem === "metric" ? "cm" : "in") + ", optional)"} value={fishAdultSize} onChangeText={setFishAdultSize} placeholder="Enter expected adult size"/>
+                  <Field label={"Adult size (" + (unitSystem === "metric" ? "cm" : "in") + ", optional)"} value={fishAdultSize} onChangeText={setFishAdultSize} placeholder={unitSystem === "metric" ? "e.g. 4–5 cm" : "e.g. 1.6–2 in"}/>
                   <Field label="Temperament / compatibility notes" value={fishTemperament} onChangeText={setFishTemperament} placeholder="Enter verified compatibility notes" multiline/>
                   <Field label="Tank zone (optional)" value={fishTankZone} onChangeText={setFishTankZone} placeholder="Top, middle, bottom, etc."/>
-                  <Field label={"Temperature range (°" + temperatureUnit + ", optional)"} value={fishWaterTemperature} onChangeText={setFishWaterTemperature} placeholder="Enter verified species range"/>
+                  <Field label={"Temperature range (°" + temperatureUnit + ", optional)"} value={fishWaterTemperature} onChangeText={setFishWaterTemperature} placeholder={temperatureUnit === "C" ? "e.g. 24–28 °C" : "e.g. 75–82 °F"}/>
                   <Field label="pH range (optional)" value={fishPhRange} onChangeText={setFishPhRange} placeholder="Enter verified species range"/>
                   <Field label="Minimum tank volume (optional)" value={fishMinimumTankVolume} onChangeText={setFishMinimumTankVolume} placeholder="Include unit and source"/>
                 </>}
