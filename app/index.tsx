@@ -173,7 +173,7 @@ export default function HomeScreen() {
       setTestDate(localDateKey());
       setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setTestNotes("");
     }
-    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); }
+    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); }
     if (kind === "task") {
       setEditingTaskId(null); setTaskTitle(""); setTaskNotes(""); setTaskCategory("other");
       setTaskDueDate(localDateKey(addLocalDays(new Date(), 1)));
@@ -497,6 +497,7 @@ export default function HomeScreen() {
   };
 
   const latest = tests[0];
+  const pendingTasks = useMemo(() => tasks.filter((task) => !task.completedAt), [tasks]);
   const metricOptions: { key: MetricKey; label: string; unit: string }[] = [
     { key: "ph", label: "pH", unit: "" },
     { key: "ammoniaMgL", label: "Ammonia", unit: "mg/L" },
@@ -505,17 +506,21 @@ export default function HomeScreen() {
     { key: "temperatureC", label: "Temp.", unit: "°C" }
   ];
   const activeMetric = metricOptions.find((item) => item.key === selectedMetric) ?? metricOptions[0];
-  const overdueTaskCount = tasks.filter((task) => isTaskOverdue(task)).length;
-  const completedTaskCount = tasks.filter((task) => !!task.completedAt).length;
-  const visibleCareTasks = tasks.filter((task) => careFilter === "all" || (careFilter === "open" && !task.completedAt) || (careFilter === "overdue" && isTaskOverdue(task)) || (careFilter === "completed" && !!task.completedAt)).sort((a, b) => Number(!!a.completedAt) - Number(!!b.completedAt) || a.dueAt.localeCompare(b.dueAt));
-  const rangeStart = chartRange === "all" ? 0 : Date.now() - (chartRange === "7d" ? 7 : 30) * 24 * 60 * 60 * 1000;
-  const chartPoints = tests
-    .filter((test) => chartRange === "all" || new Date(test.testedAt).getTime() >= rangeStart)
-    .slice(0, 10)
-    .reverse()
-    .map((test) => ({ id: test.id, date: test.testedAt, value: test[selectedMetric] }))
-    .filter((point) => point.value !== undefined);
-  const chartMax = Math.max(1, ...chartPoints.map((point) => point.value ?? 0));
+  const overdueTaskCount = useMemo(() => tasks.filter((task) => isTaskOverdue(task)).length, [tasks]);
+  const completedTaskCount = useMemo(() => tasks.filter((task) => !!task.completedAt).length, [tasks]);
+  const visibleCareTasks = useMemo(() => tasks
+    .filter((task) => careFilter === "all" || (careFilter === "open" && !task.completedAt) || (careFilter === "overdue" && isTaskOverdue(task)) || (careFilter === "completed" && !!task.completedAt))
+    .sort((a, b) => Number(!!a.completedAt) - Number(!!b.completedAt) || a.dueAt.localeCompare(b.dueAt)), [tasks, careFilter]);
+  const chartPoints = useMemo(() => {
+    const rangeStart = chartRange === "all" ? 0 : Date.now() - (chartRange === "7d" ? 7 : 30) * 24 * 60 * 60 * 1000;
+    return tests
+      .filter((test) => chartRange === "all" || new Date(test.testedAt).getTime() >= rangeStart)
+      .slice(0, 10)
+      .reverse()
+      .map((test) => ({ id: test.id, date: test.testedAt, value: test[selectedMetric] }))
+      .filter((point) => point.value !== undefined);
+  }, [tests, chartRange, selectedMetric]);
+  const chartMax = useMemo(() => Math.max(1, ...chartPoints.map((point) => point.value ?? 0)), [chartPoints]);
   const tabs: { label: Tab; icon: keyof typeof Ionicons.glyphMap }[] = [
     { label: "Overview", icon: "grid-outline" },
     { label: "Journal", icon: "book-outline" },
@@ -580,8 +585,8 @@ export default function HomeScreen() {
                 </View>
 
                 <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>On your care list</Text><Text style={styles.sectionHint}>A gentle nudge, not a rigid rule</Text></View><Pressable onPress={() => setTab("Care")}><Text style={styles.textLink}>See all <Ionicons name="arrow-forward" size={11}/></Text></Pressable></View>
-                {tasks.filter((task) => !task.completedAt).slice(0,2).map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)} onEdit={() => openTaskEditor(task)} onDelete={() => removeTask(task)}/>)}
-                {tasks.filter((task) => !task.completedAt).length === 0 && <View style={styles.emptyInline}><Ionicons name="checkmark-circle-outline" size={20} color={colors.forest}/><Text style={styles.emptyInlineText}>No pending tasks. Add a routine when you're ready.</Text></View>}
+                {pendingTasks.slice(0,2).map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)} onEdit={() => openTaskEditor(task)} onDelete={() => removeTask(task)}/>)}
+                {pendingTasks.length === 0 && <View style={styles.emptyInline}><Ionicons name="checkmark-circle-outline" size={20} color={colors.forest}/><Text style={styles.emptyInlineText}>No pending tasks. Add a routine when you're ready.</Text></View>}
                 <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Life in this tank</Text><Text style={styles.sectionHint}>Keep track of your fish and plants</Text></View><Pressable onPress={() => openModal("life")}><Text style={styles.textLink}>+ Add entry</Text></Pressable></View>
                 {inventory.length === 0 ? <View style={styles.emptyInline}><Ionicons name="leaf-outline" size={19} color={colors.forest}/><Text style={styles.emptyInlineText}>Add fish or plants to keep a simple inventory.</Text></View> : inventory.map((entry) => <View key={entry.id} style={styles.lifeRow}><View style={styles.lifeIcon}><Ionicons name={entry.kind === "plant" ? "leaf-outline" : "fish-outline"} size={17} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.taskName}>{entry.name}</Text><Text style={styles.taskDue}>{entry.kind === "plant" ? "Plant" : "Livestock"} · Quantity {entry.quantity}{entry.notes ? " · " + entry.notes : ""}</Text></View><Pressable onPress={() => openLifeEditor(entry)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel="Edit inventory entry"><Ionicons name="pencil-outline" size={15} color={colors.forest}/></Pressable><Pressable onPress={() => removeLifeEntry(entry)} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel={`Remove ${entry.name}`}><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View>)}
                 <View style={styles.trustNote}><Ionicons name="shield-checkmark-outline" size={18} color={colors.gold}/><Text style={styles.trustText}>Tankmate keeps your records organised. A reading alone cannot confirm that every fish is safe or healthy.</Text></View>
