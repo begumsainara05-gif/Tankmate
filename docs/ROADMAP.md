@@ -20,7 +20,7 @@
 - [x] Strict shared calendar-date validation, timezone-safe local date handling, and domain regression tests.
 - [x] Automated backup schema and integrity validation tests.
 - [x] Backup restore round-trip and interrupted-write fault-injection tests.
-- [x] Local persistence helper tests for corrupt JSON, version mismatch, invalid records, duplicate IDs, and failed writes.
+- [x] Local persistence helper tests for corrupt JSON, version mismatch, invalid records, duplicate IDs, and failed writes.\n- [x] Serialized local reads, saves, and backup restore operations with concurrent-write regression tests.
 - [x] Manual JSON backup export and validated paste-based restore with explicit replacement confirmation.
 - [ ] Broader repository integration and device persistence tests.
 - [ ] Verify signed Android/iOS builds and resolve all runtime issues.
