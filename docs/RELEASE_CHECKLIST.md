@@ -4,21 +4,23 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 
 ## 1. Reproducible source and CI
 
-- [ ] Generate and review a package lockfile using the project's supported Node/npm versions.
-- [ ] Commit the lockfile and change CI from `npm install` to `npm ci`.
-- [ ] Confirm a clean checkout installs and builds without relying on a developer's local cache.
-- [x] Keep unit/domain tests, TypeScript, Expo Doctor, Android export, and CodeQL green in CI (latest successful runs: CI 48700178823; CodeQL 48700178741).
+- [ ] Review and merge the generated dependency lockfile PR into `branding-eas-setup` after owner approval.
+- [x] Verify a clean `npm ci` install, all four automated test suites, TypeScript, and Expo public configuration validation in GitHub Actions (lockfile workflow run 48723954875).
+- [x] Verify the branding branch validation workflow completed successfully (run 48723954863).
+- [ ] Restore the approved brand assets, then run the asset preflight, Expo Doctor, and Android export gates.
+- [ ] Run/review CodeQL for the release candidate branch or target PR; the existing CodeQL workflow currently targets `main`.
 - [ ] Review Dependabot pull requests manually; coordinate Expo SDK, React Native, and native-module upgrades rather than merging them blindly.
 - [ ] Review dependency licenses and known vulnerabilities before each release.
 
 ## 2. App identity and build configuration
 
-- [ ] Confirm the permanent Android application ID and iOS bundle identifier with the owner before setting them.
-- [ ] Confirm app display name, URL scheme, versioning policy, and supported platforms.
-- [ ] Create final app icon, adaptive icon, splash assets, and store screenshots.
-- [ ] Configure EAS or another documented build pipeline only after identity is approved.
-- [ ] Store signing credentials in the build provider's secret store; never commit keystores, provisioning profiles, passwords, or tokens.
-- [ ] Produce signed Android and iOS artifacts and retain build provenance.
+- [x] Configure app display name, URL scheme, version, Android package and iOS bundle identifier in `app.json`.
+- [x] Add EAS build profiles for development APK, internal preview APK, and production Android AAB.
+- [ ] Owner confirms permanent store identity and versioning policy before store submission.
+- [ ] Restore and validate final launcher icon, adaptive icon, and light/dark splash artwork from the original approved asset pack.
+- [ ] Link the project to the owner's authenticated EAS account.
+- [ ] Configure signing through EAS-managed credentials; never commit keystores, provisioning profiles, passwords, or tokens.
+- [ ] Produce signed Android and iOS artifacts where supported and retain build provenance.
 
 ## 3. Data integrity and recovery
 
@@ -57,13 +59,14 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 - [ ] Collect consented feedback and resolve high-severity usability/data-loss issues.
 - [ ] Test upgrade from the previous build and confirm existing local data remains readable.
 - [ ] Prepare release notes, known limitations, support process, and rollback plan.
-- [ ] Obtain the owner's explicit approval before publishing, deploying, or changing repository visibility.
+- [ ] Obtain the owner's explicit approval before publishing, deploying, merging to `main`, or changing repository visibility.
 
 ## Current known blockers
 
-- No committed dependency lockfile; CI currently installs with `npm install`.
-- No confirmed permanent Android/iOS identifiers, final icon/splash assets, or signed builds.
-- No physical-device QA evidence in the repository.
+- Dependency lockfile exists on the automation PR branch and passed `npm ci`, tests, TypeScript and Expo config checks; PR #8 is still open and has not been merged into the working branch.
+- Original approved brand PNG assets are not currently present in the repository. Expo Doctor's asset-dependent check and Android export are therefore deferred; no replacement artwork is authorized.
+- EAS account linking and managed Android signing are not configured; no signed APK/AAB/IPA has been produced.
+- No physical-device QA evidence is recorded.
 - Local-data deletion is implemented and automated tests cover success, partial removal, incomplete verification, and queue recovery; physical-device verification remains open.
 - Backup restore rollback is best-effort rather than atomic. Failed writes trigger a rollback attempt and read-back verification; real-device interruption testing remains required.
 - No published privacy policy, terms, or support contact.
