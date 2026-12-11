@@ -160,3 +160,7 @@ Tankmate is production-ready only when all release blockers above are either com
 - [x] Dependency-lockfile verification run 48846431504 passed the full automated tests, TypeScript and Expo public configuration for commit `88eeed3c979ca9751b78d5e1a3ed429336b97e9a`.
 - [ ] A high-severity dependency vulnerability audit was added to the branch validation workflow but has not yet completed a run.
 - [ ] The lockfile pull request remains open and unmerged pending owner review.
+
+## Owner scope decision — 2026-12-11
+
+The owner has accepted original approved branding assets and authenticated Android signing as final-stage tasks. Continue all other engineering and QA work without waiting for those two items. They remain release gates: a production build cannot be signed, installed as a release candidate or distributed until the original approved assets and owner-authenticated signing are supplied and verified.
