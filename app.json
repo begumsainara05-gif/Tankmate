@@ -12,24 +12,42 @@
       "image": "./assets/splash/splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#0B3C49",
-      "dark": {"image": "./assets/splash/splash-dark.png", "backgroundColor": "#071F27"}
+      "dark": {
+        "image": "./assets/splash/splash-dark.png",
+        "backgroundColor": "#071F27"
+      }
     },
-    "ios": {"bundleIdentifier": "app.tankmate.mobile", "buildNumber": "1"},
+    "ios": {
+      "bundleIdentifier": "app.tankmate.mobile",
+      "buildNumber": "1"
+    },
     "android": {
       "package": "app.tankmate.mobile",
       "versionCode": 1,
       "allowBackup": true,
-      "adaptiveIcon": {"foregroundImage": "./assets/icons/adaptive-foreground.png", "backgroundColor": "#0B3C49"}
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icons/adaptive-foreground.png",
+        "backgroundColor": "#0B3C49"
+      }
     },
     "plugins": [
       "expo-router",
-      ["expo-splash-screen", {
-        "image": "./assets/splash/splash-mark.png",
-        "imageWidth": 250,
-        "backgroundColor": "#0B3C49",
-        "dark": {"image": "./assets/splash/splash-mark-dark.png", "backgroundColor": "#071F27"}
-      }]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash/splash-mark.png",
+          "imageWidth": 250,
+          "backgroundColor": "#0B3C49",
+          "dark": {
+            "image": "./assets/splash/splash-mark-dark.png",
+            "backgroundColor": "#071F27"
+          }
+        }
+      ],
+      "expo-notifications"
     ],
-    "experiments": {"typedRoutes": true}
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }
