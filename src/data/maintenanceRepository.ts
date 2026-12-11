@@ -10,10 +10,10 @@ const VERSION = 1;
 type Collection = VersionedCollection<MaintenanceTask>;
 
 async function read(): Promise<Collection> {
-  return readVersionedCollection(AsyncStorage, KEY, VERSION, isValidMaintenanceTaskRecord, "care schedule");
+  return readVersionedCollection(AsyncStorage, KEY, VERSION, isValidMaintenanceTaskRecord, "care schedule", 10000);
 }
 function updateCollection(update: (collection: Collection) => Collection): Promise<void> {
-  return updateVersionedCollection(AsyncStorage, KEY, VERSION, isValidMaintenanceTaskRecord, "care schedule", update);
+  return updateVersionedCollection(AsyncStorage, KEY, VERSION, isValidMaintenanceTaskRecord, "care schedule", update, 10000);
 }
 
 export const maintenanceRepository = {
