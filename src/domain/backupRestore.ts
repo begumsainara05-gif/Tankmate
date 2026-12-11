@@ -21,7 +21,7 @@ export type BackupRestoreSummary = {
   inventory: number;
 };
 
-/** AsyncStorage has no multi-key transaction; rollback is best-effort. */
+/** AsyncStorage has no multi-key transaction; rollback is best-effort and read-back verified. */
 export async function restoreBackupCollections(json: string, storage: BackupStorage): Promise<BackupRestoreSummary> {
   return withStorageLock(async () => {
     const backup = parseTankmateBackup(json);
@@ -45,10 +45,14 @@ export async function restoreBackupCollections(json: string, storage: BackupStor
         });
         if (restoreValues.length) await storage.multiSet(restoreValues);
         if (removeKeys.length) await storage.multiRemove(removeKeys);
+
+        const restoredValues = await Promise.all(BACKUP_STORAGE_KEYS.map((key) => storage.getItem(key)));
+        const rollbackVerified = previous.every((value, index) => restoredValues[index] === value);
+        if (!rollbackVerified) throw new Error("Rollback read-back did not match the original snapshot.");
       } catch {
-        throw new Error("Restore could not be completed, and automatic rollback also failed. Keep the original backup file and do not clear app storage.");
+        throw new Error("Restore could not be completed, and automatic rollback could not be verified. Keep the original backup file and do not clear app storage.");
       }
-      throw new Error("Restore could not be completed. Your previous local records were restored.");
+      throw new Error("Restore could not be completed. Your previous local records were restored and verified.");
     }
 
     return {
@@ -57,6 +61,5 @@ export async function restoreBackupCollections(json: string, storage: BackupStor
       careTasks: backup.appData.careTasks.length,
       inventory: backup.appData.inventory.length
     };
-
   });
 }
