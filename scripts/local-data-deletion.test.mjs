@@ -1,21 +1,24 @@
 import assert from "node:assert/strict";
 import { deleteTankmateLocalData, TANKMATE_STORAGE_KEYS } from "../src/domain/localDataDeletion.ts";
 
+function createAdapter(store) {
+  return {
+    async multiRemove(keys) {
+      for (const key of keys) store.delete(key);
+    },
+    async multiGet(keys) {
+      return keys.map((key) => [key, store.get(key) ?? null]);
+    }
+  };
+}
+
+// Success removes only Tankmate-owned keys and preserves unrelated app data.
 const store = new Map(TANKMATE_STORAGE_KEYS.map((key) => [key, "saved"]));
 store.set("@another-app/data", "keep");
+await deleteTankmateLocalData(createAdapter(store));
+assert.deepEqual([...store.keys()], ["@another-app/data"]);
 
-const adapter = {
-  async multiRemove(keys) {
-    for (const key of keys) store.delete(key);
-  },
-  async multiGet(keys) {
-    return keys.map((key) => [key, store.get(key) ?? null]);
-  }
-};
-
-await deleteTankmateLocalData(adapter);
-assert.deepEqual([...store.keys()], ["@another-app/data"], "only Tankmate-owned keys should be removed");
-
+// A partial remove must be detected.
 const partialStore = new Map(TANKMATE_STORAGE_KEYS.map((key) => [key, "saved"]));
 const partialAdapter = {
   async multiRemove(keys) {
@@ -27,16 +30,30 @@ const partialAdapter = {
 };
 await assert.rejects(
   deleteTankmateLocalData(partialAdapter),
-  /Some Tankmate records could not be deleted/
+  /could not be verified as deleted/
 );
 
-// A failed operation must not poison the shared storage queue.
-const goodStore = new Map(TANKMATE_STORAGE_KEYS.map((key) => [key, "saved"]));
-const goodAdapter = {
-  async multiRemove(keys) { for (const key of keys) goodStore.delete(key); },
-  async multiGet(keys) { return keys.map((key) => [key, goodStore.get(key) ?? null]); }
+// Missing verification results are not silently treated as successful deletion.
+const incompleteResultAdapter = {
+  async multiRemove() {},
+  async multiGet(keys) {
+    return keys.slice(0, -1).map((key) => [key, null]);
+  }
 };
-await deleteTankmateLocalData(goodAdapter);
-assert.equal(goodStore.size, 0);
+await assert.rejects(
+  deleteTankmateLocalData(incompleteResultAdapter),
+  /could not be verified as deleted/
+);
+
+// A storage error is surfaced and must not poison the shared operation queue.
+const failingAdapter = {
+  async multiRemove() { throw new Error("simulated storage failure"); },
+  async multiGet(keys) { return keys.map((key) => [key, null]); }
+};
+await assert.rejects(deleteTankmateLocalData(failingAdapter), /simulated storage failure/);
+
+const recoveryStore = new Map(TANKMATE_STORAGE_KEYS.map((key) => [key, "saved"]));
+await deleteTankmateLocalData(createAdapter(recoveryStore));
+assert.equal(recoveryStore.size, 0);
 
 console.log("Local data deletion tests passed.");
