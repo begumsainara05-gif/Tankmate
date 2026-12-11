@@ -7,6 +7,26 @@ const fishIds = petFishCatalog.map((fish) => fish.id);
 const duplicateValues = (values) => [...new Set(values.filter((value, index) => values.indexOf(value) !== index))];
 const careKeys = ["naturalHabitat", "diet", "foodOptions", "adultSizeCm", "temperament", "tankZone", "temperatureC", "ph", "ghDgh", "khDkh", "minimumTankLitres", "socialNeeds", "aquariumSetup", "cautions"];
 const fishCareCoverage = Object.fromEntries(careKeys.map((key) => [key, petFishCatalog.filter((fish) => !!fish.profile?.[key]).length]));
+const fishCareCoveragePercent = Object.fromEntries(careKeys.map((key) => [
+  key,
+  Number((petFishCatalog.filter((fish) => !!fish.profile?.[key]).length / petFishCatalog.length * 100).toFixed(1))
+]));
+const priorityCareFields = ["foodOptions", "naturalHabitat", "diet", "temperatureC", "ph", "minimumTankLitres", "socialNeeds", "aquariumSetup", "cautions"];
+const fishCareGaps = petFishCatalog.map((fish) => ({
+  id: fish.id,
+  commonName: fish.commonName,
+  scientificName: fish.scientificName,
+  profileStatus: fish.profileStatus,
+  missingPriorityFields: priorityCareFields.filter((field) => !fish.profile?.[field]),
+  unknownFields: fish.profile?.unknownFields ?? ["entire care profile"]
+}));
+const fishProfilesWithFood = petFishCatalog.filter((fish) => !!fish.profile?.foodOptions).length;
+const fishProfilesWithHabitat = petFishCatalog.filter((fish) => !!fish.profile?.naturalHabitat).length;
+const fishProfilesWithBothFoodAndHabitat = petFishCatalog.filter((fish) => !!fish.profile?.foodOptions && !!fish.profile?.naturalHabitat).length;
+const fishProfilesWithNoCareData = petFishCatalog.filter((fish) => !fish.profile).length;
+const groupLevelCareFacts = petFishCatalog.reduce((total, fish) => total + Object.values(fish.profile ?? {}).filter((fact) =>
+  fact && typeof fact === "object" && typeof fact.note === "string" && /group-level/i.test(fact.note)
+).length, 0);
 const unresolvedFishSources = [];
 for (const fish of petFishCatalog) {
   for (const [field, fact] of Object.entries(fish.profile ?? {})) {
@@ -45,6 +65,14 @@ const report = {
     profiles: petFishCatalog.filter((fish) => !!fish.profile).length,
     foodGuides: petFishCatalog.filter((fish) => !!fish.profile?.foodOptions).length,
     careFieldCoverage: fishCareCoverage,
+    careFieldCoveragePercent: fishCareCoveragePercent,
+    priorityCareFields,
+    foodProfileCount: fishProfilesWithFood,
+    habitatProfileCount: fishProfilesWithHabitat,
+    foodAndHabitatProfileCount: fishProfilesWithBothFoodAndHabitat,
+    noCareProfileCount: fishProfilesWithNoCareData,
+    explicitlyGroupLevelFactCount: groupLevelCareFacts,
+    fishCareGaps,
     sourceRecords: fishSources.length,
     sourceReuseStatus: fishSourcesByReuseStatus,
     unresolvedSourceReferences: unresolvedFishSources
