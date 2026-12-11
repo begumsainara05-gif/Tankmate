@@ -28,3 +28,9 @@
 
 ## Release gate
 No public launch until privacy/legal disclosures, local-data deletion, backup/restore, device security, dependency review, and release checks have passed.
+
+## Local data deletion
+
+The My tanks screen now includes a user-initiated permanent deletion action. It names the four Tankmate-owned AsyncStorage collections, asks for destructive confirmation, recommends exporting a backup first, and verifies that those keys are absent after the storage removal call. The deletion operation is serialized with other Tankmate storage work.
+
+This does not guarantee secure erasure from device backups, filesystem snapshots, or platform-managed storage. It is a user-facing removal of the app's four current local collections, not a forensic wipe. Verify the behavior on supported physical devices before release.
