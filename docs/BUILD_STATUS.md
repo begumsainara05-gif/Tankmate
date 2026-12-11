@@ -12,40 +12,46 @@
 - Care tasks with categories, due dates, notes, completion, edit/delete, and All/Open/Overdue/Completed filters.
 - Basic livestock and plant inventory with create/edit/delete.
 - User-initiated JSON backup export and validated paste-based restore.
-- Backup export now reads all four collections as one serialized snapshot, validates cross-record tank references, and refuses to export corrupt or inconsistent local data.
+- Backup export reads all four collections as one serialized snapshot, validates cross-record tank references, and refuses to export corrupt or inconsistent local data.
 - Backup schema validation with record limits, duplicate-ID checks, date/numeric validation, and tank-reference integrity.
-- Backup restore orchestration with pre-write snapshots and best-effort rollback.
+- Backup restore snapshots all four original collections before replacement. If a write fails, it attempts rollback and reads all four keys back to verify that they match the original snapshot.
 - Shared versioned-collection parsing and record-level validation for all four local repositories.
 - A single in-runtime storage operation queue serializes collection reads, read-modify-write saves, and multi-collection backup restores to prevent lost updates and partial-restore reads.
 - Concurrent-write and queued-read regression tests verify saves are not lost and failed operations do not block later writes.
 - Shared strict date validation; impossible dates such as February 30 are rejected.
 - Local calendar date utilities prevent UTC timezone shifts in date inputs, due-date overdue checks, and date-only display.
-- Automated tests for backup validation, restore fault injection, domain validation, and local collection integrity.
+- Automated tests for backup validation, restore fault injection including failed rollback verification, domain validation, local collection integrity, and local-data deletion.
 - CI includes automated tests, TypeScript, Expo diagnostics, and Android JavaScript bundle export.
 - Expo SDK 54 peer dependencies for expo-constants, expo-linking, and expo-font are explicitly installed.
+- Dependabot proposes weekly npm and GitHub Actions dependency updates; CodeQL scans JavaScript/TypeScript.
 
 ## Latest automated verification
-GitHub Actions run **48695457509** completed successfully on commit 54a474208581a000779341f95307253bc0269f1d, including the serialized-storage and consistent-backup-snapshot changes:
-- npm test — passed (backup/restore, domain/date, and local collection tests).
-- npm run typecheck — passed.
-- npx expo-doctor — passed.
-- npx expo export --platform android — passed.
+GitHub Actions CI run **48700178823** and CodeQL run **48700178741** completed successfully on commit **26bcc0a06488ca33adad57c09b3438e740711b1d**.
 
-This verifies the JavaScript bundle and static project checks. It does not verify a signed installable Android package or real-device behavior.
+CI passed:
+- `npm test` — backup/restore, domain/date, storage-integrity, and local-data deletion suites.
+- `npm run typecheck`.
+- `npx expo-doctor`.
+- `npx expo export --platform android`.
+
+CodeQL analysis — passed.
+
+This verifies automated tests, static checks, and JavaScript bundle export. It does not verify a signed installable Android package or real-device behavior.
 
 ## Current architecture and limitations
 - Data is stored locally with AsyncStorage. There is no account system, cloud sync, or automatic off-device backup.
-- Backup export is user-initiated; restore replaces all four local collections after confirmation. AsyncStorage has no multi-key transaction, so rollback remains best-effort.
+- Backup export is user-initiated; restore replaces all four local collections after confirmation.
+- AsyncStorage has no multi-key transaction. Failed restores trigger best-effort rollback; the implementation verifies the rollback by reading the stored values back, but a process termination or storage failure can still prevent recovery.
 - Local AsyncStorage data is not encrypted by this app. Exported JSON may contain private tank notes; users should share it only with a trusted destination.
 - Recurring schedules, local notifications, species reference content, and advanced charting are not implemented.
-- No committed dependency lockfile exists yet; CI currently uses npm install, not reproducible npm ci.
+- No committed dependency lockfile exists yet; CI currently uses `npm install`, not reproducible `npm ci`.
 
 ## Production blockers
-- Generate and review a committed dependency lockfile, then switch CI to npm ci.
-- Configure stable Android application ID and iOS bundle identifier; add final app icon, splash artwork, and store metadata.
+- Generate and review a committed dependency lockfile, then switch CI to `npm ci`.
+- Confirm stable Android application ID and iOS bundle identifier with the owner; add final app icon, splash artwork, and store metadata.
 - Produce signed Android and iOS builds and test installation/upgrades on physical devices.
 - Complete accessibility review (screen readers, text scaling, contrast, touch targets) on devices.
-- Test backup export/restore and interruption recovery on real devices; document the non-atomic rollback limitation clearly in the UI.
+- Test backup export/restore and interruption recovery on real devices; explain non-atomic rollback limitations clearly in the UI.
 - Complete privacy policy, terms, support contact, data retention/deletion statement, and applicable store disclosures.
 - Complete dependency/security review and a private beta with real aquarium keepers.
 - Verify performance and data behavior with larger histories and multiple tanks.
@@ -54,9 +60,7 @@ This verifies the JavaScript bundle and static project checks. It does not verif
 Tankmate records keeper-entered information. It does not diagnose fish illness or classify water as universally safe/unsafe. It is not a veterinary diagnostic tool.
 
 ## Local-data deletion
-
 - Added an explicit destructive action under My tanks to permanently remove Tankmate's four documented local collections.
 - The action requires a native confirmation, warns the keeper to export a backup first, runs through the shared storage-operation queue, and checks that the four keys are absent after removal.
-- Added regression coverage for scoped deletion, partial deletion, incomplete verification results, storage errors, and queue recovery.
-- The deletion service verifies that every expected key is returned as absent; missing verification results are treated as failure.
-- Automated CI verification is pending for the latest change. Device-level storage behavior still requires physical-device testing.
+- Regression coverage includes scoped deletion, partial deletion, incomplete verification results, storage errors, and queue recovery.
+- Physical-device storage behavior still requires testing.

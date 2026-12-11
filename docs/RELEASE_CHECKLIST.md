@@ -7,7 +7,7 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 - [ ] Generate and review a package lockfile using the project's supported Node/npm versions.
 - [ ] Commit the lockfile and change CI from `npm install` to `npm ci`.
 - [ ] Confirm a clean checkout installs and builds without relying on a developer's local cache.
-- [ ] Keep unit/domain tests, TypeScript, Expo Doctor, Android export, and CodeQL green.
+- [x] Keep unit/domain tests, TypeScript, Expo Doctor, Android export, and CodeQL green in CI (latest successful runs: CI 48700178823; CodeQL 48700178741).
 - [ ] Review Dependabot pull requests manually; coordinate Expo SDK, React Native, and native-module upgrades rather than merging them blindly.
 - [ ] Review dependency licenses and known vulnerabilities before each release.
 
@@ -25,8 +25,9 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 - [ ] Test first launch, app restart, force-stop, device reboot, and upgrade persistence on physical Android devices.
 - [ ] Test all CRUD flows across multiple tanks and large histories.
 - [ ] Test export, fresh-install restore, malformed backup rejection, duplicate IDs, missing tank references, and older schema handling.
-- [ ] Test storage failures during every restore write and verify the documented best-effort rollback behavior.
+- [ ] Test storage failures during every restore write and verify the documented best-effort rollback behavior on physical devices.
 - [ ] Confirm restore replacement counts and user confirmation text match the actual collections.
+- [x] Add automated restore fault-injection tests, including read-back verification of rollback and a simulated rollback that fails verification.
 - [x] Add a user-facing permanent local-data deletion workflow with an explicit destructive confirmation.
 - [x] Add automated verification that every Tankmate-owned storage key is absent after deletion; physical-device verification remains open.
 - [ ] Clearly explain that uninstall/device loss can remove local-only data and that backups are user-managed.
@@ -64,8 +65,9 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 - No confirmed permanent Android/iOS identifiers, final icon/splash assets, or signed builds.
 - No physical-device QA evidence in the repository.
 - Local-data deletion is implemented and automated tests cover success, partial removal, incomplete verification, and queue recovery; physical-device verification remains open.
+- Backup restore rollback is best-effort rather than atomic. Failed writes trigger a rollback attempt and read-back verification; real-device interruption testing remains required.
 - No published privacy policy, terms, or support contact.
-- The storage layer is local AsyncStorage, not an encrypted transactional database; multi-key restore rollback is best-effort.
+- The storage layer is local AsyncStorage, not an encrypted transactional database.
 
 ## Release decision
 

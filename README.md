@@ -13,20 +13,15 @@ Tankmate is a freshwater and planted-aquarium care journal designed around calm,
 - **No dark patterns:** no commission-driven rankings, forced subscriptions, or manipulative reminders.
 
 ## Current MVP functionality
-- Create and manage freshwater / planted tank profiles.
-- Store tank details locally on the device.
-- Record pH, ammonia, nitrite, nitrate, temperature, and notes.
+- Create, edit, archive, restore, and switch between freshwater / planted tank profiles.
+- Record pH, ammonia, nitrite, nitrate, temperature, notes, and test dates.
 - Browse a tank-specific chronological water journal.
-- Create and complete personal care tasks.
-- Switch between multiple tanks.
-- Archive and restore tanks without deleting their local records.
+- View per-parameter trends from saved readings with 7-day, 30-day, and all-recent-record ranges.
+- Create, edit, complete, delete, and filter personal care tasks.
 - Track basic livestock and plant inventory per tank.
-- View simple trends from recorded water-test history.
-- Filter care tasks by all, open, overdue, or completed status.
 - Export a user-initiated JSON backup of tanks, journal entries, care tasks, and inventory through the native share sheet.
-- Validate and restore a pasted Tankmate JSON backup, with an explicit replacement warning and best-effort rollback if storage writes fail.
-- Permanently delete all four Tankmate-owned local collections after explicit destructive confirmation, with verification that each storage key is absent.
-- Permanently delete all four Tankmate-owned local collections through an explicit destructive confirmation, with post-delete verification.
+- Validate and restore a pasted Tankmate JSON backup, with explicit replacement confirmation and best-effort, read-back-verified rollback when a storage write fails.
+- Permanently delete all four Tankmate-owned local collections after explicit destructive confirmation, with post-delete verification.
 
 ## Technology
 - React Native + Expo SDK 54
@@ -51,7 +46,7 @@ npm run typecheck
 ```
 
 ## Current limitations
-This is an early interactive MVP, not a production release. Automated backup, domain, storage-integrity, concurrency, restore-failure, and local-data deletion tests are included in CI. A signed Android install package, iOS build, and physical-device runtime test are not yet verified. Local data is not synced to an account or cloud; backups are user-managed. Recurring reminders and local notifications are not implemented. Restore replaces all four local collections after explicit confirmation; rollback after a storage interruption is best-effort. AsyncStorage data is not encrypted by this app.
+This is an early interactive MVP, not a production release. Automated backup, domain, storage-integrity, concurrency, restore-failure, and local-data deletion tests are included in CI. A signed Android install package, iOS build, and physical-device runtime test are not yet verified. Local data is not synced to an account or cloud; backups are user-managed. Recurring reminders and local notifications are not implemented. Restore replaces all four local collections after explicit confirmation. AsyncStorage does not provide a multi-key transaction, so rollback is best-effort; the app now verifies restored values by reading them back, but this is not equivalent to an atomic database transaction. AsyncStorage data is not encrypted by this app.
 
 ## Aquarium safety
 Tankmate is an organisational and educational tool, not a fish-health diagnosis or veterinary service. It does not apply one universal safe range to every aquarium. Users should follow the instructions for their test kit and consult qualified aquatic professionals or experienced, reputable specialists when they have concerns about fish health.
@@ -61,7 +56,3 @@ Do not commit credentials, signing keys, private user data, or production export
 
 ## License
 No license has been selected. Until one is added, all rights are reserved by the repository owner.
-
-
-## Water trends
-The journal trend view supports per-parameter selection and 7-day, 30-day, or all-recent-record ranges. It plots only readings saved by the user and explains when there is not enough data to show a trend.
