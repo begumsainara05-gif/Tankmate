@@ -16,6 +16,7 @@ import { parseTankmateBackup } from "@/domain/backupValidation";
 import { deleteTankmateLocalData } from "@/domain/localDataDeletion";
 import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTestForTank } from "@/domain/measurements";
+import { buildTankOverviewMetrics, buildWaterTrendPoints } from "@/domain/tankInsights";
 import { convertTemperature, convertVolume, centimetresToInches, preferredTemperatureUnit, preferredVolumeUnit, type UnitSystem } from "@/domain/unitConversion";
 import { plantReferences } from "@/domain/plantSources";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest, TankType } from "@/domain/types";
@@ -585,6 +586,10 @@ export default function HomeScreen() {
   };
 
   const latest = tests[0];
+  const overviewMetrics = useMemo(
+    () => activeTank ? buildTankOverviewMetrics(activeTank.id, tests, tasks, inventory) : null,
+    [activeTank?.id, tests, tasks, inventory]
+  );
   const isSaltwaterSystem = activeTank?.type === "brackish" || activeTank?.type === "marine";
   const recordedMeasurementCount = latest ? [latest.ph, latest.ammoniaMgL, latest.nitriteMgL, latest.nitrateMgL, latest.temperatureC, latest.ghDgh, latest.khDkh, latest.chlorineMgL, ...(isSaltwaterSystem ? [latest.salinityPpt, latest.specificGravity] : [])].filter((value) => value !== undefined).length : 0;
   const applicableMeasurementCount = isSaltwaterSystem ? 10 : 8;
@@ -636,15 +641,14 @@ export default function HomeScreen() {
   const visibleCareTasks = useMemo(() => tasks
     .filter((task) => careFilter === "all" || (careFilter === "open" && !task.completedAt) || (careFilter === "overdue" && isTaskOverdue(task)) || (careFilter === "completed" && !!task.completedAt))
     .sort((a, b) => Number(!!a.completedAt) - Number(!!b.completedAt) || a.dueAt.localeCompare(b.dueAt)), [tasks, careFilter]);
-  const chartPoints = useMemo(() => {
-    const rangeStart = chartRange === "all" ? 0 : Date.now() - (chartRange === "7d" ? 7 : 30) * 24 * 60 * 60 * 1000;
-    return tests
-      .filter((test) => chartRange === "all" || new Date(test.testedAt).getTime() >= rangeStart)
-      .slice(0, 10)
-      .reverse()
-      .map((test) => ({ id: test.id, date: test.testedAt, value: test[selectedMetric] === undefined ? undefined : selectedMetric === "temperatureC" ? convertTemperature(test.temperatureC!, "C", temperatureUnit) : test[selectedMetric] }))
-      .filter((point) => point.value !== undefined);
-  }, [tests, chartRange, selectedMetric, temperatureUnit]);
+  const chartPoints = useMemo(() => buildWaterTrendPoints(
+    tests,
+    selectedMetric,
+    chartRange === "all" ? null : chartRange === "7d" ? 7 : 30,
+    Date.now(),
+    10,
+    (value) => selectedMetric === "temperatureC" ? convertTemperature(value, "C", temperatureUnit) : value
+  ), [tests, chartRange, selectedMetric, temperatureUnit]);
   const chartMax = useMemo(() => Math.max(1, ...chartPoints.map((point) => point.value ?? 0)), [chartPoints]);
   const tabs: { label: Tab; title: string; icon: keyof typeof Ionicons.glyphMap }[] = [
     { label: "Overview", title: "Home", icon: "grid-outline" },
@@ -711,6 +715,15 @@ export default function HomeScreen() {
                     </View>
                   </View>
                 </View>
+
+                {overviewMetrics && <View style={styles.readingGrid}>
+                  {[
+                    { label: "Water logs", value: String(overviewMetrics.waterTestCount), note: overviewMetrics.latestTestAgeDays === null ? "No test history" : overviewMetrics.latestTestAgeDays === 0 ? "Latest log today" : `Latest log ${overviewMetrics.latestTestAgeDays}d ago` },
+                    { label: "Livestock", value: String(overviewMetrics.livestockUnits), note: "Recorded animals" },
+                    { label: "Plants", value: String(overviewMetrics.plantUnits), note: "Recorded plants" },
+                    { label: "Open care", value: String(overviewMetrics.openTaskCount), note: `${overviewMetrics.overdueTaskCount} overdue · ${overviewMetrics.completedTaskCount} done` }
+                  ].map((item) => <View key={item.label} style={styles.metricCard}><Text style={styles.metricLabel}>{item.label}</Text><Text style={styles.metricValue}>{item.value}</Text><Text style={styles.metricNote}>{item.note}</Text></View>)}
+                </View>}
 
                 <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Water snapshot</Text><Text style={styles.sectionHint}>{latest ? "Your latest recorded readings" : "Your readings will appear here"}</Text></View><Pressable onPress={() => setTab("Journal")} accessibilityRole="button" accessibilityLabel="Open water journal"><Text style={styles.textLink}>Journal <Ionicons name="arrow-forward" size={11}/></Text></Pressable></View>
                 <View style={styles.readingGrid}>
