@@ -58,7 +58,7 @@ try {
   const belowTarget = base();
   result = await run(belowTarget, ["--release-ready"]);
   assert.notEqual(result.status, 0, "Release-ready validation must enforce the 1,000-species target");
-  assert.match(result.stderr, /1,000 unique species/);
+  assert.match(result.stderr, /1000 unique species/);
 
   console.log("Fish import policy tests passed: source licensing, taxonomy, duplicate identity, scoped feeding evidence and release gates.");
 } finally {
