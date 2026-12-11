@@ -2,15 +2,18 @@
 
 ## Fish profiles expanded
 
-Three species profiles now carry species-specific reference links and field-level provenance:
+Four species profiles now carry species-specific reference links and field-level provenance:
 
 - **Betta splendens**: standard length, aquarium footprint-derived approximate volume, temperature, pH, GH, habitat, behaviour, social recommendation, food examples, low-flow planted setup, surface access and cautions.
 - **Poecilia reticulata** (guppy): temperature, pH, GH, footprint-derived approximate volume, temperament, social guidance and setup guidance have been aligned to a species profile; existing OATA-supported diet and feeding fields remain separately attributed.
 - **Paracheirodon innesi** (neon tetra): standard length, aquarium footprint-derived approximate volume, temperature, pH, GH, shoaling guidance, diet, food examples, temperament and setup.
+- **Paracheirodon simulans** (green neon tetra): standard length, approximate footprint-derived volume, temperature, pH, GH, shoaling, diet, food examples and a specific caution about sensitive wild-caught stock and mature, stable aquariums.
 
 All three remain **partial**, not verified. Unknown fields remain explicit. Approximate litres are derived from the source aquarium footprint using a nominal 30 cm height and must not be treated as a universal stocking guarantee. Standard length is not total length.
 
 ## Freshwater plant guidance expanded
+
+The plant selection modal now shows the general-care reference and links directly to its source. The panel is restricted to freshwater tanks and labels its values as broad starting points rather than species-specific requirements.
 
 Added a reusable general-care reference layer covering:
 - Broad plant-oriented temperature, pH, GH (retained in ppm), and KH references.
@@ -33,7 +36,7 @@ All new third-party references remain `review_required`. Their inclusion is for 
 
 - The existing fish care-data suite checks field-level source IDs, numeric ranges, missing fields and partial/verified status consistency.
 - A new plant care guidance test checks source resolution, declared general scope, explicit limitations, GH unit retention, and reuse-rights status.
-- The new test is included in `npm test`.
+- The new plant guidance test is included in `npm test`; the existing fish care-data test now also checks all four expanded species profiles and their pending source-rights status.
 
 ## Remaining work — not represented as complete
 
