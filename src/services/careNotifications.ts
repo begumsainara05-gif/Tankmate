@@ -3,18 +3,12 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import type { MaintenanceTask, Tank } from "@/domain/types";
 import { buildCareReminderPlan } from "@/domain/careReminders";
+import { createAsyncOperationQueue } from "@/domain/asyncOperationQueue";
 
 const ENABLED_KEY = "@tankmate/care-notifications-enabled";
 const SOURCE_TAG = "tankmate-care-task";
 
-// Serialize refresh/disable operations so an older refresh cannot recreate
-// reminders after the user has switched notifications off.
-let notificationQueue: Promise<void> = Promise.resolve();
-function enqueueNotificationOperation<T>(operation: () => Promise<T>): Promise<T> {
-  const result = notificationQueue.then(operation, operation);
-  notificationQueue = result.then(() => undefined, () => undefined);
-  return result;
-}
+const notificationQueue = createAsyncOperationQueue();
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -48,7 +42,7 @@ export async function enableCareNotifications(): Promise<boolean> {
 }
 
 export async function disableCareNotifications(): Promise<void> {
-  await enqueueNotificationOperation(async () => {
+  await notificationQueue.run(async () => {
     await AsyncStorage.setItem(ENABLED_KEY, "false");
     const scheduled = await Notifications.getAllScheduledNotificationsAsync();
     await Promise.all(scheduled
@@ -61,7 +55,7 @@ export async function syncCareNotifications(
   tasks: readonly MaintenanceTask[],
   tanks: readonly Tank[]
 ): Promise<number> {
-  return enqueueNotificationOperation(async () => {
+  return notificationQueue.run(async () => {
     if (!(await areCareNotificationsEnabled())) return 0;
     const permission = await Notifications.getPermissionsAsync();
     const allowed = permission.granted ||
