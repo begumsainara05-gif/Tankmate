@@ -42,7 +42,8 @@ This document is the release gate for the current Expo application. A checked it
 ### Data and animal-care quality
 - [ ] Reach the 1,000 unique accepted fish-species identity target with documented taxonomy provenance.
 - [ ] Review every imported taxon for accepted status, synonym handling and fish classification.
-- [ ] Verify commercial reuse rights for each dataset/source and preserve required attribution.
+- [x] Record a preliminary public-terms review in `docs/DATA_SOURCE_RIGHTS_REVIEW.md`; it identifies the current restrictions/permission gaps for Tropica, FishBase, OATA and Aqueon.
+- [ ] Obtain written permission or an applicable commercial license for each source before commercial reuse; all 17 fish sources and 4 plant references remain `review_required`.
 - [ ] Source each species-level care fact independently; never infer a full profile from a group-level sheet.
 - [ ] Review food, natural habitat, adult size, temperature, pH, hardness, salinity, tank footprint, social needs and compatibility separately where relevant.
 - [ ] Mark unknown values explicitly; do not fill gaps with plausible guesses.
