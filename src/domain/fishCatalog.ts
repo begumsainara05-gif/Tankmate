@@ -682,3 +682,11 @@ export function searchFishCatalog(query: string, group?: FishGroup | "all"): Fis
 export function getFishById(speciesId: string): FishSpecies | undefined {
   return freshwaterPetFishCatalog.find((entry) => entry.id === speciesId);
 }
+
+/** Current app tank types are freshwater and planted freshwater; do not suggest brackish, marine or variable-water species as routine matches. */
+export function filterFishForCurrentTankType(
+  results: readonly FishSpecies[],
+  tankType: "freshwater" | "planted"
+): FishSpecies[] {
+  return results.filter((entry) => entry.waterType === "freshwater");
+}
