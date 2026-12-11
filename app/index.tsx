@@ -395,7 +395,7 @@ export default function HomeScreen() {
         "This replaces the records currently stored on this device with " +
           counts.tanks.length + " tanks, " + counts.waterTests.length + " water tests, " +
           counts.careTasks.length + " care tasks, and " + counts.inventory.length +
-          " inventory entries. Export your current data first if you may need it.",
+          " inventory entries. Export your current data first if you may need it. Restore replaces all four local collections; if storage is interrupted, recovery is best-effort and cannot be guaranteed.",
         [
           { text: "Cancel", style: "cancel" },
           { text: "Replace local data", style: "destructive", onPress: async () => {
