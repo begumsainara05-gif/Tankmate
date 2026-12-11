@@ -48,3 +48,15 @@ Tankmate must not recommend a fish for a tank until its water-type match is clea
 ## Current source-rights state
 
 Every bundled fish source record currently carries an explicit `commercialReuseStatus`. Existing source records are marked `review_required`; this is intentional and does not mean the source has granted commercial redistribution rights. The catalog coverage report exposes this count and will not mark fish source rights complete until each record is individually reviewed and changed to `confirmed` with documented evidence.
+
+## User-supplied care dataset intake
+
+A structured CSV using the documented fish-care columns can be converted into a review-only JSON queue with:
+
+`npm run import:fish-csv-review -- path/to/fish.csv --output=data/imports/fish-care-review.json`
+
+The intake parser preserves the submitted field values, parses numeric units, handles quoted commas, records malformed row/column counts and flags duplicate scientific names, non-binomial placeholders, invalid ranges and other review warnings. It does not certify the author's rights, validate husbandry facts, assign a verified taxonomy authority, or publish records.
+
+Every converted row is explicitly marked `permission_unverified`, `needs_review`, and `allowedForTankRecommendations: false`. The CSV importer is an intake/review tool only; production import remains blocked until source ownership and commercial redistribution permission are documented, taxonomy is reconciled, and each care field has adequate field-level evidence. Group-level or genus-level labels (for example `Periophthalmus sp.`) must not be represented as a species-level verified profile.
+
+Run `npm run test:fish-csv-import` to test the parser and review-only gates. The main `npm test` suite includes this test.
