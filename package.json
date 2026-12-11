@@ -49,6 +49,8 @@
   },
   "overrides": {
     "decode-uri-component": "^0.5.1",
-    "image-size": "^2.0.4"
+    "image-size": "^2.0.4",
+    "postcss": "^8.5.23",
+    "tar": "^8.1.5"
   }
 }
