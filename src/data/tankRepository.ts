@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Tank } from "@/domain/types";
+import { assertTankCanBeEdited, assertTankCanBeArchived, assertTankCanBeRestored } from "@/domain/tankLifecycle";
 import { isValidTankRecord } from "@/domain/backupValidation";
 import { readVersionedCollection, updateVersionedCollection, type VersionedCollection } from "@/data/versionedCollection";
 
@@ -43,8 +44,8 @@ export const tankRepository = {
   },
   async restore(id: string, restoredAt: string): Promise<void> {
     await updateCollection((collection) => {
-      const exists = collection.items.some((tank) => tank.id === id && !!tank.archivedAt);
-      if (!exists) throw new StorageDataError("This archived tank could not be found.");
+      const target = collection.items.find((tank) => tank.id === id) ?? null;
+      assertTankCanBeRestored(target);
       return { ...collection, items: collection.items.map((tank) =>
         tank.id === id ? { ...tank, archivedAt: undefined, updatedAt: restoredAt } : tank
       ) };
@@ -62,13 +63,15 @@ export const tankRepository = {
   },
   async update(updatedTank: Tank): Promise<void> {
     await updateCollection((collection) => {
-      if (!collection.items.some((tank) => tank.id === updatedTank.id)) throw new StorageDataError("This tank could not be found.");
+      const target = collection.items.find((tank) => tank.id === updatedTank.id) ?? null;
+      assertTankCanBeEdited(target);
       return { ...collection, items: collection.items.map((tank) => tank.id === updatedTank.id ? updatedTank : tank) };
     });
   },
   async archive(id: string, archivedAt: string): Promise<void> {
     await updateCollection((collection) => {
-      if (!collection.items.some((tank) => tank.id === id)) throw new StorageDataError("This tank could not be found.");
+      const target = collection.items.find((tank) => tank.id === id) ?? null;
+      assertTankCanBeArchived(target);
       return { ...collection, items: collection.items.map((tank) =>
         tank.id === id ? { ...tank, archivedAt, updatedAt: archivedAt } : tank
       ) };

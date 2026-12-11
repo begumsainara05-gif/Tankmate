@@ -305,6 +305,9 @@ export default function HomeScreen() {
     try {
       const stamp = today();
       const existing = editingTankId ? tanks.find((item) => item.id === editingTankId) : undefined;
+      if (editingTankId && !existing) {
+        throw new Error("This aquarium is no longer active. Refresh the tank list before editing it.");
+      }
       const tank: Tank = existing
         ? { ...existing, ...draft, name: draft.name.trim(), updatedAt: stamp }
         : { id: makeId(), ...draft, name: draft.name.trim(), createdAt: stamp, updatedAt: stamp };
