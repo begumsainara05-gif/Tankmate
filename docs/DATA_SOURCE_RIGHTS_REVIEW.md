@@ -23,12 +23,19 @@ Tankmate is intended to be a commercial-capable product. A source URL, citation,
 - FishBase is not currently listed as a Tankmate fish source in `src/domain/fishCatalog.ts`. Do not import its data into this commercial-capable app under the non-commercial license without written permission or a separate commercial license.
 - The FishBase API documentation also describes the API as non-commercial and directs commercial users to contact the maintainers: https://fishbaseapi.readme.io/reference/license.
 
-### OATA and Aqueon
+### OATA
 
-- Existing references include OATA group/species care sheets and Aqueon care guides.
-- The public pages reviewed for this checkpoint establish the source and content scope, but this review did not establish a clear commercial redistribution license for Tankmate's intended use.
-- Keep all related source records at `review_required`. Ask each rights holder for written clarification covering the exact intended use: paraphrased factual care data, copied wording, database extraction, attribution, updates, and commercial distribution.
-- Do not assume that linking to a care sheet permits copying its wording or bulk extracting its content.
+- Existing references include OATA group/species care sheets.
+- OATA's care-sheet index says its sheets may be downloaded and shared with customers when a retailer sells the relevant species: https://ornamentalfish.org/what-we-do/advice-information/care-sheets/.
+- That retailer/customer sharing permission does not clearly grant Tankmate a right to copy or redistribute care-sheet content inside a separate commercial app, or to bulk extract its database. Do not stretch the stated permission beyond its scope.
+- Keep OATA source records at `review_required` until OATA confirms the intended app use in writing. Public contact shown on OATA care-sheet material: info@ornamentalfish.org.
+
+### Aqueon
+
+- Existing references include Aqueon's Goldfish Care Guide and Betta Care Sheet.
+- Aqueon's legal policy says site materials may be used for personal, non-commercial use and may not be reused for public or commercial purposes without express written permission: https://www.aqueon.com/legal-policy.
+- Keep Aqueon source records at `review_required`. Do not copy its wording, images, downloadable care-sheet material or substantial site content into Tankmate without express written permission from Central Garden & Pet Company.
+- Ask for written permission covering the exact intended use, including factual paraphrase, database extraction, attribution, updates and commercial app distribution.
 
 ## Required approval evidence
 
