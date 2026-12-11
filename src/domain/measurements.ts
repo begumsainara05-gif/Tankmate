@@ -1,3 +1,5 @@
+import type { Tank, TankType } from "./types.ts";
+
 export type VolumeUnit = "L" | "US_GAL";
 
 export type WaterTestInput = {
@@ -32,6 +34,19 @@ const numericFields = [
   "salinityPpt",
   "specificGravity"
 ] as const;
+
+/** Reject salinity-only measurements on freshwater tanks at every write boundary. */
+export function validateWaterTestForTank(input: WaterTestInput, tankType: TankType): ValidationIssue[] {
+  const issues = validateWaterTest(input);
+  if ((tankType === "freshwater" || tankType === "planted") &&
+      (input.salinityPpt !== undefined || input.specificGravity !== undefined)) {
+    issues.push({
+      field: input.salinityPpt !== undefined ? "salinityPpt" : "specificGravity",
+      message: "Salinity and specific-gravity readings are only available for brackish or marine tanks."
+    });
+  }
+  return issues;
+}
 
 export function validateWaterTest(input: WaterTestInput): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
