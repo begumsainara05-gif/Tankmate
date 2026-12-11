@@ -149,6 +149,46 @@ export const fishSources: readonly FishSource[] = [
     scope: "General barb care with tiger barb size and shoaling guidance; individual species may differ."
   },
   {
+    id: "oata-gouramis",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to look after gouramis and paradise fish",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-gouramis-and-paradise-fish/",
+    accessedOn: "2026-12-11",
+    scope: "Group-level feeding guidance for gouramis and paradise fish: flakes, granules, pellets, daphnia, small bloodworm and tubifex."
+  },
+  {
+    id: "oata-rainbowfish",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to look after rainbowfish",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-rainbowfish/",
+    accessedOn: "2026-12-11",
+    scope: "Group-level rainbowfish feeding guidance: flakes, granules, daphnia, small bloodworm, tubifex and larger food such as brine shrimp for larger species."
+  },
+  {
+    id: "oata-killifish",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to look after killifish",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-killifish/",
+    accessedOn: "2026-12-11",
+    scope: "Group-level killifish feeding guidance: quality flakes or granules, daphnia, brine shrimp and tubifex."
+  },
+  {
+    id: "oata-dwarf-cichlids",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to look after dwarf cichlids",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-dwarf-cichlids/",
+    accessedOn: "2026-12-11",
+    scope: "Group-level dwarf cichlid feeding guidance: quality flakes or granules, daphnia, brine shrimp and tubifex."
+  },
+  {
+    id: "oata-american-cichlids",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to look after American cichlids",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-american-cichlids/",
+    accessedOn: "2026-12-11",
+    scope: "Group-level American cichlid feeding guidance; specialised cichlid pellets/granules and size-dependent frozen or freeze-dried meaty foods."
+  },
+  {
     id: "oata-betta",
     publisher: "Ornamental Aquatic Trade Association (OATA)",
     title: "How to look after Siamese fighting fish (Bettas)",
@@ -390,6 +430,36 @@ const bronzeCoryProfile: FishCareProfile = {
   foodOptions: { value: { prepared: ["Sinking catfish pellets"], frozen: ["Daphnia", "Bloodworms", "Tubifex"], live: [], notes: ["Provide sinking food rather than assuming leftovers from other fish are enough."] }, sourceIds: ["oata-unheated-aquarium"] },
 };
 
+const gouramiFoodProfile: FishCareProfile = {
+  diet: { value: "Omnivorous; the source gives group-level guidance for gouramis and paradise fish.", sourceIds: ["oata-gouramis"] },
+  foodOptions: { value: { prepared: ["Quality tropical flakes", "Granules", "Pellets"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Offer only what the fish can eat within a few minutes; remove uneaten food."] }, sourceIds: ["oata-gouramis"], note: "Group-level OATA guidance. Species vary in adult size, temperament and feeding behaviour; check the exact gourami." },
+  unknownFields: ["species-specific portions", "adult size", "temperature", "pH", "GH", "KH", "minimum tank volume", "social needs", "fine-grained compatibility"]
+};
+
+const rainbowfishFoodProfile: FishCareProfile = {
+  diet: { value: "Omnivorous; the source gives group-level rainbowfish feeding guidance.", sourceIds: ["oata-rainbowfish"] },
+  foodOptions: { value: { prepared: ["Quality flakes", "Granules"], frozen: ["Daphnia", "Small bloodworms", "Tubifex", "Brine shrimp for larger species"], live: ["Daphnia", "Small bloodworms", "Tubifex", "Brine shrimp for larger species"], notes: ["Larger rainbowfish may need larger food items; match food size to the exact species."] }, sourceIds: ["oata-rainbowfish"], note: "Group-level OATA guidance. Do not assume the same food size suits every rainbowfish." },
+  unknownFields: ["species-specific portions", "adult size", "temperature", "pH", "GH", "KH", "minimum tank volume", "social needs", "fine-grained compatibility"]
+};
+
+const killifishFoodProfile: FishCareProfile = {
+  diet: { value: "Omnivorous; the source gives group-level killifish feeding guidance.", sourceIds: ["oata-killifish"] },
+  foodOptions: { value: { prepared: ["Quality flakes", "Granules"], frozen: ["Daphnia", "Brine shrimp", "Tubifex"], live: ["Daphnia", "Brine shrimp", "Tubifex"], notes: ["Some killifish are shy or have specialist needs; confirm the exact species and feeding response."] }, sourceIds: ["oata-killifish"], note: "Group-level OATA guidance; not every killifish species has identical feeding or habitat needs." },
+  unknownFields: ["species-specific portions", "adult size", "temperature", "pH", "GH", "KH", "minimum tank volume", "social needs", "fine-grained compatibility"]
+};
+
+const dwarfCichlidFoodProfile: FishCareProfile = {
+  diet: { value: "Omnivorous; the source gives group-level dwarf cichlid feeding guidance.", sourceIds: ["oata-dwarf-cichlids"] },
+  foodOptions: { value: { prepared: ["Quality flakes", "Granules"], frozen: ["Daphnia", "Brine shrimp", "Tubifex"], live: ["Daphnia", "Brine shrimp", "Tubifex"], notes: ["Offer appropriately sized portions and remove uneaten food."] }, sourceIds: ["oata-dwarf-cichlids"], note: "Group-level OATA guidance for dwarf cichlids; species-specific requirements still need review." },
+  unknownFields: ["species-specific portions", "adult size", "temperature", "pH", "GH", "KH", "minimum tank volume", "social needs", "fine-grained compatibility"]
+};
+
+const americanCichlidFoodProfile: FishCareProfile = {
+  diet: { value: "Generally omnivorous, with many American cichlids preferring meaty foods; food size varies with species.", sourceIds: ["oata-american-cichlids"] },
+  foodOptions: { value: { prepared: ["Specialised cichlid pellets", "Specialised cichlid granules"], frozen: ["Daphnia, brine shrimp or bloodworms for smaller species", "Cockles, lancefish or prawns for larger species"], live: [], notes: ["Choose the food type and particle size for the exact species and its adult size; do not feed large meaty items to small fish."] }, sourceIds: ["oata-american-cichlids"], note: "Group-level OATA guidance for American cichlids; it deliberately separates small-species and large-species foods." },
+  unknownFields: ["species-specific portions", "adult size", "temperature", "pH", "GH", "KH", "minimum tank volume", "social needs", "fine-grained compatibility"]
+};
+
 const fish: FishSpecies[] = [
   {
     id: "betta-splendens", commonName: "Siamese fighting fish (Betta)", scientificName: "Betta splendens",
@@ -499,31 +569,31 @@ const fish: FishSpecies[] = [
   },
   {
     id: "trichogaster-chuna", commonName: "Honey gourami", scientificName: "Trichogaster chuna",
-    aliases: ["Honey dwarf gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Honey dwarf gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile
   },
   {
     id: "trichopodus-leerii", commonName: "Pearl gourami", scientificName: "Trichopodus leerii",
-    aliases: ["Mosaic gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Mosaic gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile
   },
   {
     id: "trichopodus-trichopterus", commonName: "Three-spot gourami", scientificName: "Trichopodus trichopterus",
-    aliases: ["Blue gourami", "Opaline gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Blue gourami", "Opaline gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile
   },
   {
     id: "pterophyllum-scalare", commonName: "Freshwater angelfish", scientificName: "Pterophyllum scalare",
-    aliases: ["Angelfish"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Angelfish"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: americanCichlidFoodProfile
   },
   {
     id: "symphysodon-aequifasciatus", commonName: "Discus", scientificName: "Symphysodon aequifasciatus",
-    aliases: ["Blue discus"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Blue discus"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: americanCichlidFoodProfile
   },
   {
     id: "mikrogeophagus-ramirezi", commonName: "German blue ram", scientificName: "Mikrogeophagus ramirezi",
-    aliases: ["Ram cichlid", "Blue ram"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Ram cichlid", "Blue ram"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: dwarfCichlidFoodProfile
   },
   {
     id: "astronotus-ocellatus", commonName: "Oscar", scientificName: "Astronotus ocellatus",
-    aliases: ["Oscar cichlid", "Tiger oscar"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Oscar cichlid", "Tiger oscar"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: americanCichlidFoodProfile
   },
   {
     id: "labidochromis-caeruleus", commonName: "Electric yellow lab", scientificName: "Labidochromis caeruleus",
@@ -539,15 +609,15 @@ const fish: FishSpecies[] = [
   },
   {
     id: "melanotaenia-boesemani", commonName: "Boesemani rainbowfish", scientificName: "Melanotaenia boesemani",
-    aliases: ["Boesemani"], group: "Rainbowfish", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Boesemani"], group: "Rainbowfish", waterType: "freshwater", profileStatus: "partial", profile: rainbowfishFoodProfile
   },
   {
     id: "pseudomugil-gertrudae", commonName: "Spotted blue-eye", scientificName: "Pseudomugil gertrudae",
-    aliases: ["Gertrude's blue-eye"], group: "Rainbowfish", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Gertrude's blue-eye"], group: "Rainbowfish", waterType: "freshwater", profileStatus: "partial", profile: rainbowfishFoodProfile
   },
   {
     id: "fundulopanchax-gardneri", commonName: "Gardner's killifish", scientificName: "Fundulopanchax gardneri",
-    aliases: ["Steel-blue killifish"], group: "Killifish", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Steel-blue killifish"], group: "Killifish", waterType: "freshwater", profileStatus: "partial", profile: killifishFoodProfile
   },
   {
     id: "chromobotia-macracanthus", commonName: "Clown loach", scientificName: "Chromobotia macracanthus",
@@ -601,18 +671,18 @@ const fish: FishSpecies[] = [
   { id: "botia-striata", commonName: "Zebra loach", scientificName: "Botia striata", aliases: ["Candystripe loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "sewellia-lineolata", commonName: "Reticulated hillstream loach", scientificName: "Sewellia lineolata", aliases: ["Tiger hillstream loach"], group: "Loaches", waterType: "freshwater", profileStatus: "partial", profile: hillstreamLoachProfile },
   { id: "gastromyzon-punctulatus", commonName: "Borneo sucker", scientificName: "Gastromyzon punctulatus", aliases: ["Hillstream loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "trichogaster-lalius", commonName: "Dwarf gourami", scientificName: "Trichogaster lalius", aliases: ["Colisa lalia"], group: "Gouramis", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "trichopsis-pumila", commonName: "Sparkling gourami", scientificName: "Trichopsis pumila", aliases: ["Pygmy gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "macropodus-opercularis", commonName: "Paradise fish", scientificName: "Macropodus opercularis", aliases: ["Blue paradise fish"], group: "Betta and labyrinth fish", waterType: "freshwater", profileStatus: "needs_review" },
+  { id: "trichogaster-lalius", commonName: "Dwarf gourami", scientificName: "Trichogaster lalius", aliases: ["Colisa lalia"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile },
+  { id: "trichopsis-pumila", commonName: "Sparkling gourami", scientificName: "Trichopsis pumila", aliases: ["Pygmy gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile },
+  { id: "macropodus-opercularis", commonName: "Paradise fish", scientificName: "Macropodus opercularis", aliases: ["Blue paradise fish"], group: "Betta and labyrinth fish", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile },
   { id: "pelvicachromis-pulcher", commonName: "Kribensis", scientificName: "Pelvicachromis pulcher", aliases: ["Krib"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "amatitlania-nigrofasciata", commonName: "Convict cichlid", scientificName: "Amatitlania nigrofasciata", aliases: ["Zebra cichlid"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "thorichthys-meeki", commonName: "Firemouth cichlid", scientificName: "Thorichthys meeki", aliases: ["Firemouth"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "andinoacara-pulcher", commonName: "Blue acara", scientificName: "Andinoacara pulcher", aliases: ["Acara"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "heros-efasciatus", commonName: "Severum cichlid", scientificName: "Heros efasciatus", aliases: ["Banded cichlid"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "apistogramma-cacatuoides", commonName: "Cockatoo dwarf cichlid", scientificName: "Apistogramma cacatuoides", aliases: ["Cockatoo apisto"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "apistogramma-borellii", commonName: "Umbrella cichlid", scientificName: "Apistogramma borellii", aliases: ["Borelli's apisto"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "cleithracara-maronii", commonName: "Keyhole cichlid", scientificName: "Cleithracara maronii", aliases: ["Keyhole"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "geophagus-altifrons", commonName: "Altifrons eartheater", scientificName: "Geophagus altifrons", aliases: ["Eartheater cichlid"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
+  { id: "amatitlania-nigrofasciata", commonName: "Convict cichlid", scientificName: "Amatitlania nigrofasciata", aliases: ["Zebra cichlid"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: americanCichlidFoodProfile },
+  { id: "thorichthys-meeki", commonName: "Firemouth cichlid", scientificName: "Thorichthys meeki", aliases: ["Firemouth"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: americanCichlidFoodProfile },
+  { id: "andinoacara-pulcher", commonName: "Blue acara", scientificName: "Andinoacara pulcher", aliases: ["Acara"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: americanCichlidFoodProfile },
+  { id: "heros-efasciatus", commonName: "Severum cichlid", scientificName: "Heros efasciatus", aliases: ["Banded cichlid"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: americanCichlidFoodProfile },
+  { id: "apistogramma-cacatuoides", commonName: "Cockatoo dwarf cichlid", scientificName: "Apistogramma cacatuoides", aliases: ["Cockatoo apisto"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: dwarfCichlidFoodProfile },
+  { id: "apistogramma-borellii", commonName: "Umbrella cichlid", scientificName: "Apistogramma borellii", aliases: ["Borelli's apisto"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: dwarfCichlidFoodProfile },
+  { id: "cleithracara-maronii", commonName: "Keyhole cichlid", scientificName: "Cleithracara maronii", aliases: ["Keyhole"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: americanCichlidFoodProfile },
+  { id: "geophagus-altifrons", commonName: "Altifrons eartheater", scientificName: "Geophagus altifrons", aliases: ["Eartheater cichlid"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: americanCichlidFoodProfile },
   { id: "melanochromis-auratus", commonName: "Auratus cichlid", scientificName: "Melanochromis auratus", aliases: ["Golden mbuna"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "labidochromis-hongi", commonName: "Hongi cichlid", scientificName: "Labidochromis sp. 'Hongi'", aliases: ["Red-top hongi"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "julidochromis-transcriptus", commonName: "Masked julie", scientificName: "Julidochromis transcriptus", aliases: ["Dwarf julie"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
@@ -620,11 +690,11 @@ const fish: FishSpecies[] = [
   { id: "xenotoca-eiseni", commonName: "Redtail goodeid", scientificName: "Xenotoca eiseni", aliases: ["Redtail splitfin"], group: "Livebearers", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "jordanella-floridae", commonName: "American flagfish", scientificName: "Jordanella floridae", aliases: ["Flagfish"], group: "Other freshwater", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "tanichthys-micagemmae", commonName: "Vietnamese white cloud", scientificName: "Tanichthys micagemmae", aliases: ["Vietnamese cardinal minnow"], group: "Goldfish and coldwater", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "melanotaenia-splendida", commonName: "Australian rainbowfish", scientificName: "Melanotaenia splendida", aliases: ["Splendid rainbowfish"], group: "Rainbowfish", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "pseudomugil-furcatus", commonName: "Forktail blue-eye", scientificName: "Pseudomugil furcatus", aliases: ["Forktail rainbowfish"], group: "Rainbowfish", waterType: "freshwater", profileStatus: "needs_review" },
+  { id: "melanotaenia-splendida", commonName: "Australian rainbowfish", scientificName: "Melanotaenia splendida", aliases: ["Splendid rainbowfish"], group: "Rainbowfish", waterType: "freshwater", profileStatus: "partial", profile: rainbowfishFoodProfile },
+  { id: "pseudomugil-furcatus", commonName: "Forktail blue-eye", scientificName: "Pseudomugil furcatus", aliases: ["Forktail rainbowfish"], group: "Rainbowfish", waterType: "freshwater", profileStatus: "partial", profile: rainbowfishFoodProfile },
   { id: "pseudomugil-signifer", commonName: "Pacific blue-eye", scientificName: "Pseudomugil signifer", aliases: ["Southern blue-eye"], group: "Rainbowfish", waterType: "variable", profileStatus: "needs_review" },
-  { id: "nothobranchius-guentheri", commonName: "Günther's killifish", scientificName: "Nothobranchius guentheri", aliases: ["Redtail notho"], group: "Killifish", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "aphyosemion-australe", commonName: "Golden wonder killifish", scientificName: "Aphyosemion australe", aliases: ["Lyretail killifish"], group: "Killifish", waterType: "freshwater", profileStatus: "needs_review" },
+  { id: "nothobranchius-guentheri", commonName: "Günther's killifish", scientificName: "Nothobranchius guentheri", aliases: ["Redtail notho"], group: "Killifish", waterType: "freshwater", profileStatus: "partial", profile: killifishFoodProfile },
+  { id: "aphyosemion-australe", commonName: "Golden wonder killifish", scientificName: "Aphyosemion australe", aliases: ["Lyretail killifish"], group: "Killifish", waterType: "freshwater", profileStatus: "partial", profile: killifishFoodProfile },
   { id: "mystus-vittatus", commonName: "Striped dwarf catfish", scientificName: "Mystus vittatus", aliases: ["Striped catfish"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "hyalobagrus-flavus", commonName: "Yellow glass catfish", scientificName: "Hyalobagrus flavus", aliases: ["Golden glass catfish"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "hyalobagrus-platycephalus", commonName: "Flat-headed glass catfish", scientificName: "Hyalobagrus platycephalus", aliases: ["Glass catfish"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review" },
@@ -658,12 +728,12 @@ const fish: FishSpecies[] = [
   { id: "pangio-myersi", commonName: "Giant kuhli loach", scientificName: "Pangio myersi", aliases: ["Myers loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "pangio-oblonga", commonName: "Black kuhli loach", scientificName: "Pangio oblonga", aliases: ["Java loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "pangio-shelfordii", commonName: "Borneo kuhli loach", scientificName: "Pangio shelfordii", aliases: ["Shelford kuhli loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "trichopodus-microlepis", commonName: "Moonlight gourami", scientificName: "Trichopodus microlepis", aliases: ["Moonbeam gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "osphronemus-goramy", commonName: "Giant gourami", scientificName: "Osphronemus goramy", aliases: ["Common giant gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "needs_review" },
+  { id: "trichopodus-microlepis", commonName: "Moonlight gourami", scientificName: "Trichopodus microlepis", aliases: ["Moonbeam gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile },
+  { id: "osphronemus-goramy", commonName: "Giant gourami", scientificName: "Osphronemus goramy", aliases: ["Common giant gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile },
   { id: "betta-imbellis", commonName: "Peaceful betta", scientificName: "Betta imbellis", aliases: ["Crescent betta"], group: "Betta and labyrinth fish", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "betta-smaragdina", commonName: "Emerald betta", scientificName: "Betta smaragdina", aliases: ["Blue betta"], group: "Betta and labyrinth fish", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "betta-mahachaiensis", commonName: "Mahachai betta", scientificName: "Betta mahachaiensis", aliases: ["Mahachai fighting fish"], group: "Betta and labyrinth fish", waterType: "brackish", profileStatus: "needs_review" },
-  { id: "colisa-fasciata", commonName: "Banded gourami", scientificName: "Trichogaster fasciata", aliases: ["Striped gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "needs_review" },
+  { id: "colisa-fasciata", commonName: "Banded gourami", scientificName: "Trichogaster fasciata", aliases: ["Striped gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile },
   { id: "pseudosphromenus-cupanus", commonName: "Spike-tailed paradise fish", scientificName: "Pseudosphromenus cupanus", aliases: ["Cupanus gourami"], group: "Betta and labyrinth fish", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "badis-badis", commonName: "Blue badis", scientificName: "Badis badis", aliases: ["Badis"], group: "Other freshwater", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "dario-dario", commonName: "Scarlet badis", scientificName: "Dario dario", aliases: ["Scarlet gem"], group: "Other freshwater", waterType: "freshwater", profileStatus: "needs_review" },
@@ -675,9 +745,9 @@ const fish: FishSpecies[] = [
   { id: "oryzias-latipes", commonName: "Japanese ricefish", scientificName: "Oryzias latipes", aliases: ["Medaka"], group: "Other freshwater", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "oryzias-javanicus", commonName: "Javanese ricefish", scientificName: "Oryzias javanicus", aliases: ["Java medaka"], group: "Other freshwater", waterType: "brackish", profileStatus: "needs_review" },
   { id: "aphanius-mento", commonName: "Mento toothcarp", scientificName: "Aphanius mento", aliases: ["Mento killifish"], group: "Killifish", waterType: "variable", profileStatus: "needs_review" },
-  { id: "epiplatys-annulatus", commonName: "Clown killifish", scientificName: "Epiplatys annulatus", aliases: ["Rocket killifish"], group: "Killifish", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "aphyosemion-bitaeniatum", commonName: "Two-striped lyretail", scientificName: "Aphyosemion bitaeniatum", aliases: ["Bitaeniatum killifish"], group: "Killifish", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "notho-furzeri", commonName: "Turquoise killifish", scientificName: "Nothobranchius furzeri", aliases: ["Furzeri notho"], group: "Killifish", waterType: "freshwater", profileStatus: "needs_review" },
+  { id: "epiplatys-annulatus", commonName: "Clown killifish", scientificName: "Epiplatys annulatus", aliases: ["Rocket killifish"], group: "Killifish", waterType: "freshwater", profileStatus: "partial", profile: killifishFoodProfile },
+  { id: "aphyosemion-bitaeniatum", commonName: "Two-striped lyretail", scientificName: "Aphyosemion bitaeniatum", aliases: ["Bitaeniatum killifish"], group: "Killifish", waterType: "freshwater", profileStatus: "partial", profile: killifishFoodProfile },
+  { id: "notho-furzeri", commonName: "Turquoise killifish", scientificName: "Nothobranchius furzeri", aliases: ["Furzeri notho"], group: "Killifish", waterType: "freshwater", profileStatus: "partial", profile: killifishFoodProfile },
   { id: "xiphophorus-couchianus", commonName: "Monterrey platyfish", scientificName: "Xiphophorus couchianus", aliases: ["Monterrey platy"], group: "Livebearers", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "heterandria-formosa", commonName: "Least killifish", scientificName: "Heterandria formosa", aliases: ["Dwarf livebearer"], group: "Livebearers", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "limia-nigrofasciata", commonName: "Humpbacked limia", scientificName: "Limia nigrofasciata", aliases: ["Black-barred limia"], group: "Livebearers", waterType: "freshwater", profileStatus: "needs_review" },
