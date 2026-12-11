@@ -779,7 +779,7 @@ export default function HomeScreen() {
                   {beginnerPlantsOnly && visiblePlantSuggestions.length === 0 && <Text style={styles.helperText}>No beginner-friendly suggestions in this growth group yet. Choose another group or show all plants.</Text>}
                   <Text style={styles.helperText}>Starter suggestions for freshwater tanks. Check the exact plant and your tank conditions before adding it.</Text>
                 </>}
-                <Field label={lifeKind === "plant" ? "Plant name" : "Common fish / livestock name"} value={lifeName} onChangeText={setLifeName} placeholder={lifeKind === "plant" ? "e.g. Java fern" : "e.g. Neon tetra"}/>
+                <Field label={lifeKind === "plant" ? "Plant name" : "Common fish / livestock name"} value={lifeName} onChangeText={(value) => { setLifeName(value); if (lifeKind === "livestock" && selectedFish) setSelectedFishId(null); }} placeholder={lifeKind === "plant" ? "e.g. Java fern" : "e.g. Neon tetra"}/>
                 <Field label="Quantity" value={lifeQuantity} onChangeText={setLifeQuantity} placeholder="1" keyboardType="decimal-pad"/>
                 {lifeKind === "plant" && <>
                   <Field label="Plant group (optional)" value={plantGroup} onChangeText={setPlantGroup} placeholder="e.g. Rhizome, stem, moss, floating"/>
