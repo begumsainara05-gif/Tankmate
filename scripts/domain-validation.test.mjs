@@ -9,6 +9,7 @@ import { filterFishForCurrentTankType, freshwaterPetFishCatalog, fishSources, fi
 import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "../src/domain/dateUtils.ts";
 import { celsiusToFahrenheit, fahrenheitToCelsius, litresToUsGallons, usGallonsToLitres, convertTemperature, convertVolume, centimetresToInches, inchesToCentimetres } from "../src/domain/unitConversion.ts";
 import { plantReferences } from "../src/domain/plantSources.ts";
+import { openDataSources, isCommerciallyUsableOpenDataSource } from "../src/domain/openDataSources.ts";
 
 assert.equal(isValidDateOnly("2026-02-28"), true);
 assert.equal(isValidDateOnly("2026-02-30"), false);
@@ -180,3 +181,16 @@ assert.ok(otocinclusProfile?.foodOptions?.value.prepared.includes("Species-appro
 assert.ok(otocinclusProfile?.diet?.value.includes("herbivorous"));
 assert.ok(otocinclusProfile?.aquariumSetup?.value.includes("sand or fine gravel"));
 assert.ok(fishSources.some((source) => source.id === "oata-freshwater-catfish"));
+
+assert.equal(openDataSources.length, 3);
+assert.ok(openDataSources.every((source) => source.id && source.url.startsWith("https://") && source.attribution && source.permittedScope && source.restrictions));
+const gbifTaxonomy = openDataSources.find((source) => source.id === "gbif-backbone-taxonomy");
+assert.equal(gbifTaxonomy?.license, "CC-BY-4.0");
+assert.equal(isCommerciallyUsableOpenDataSource(gbifTaxonomy), true);
+assert.match(gbifTaxonomy?.restrictions ?? "", /does not establish aquarium suitability/i);
+const fishBaseReference = openDataSources.find((source) => source.id === "fishbase-reference");
+assert.equal(fishBaseReference?.license, "CC-BY-NC-4.0");
+assert.equal(isCommerciallyUsableOpenDataSource(fishBaseReference), false);
+const iNaturalistSource = openDataSources.find((source) => source.id === "inaturalist-observations");
+assert.equal(iNaturalistSource?.commercialReuseAllowed, null);
+assert.equal(isCommerciallyUsableOpenDataSource(iNaturalistSource), false);
