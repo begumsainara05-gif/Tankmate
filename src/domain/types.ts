@@ -22,6 +22,9 @@ export type WaterTest = {
   nitriteMgL?: number;
   nitrateMgL?: number;
   temperatureC?: number;
+  ghDgh?: number;
+  khDkh?: number;
+  chlorineMgL?: number;
   notes?: string;
   /** Optional keeper-entered care notes; not verified species guidance. */
   species?: string;
