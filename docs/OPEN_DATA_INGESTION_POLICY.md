@@ -17,11 +17,15 @@ A source suitable for one layer is not automatically suitable for another. Taxon
 
 | Source | Licence / rights | Tankmate use |
 |---|---|---|
-| GBIF Backbone Taxonomy | CC BY 4.0 | Suitable for attributed taxonomic identity matching and deduplication; not husbandry. |
+| GBIF Backbone Taxonomy | CC BY 4.0 | Suitable for attributed taxonomic identity matching and deduplication; not husbandry. This backbone is a legacy checklist no longer updated after 2023, so use it as a candidate source and reconcile names against a current checklist before release. |
 | FishBase | CC BY-NC 4.0 | Excluded from shipped commercial data unless separate written commercial permission is obtained. |
 | iNaturalist | Item-level licences | Consider only records/media whose individual licence permits the intended commercial use; retain creator attribution. |
 | OATA care sheets | Customer sharing is permitted; commercial database redistribution is not established by that permission | Keep source-linked facts marked review-required until reuse permission is confirmed. |
 | Other public datasets | Assess individually | No import until licence, attribution, field meaning and provenance are recorded. |
+
+## Automated fish taxonomy candidate import
+
+Run `npm run build:gbif-fish-review` to query the GBIF Backbone Taxonomy for accepted, extant species in four fish classes. The script writes a normalized taxonomy-only source file under `data/imports/`; it does not edit the production catalogue. Then run `npm run build:fish-review-queue -- <input> <output>` to create a review queue. The queue deliberately leaves water type, aquarium group, food and husbandry unclassified. Review candidates and reconcile the legacy GBIF backbone against a current taxonomic release before production import. GBIF recommends using its current Catalogue of Life Extended Release for updated taxonomy; the backbone remains for backward compatibility.
 
 ## Required ingestion record
 
