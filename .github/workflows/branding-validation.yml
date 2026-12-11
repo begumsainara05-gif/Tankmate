@@ -33,9 +33,11 @@ jobs:
         run: npm test
       - name: TypeScript
         run: npm run typecheck
+      - name: Catalog coverage and source-integrity report
+        run: npm run report:catalog-coverage
       - name: Expo configuration
         run: npx expo config --type public
-      - name: Brand asset, Expo Doctor and Android export gate
+      - name: Brand asset, Expo Doctor and Android export gate (export is deferred if approved assets are absent)
         shell: bash
         run: |
           required=(
@@ -58,5 +60,9 @@ jobs:
             npx expo-doctor
             npx expo export --platform android
           else
-            echo "::warning::Expo Doctor asset-schema check and Android export are deferred until the original approved PNG pack is restored."
+            echo "::warning::Expo Doctor asset-schema check and Android export are deferred until the original approved PNG pack is restored. This CI success is not an Android build result."
+            {
+              echo "### Android build gate: deferred"
+              echo "The original approved PNG brand pack is absent. Expo Doctor's asset check and Android export did not run. Restore the approved assets before treating this branch as build-verified."
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
