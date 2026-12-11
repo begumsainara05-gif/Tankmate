@@ -1,14 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { WaterTest } from "@/domain/types";
 import { isValidWaterTestRecord } from "@/domain/backupValidation";
-import { parseVersionedCollection, updateVersionedCollection, type VersionedCollection } from "@/data/versionedCollection";
+import { readVersionedCollection, updateVersionedCollection, type VersionedCollection } from "@/data/versionedCollection";
 
 const KEY = "@tankmate/water-tests";
 const VERSION = 1;
 type Collection = VersionedCollection<WaterTest>;
 
 async function read(): Promise<Collection> {
-  return parseVersionedCollection(await AsyncStorage.getItem(KEY), VERSION, isValidWaterTestRecord, "water journal");
+  return readVersionedCollection(AsyncStorage, KEY, VERSION, isValidWaterTestRecord, "water journal");
 }
 function updateCollection(update: (collection: Collection) => Collection): Promise<void> {
   return updateVersionedCollection(AsyncStorage, KEY, VERSION, isValidWaterTestRecord, "water journal", update);
