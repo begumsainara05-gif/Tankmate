@@ -35,7 +35,7 @@ export type MaintenanceTask = {
   id: string;
   tankId: string;
   title: string;
-  category: "water_change" | "filter" | "fertilizer" | "testing" | "other";
+  category: "water_change" | "filter" | "fertilizer" | "testing" | "feeding" | "lighting" | "plant_trim" | "livestock_check" | "glass_clean" | "substrate_clean" | "equipment_check" | "other";
   dueAt: string;
   completedAt?: string;
   notes?: string;
