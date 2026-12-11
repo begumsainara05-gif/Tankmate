@@ -10,6 +10,8 @@ export type WaterTestInput = {
   ghDgh?: number;
   khDkh?: number;
   chlorineMgL?: number;
+  salinityPpt?: number;
+  specificGravity?: number;
   notes?: string;
 };
 
@@ -26,7 +28,9 @@ const numericFields = [
   "temperatureC",
   "ghDgh",
   "khDkh",
-  "chlorineMgL"
+  "chlorineMgL",
+  "salinityPpt",
+  "specificGravity"
 ] as const;
 
 export function validateWaterTest(input: WaterTestInput): ValidationIssue[] {
@@ -52,6 +56,12 @@ export function validateWaterTest(input: WaterTestInput): ValidationIssue[] {
   }
   if (input.temperatureC !== undefined && input.temperatureC < -5) {
     issues.push({ field: "temperatureC", message: "Check the temperature and unit." });
+  }
+  if (input.salinityPpt !== undefined && input.salinityPpt > 50) {
+    issues.push({ field: "salinityPpt", message: "Salinity must be 50 ppt or lower. Check the test method and unit." });
+  }
+  if (input.specificGravity !== undefined && (input.specificGravity < 0.9 || input.specificGravity > 1.1)) {
+    issues.push({ field: "specificGravity", message: "Specific gravity must be between 0.900 and 1.100. Check the instrument and temperature compensation." });
   }
 
   return issues;
