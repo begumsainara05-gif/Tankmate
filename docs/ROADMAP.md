@@ -24,6 +24,7 @@
 - [x] Serialized local reads, saves, and backup restore operations with concurrent-write regression tests.
 - [x] Manual JSON backup export and validated paste-based restore with explicit replacement confirmation.
 - [x] Consistent locked backup snapshots with validation and export regression tests.
+- [x] User-confirmed permanent local-data deletion with verification and serialized-operation regression tests.
 - [ ] Broader repository integration and device persistence tests.
 - [ ] Verify signed Android/iOS builds and resolve all runtime issues.
 
@@ -37,7 +38,7 @@
 
 ## Phase 3 — private beta
 - [ ] Accessibility and real-device testing.
-- [ ] Data integrity, migration, backup, restore, and deletion tests.
+- [ ] Physical-device data integrity, migration, backup, restore, and deletion tests.
 - [ ] Privacy policy, terms, support contact, and store listing.
 - [ ] Closed beta with freshwater and planted-tank keepers.
 - [ ] Fix usability and data integrity issues based on feedback.
