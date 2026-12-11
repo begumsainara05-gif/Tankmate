@@ -24,3 +24,6 @@ export function preferredTemperatureUnit(system: UnitSystem): TemperatureUnit {
 export function formatMeasurement(value: number | undefined, unit: string, digits = 1): string {
   return value === undefined ? "—" : Number(value.toFixed(digits)) + (unit ? " " + unit : "");
 }
+
+export const centimetresToInches = (centimetres: number): number => centimetres / 2.54;
+export const inchesToCentimetres = (inches: number): number => inches * 2.54;
