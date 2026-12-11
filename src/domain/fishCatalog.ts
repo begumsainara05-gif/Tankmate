@@ -379,7 +379,7 @@ const swordtailProfile: FishCareProfile = {
   minimumTankLitres: { value: { value: 80, context: "OATA recommendation for a small group; larger groups require more volume." }, sourceIds: ["oata-platies-swordtails"] },
   socialNeeds: { value: "Keep at least three; a ratio of two females per male is suggested to reduce stress.", sourceIds: ["oata-platies-swordtails"] },
   aquariumSetup: { value: "Use a filter, plant or decor cover, and generous open swimming space.", sourceIds: ["oata-platies-swordtails"] },
-  unknownFields: ["wild microhabitat detail", "lifespan", "fine-grained compatibility"]
+  unknownFields: ["wild microhabitat detail", "lifespan", "fine-grained compatibility"],
   foodOptions: { value: { prepared: ["Quality flakes or granules with higher algae content"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Live/frozen foods are additions to the prepared staple."] }, sourceIds: ["oata-platies-swordtails"] },
 };
 
