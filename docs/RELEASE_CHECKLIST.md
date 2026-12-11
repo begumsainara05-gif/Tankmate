@@ -97,3 +97,13 @@ Tankmate must remain marked **not production-ready** until all applicable sectio
 - [ ] Commercial reuse is not yet approved: 17 fish source records and 4 plant reference records are marked `review_required`.
 - [ ] Approved artwork remains absent (0/6), so no Android export or signed build exists.
 - [ ] Privacy notice remains a draft; do not publish it until the owner supplies a monitored contact and approves the final wording.
+
+## Engineering hardening update — 2026-12-11
+
+- [x] Backup import validation rejects inventory records that mix livestock-only metadata with plant records or plant-only metadata with livestock records.
+- [x] Versioned local collections reject unknown envelope fields, invalid mutations, duplicate IDs and invalid records before persistence.
+- [x] Local collection read/write limits now match the backup policy: 500 tanks, 20,000 water tests, and 10,000 care-task and inventory entries.
+- [x] Regression coverage added for cross-kind inventory metadata, unknown collection metadata, invalid mutations and record-limit enforcement.
+- [x] Dependency-lockfile verification run 48846431504 passed the full automated test command, TypeScript and Expo public configuration for commit `88eeed3c979ca9751b78d5e1a3ed429336b97e9a`; the asset-dependent Android export remained deferred.
+- [ ] The new high-severity npm audit gate has not yet completed a CI run.
+- [ ] The reproducible lockfile PR #8 remains open for owner review; it has not been merged into this working branch.
