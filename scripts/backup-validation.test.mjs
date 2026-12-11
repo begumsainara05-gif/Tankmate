@@ -55,7 +55,6 @@ assert.throws(() => validateTankmateBackup(malformedTimestamp), /invalid or inco
 assert.throws(() => parseTankmateBackup(JSON.stringify({ ...validBackup(), schemaVersion: 99 })), /not a supported Tankmate backup/i);
 assert.throws(() => parseTankmateBackup("x".repeat(10_000_001)), /10 MB safety limit/i);
 
-
 const { restoreBackupCollections, BACKUP_STORAGE_KEYS } = await import("../src/domain/backupRestore.ts");
 const { exportTankmateBackupFromStorage } = await import("../src/data/backupExport.ts");
 const exportData = new Map([
@@ -82,22 +81,23 @@ await assert.rejects(
   /not valid JSON/i
 );
 
-
 const makeStorage = (initial = {}) => {
   const data = new Map(Object.entries(initial));
   let failNextWrite = false;
-  let failRollback = false;
+  let silentlySkipRollbackKey = null;
   return {
     data,
     getItem: async (key) => data.has(key) ? data.get(key) : null,
     multiSet: async (values) => {
-      for (const [key, value] of values) data.set(key, value);
+      for (const [key, value] of values) {
+        if (key !== silentlySkipRollbackKey) data.set(key, value);
+      }
+      silentlySkipRollbackKey = null;
       if (failNextWrite) { failNextWrite = false; throw new Error("simulated partial write"); }
-      if (failRollback) throw new Error("simulated rollback failure");
     },
     multiRemove: async (keys) => { for (const key of keys) data.delete(key); },
     failWrite: () => { failNextWrite = true; },
-    failRollback: () => { failRollback = true; }
+    skipRollbackKey: (key) => { silentlySkipRollbackKey = key; }
   };
 };
 const seed = Object.fromEntries(BACKUP_STORAGE_KEYS.map((key, i) => [key, JSON.stringify({ version: 1, items: [{ id: "old-" + i }] })]));
@@ -109,13 +109,14 @@ assert.equal(JSON.parse(storage.data.get(BACKUP_STORAGE_KEYS[1])).items[0].id, "
 
 const rollbackStorage = makeStorage(seed);
 rollbackStorage.failWrite();
-await assert.rejects(() => restoreBackupCollections(JSON.stringify(validBackup()), rollbackStorage), /previous local records were restored/i);
+await assert.rejects(() => restoreBackupCollections(JSON.stringify(validBackup()), rollbackStorage), /previous local records were restored and verified/i);
 assert.deepEqual(Object.fromEntries(rollbackStorage.data), seed);
 
 const failedRollbackStorage = makeStorage(seed);
 failedRollbackStorage.failWrite();
-failedRollbackStorage.failRollback();
-await assert.rejects(() => restoreBackupCollections(JSON.stringify(validBackup()), failedRollbackStorage), /automatic rollback also failed/i);
+failedRollbackStorage.skipRollbackKey(BACKUP_STORAGE_KEYS[0]);
+await assert.rejects(() => restoreBackupCollections(JSON.stringify(validBackup()), failedRollbackStorage), /automatic rollback could not be verified/i);
+assert.notDeepEqual(Object.fromEntries(failedRollbackStorage.data), seed);
 
 const invalidStorage = makeStorage(seed);
 await assert.rejects(() => restoreBackupCollections("{broken", invalidStorage), /not valid JSON/i);
@@ -127,8 +128,7 @@ assert.equal(emptyStorage.data.size, 4);
 
 const emptyRollbackStorage = makeStorage();
 emptyRollbackStorage.failWrite();
-await assert.rejects(() => restoreBackupCollections(JSON.stringify(validBackup()), emptyRollbackStorage), /previous local records were restored/i);
+await assert.rejects(() => restoreBackupCollections(JSON.stringify(validBackup()), emptyRollbackStorage), /previous local records were restored and verified/i);
 assert.equal(emptyRollbackStorage.data.size, 0);
 
 console.log("Backup export, restore, and fault-injection tests passed.");
-
