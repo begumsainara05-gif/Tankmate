@@ -350,7 +350,7 @@ const fish: FishSpecies[] = [
   {
     id: "misgurnus-anguillicaudatus", commonName: "Weather loach", scientificName: "Misgurnus anguillicaudatus",
     aliases: ["Dojo loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review"
-  }
+  },
 
   // Expanded freshwater aquarium species index. Care values stay unset until
   // they have been checked against species-specific, attributable references.
