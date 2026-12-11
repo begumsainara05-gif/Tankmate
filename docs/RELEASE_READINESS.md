@@ -150,3 +150,13 @@ Tankmate is production-ready only when all release blockers above are either com
 - [x] Latest CI checkpoint `ba30218354eb143e32bcdb74a3c523db3a3d07d1` passed branding validation (48842050996), dependency lockfile verification (48842051004) and CodeQL (48842050958).
 - [ ] Android export is still deferred: original approved branding assets remain absent (0/6).
 - [ ] Privacy notice is a draft only; owner-approved contact, age/region scope and review remain required.
+
+## Engineering hardening update — 2026-12-11
+
+- [x] Inventory schema validation now rejects fish-only fields on plants and plant-only fields on livestock.
+- [x] Versioned local storage rejects unknown collection-envelope keys and validates all repository mutations before writing.
+- [x] Per-collection storage limits prevent unbounded local record growth and align with backup export/import limits.
+- [x] Automated regression cases cover the new validation boundaries.
+- [x] Dependency-lockfile verification run 48846431504 passed the full automated tests, TypeScript and Expo public configuration for commit `88eeed3c979ca9751b78d5e1a3ed429336b97e9a`.
+- [ ] A high-severity dependency vulnerability audit was added to the branch validation workflow but has not yet completed a run.
+- [ ] The lockfile pull request remains open and unmerged pending owner review.
