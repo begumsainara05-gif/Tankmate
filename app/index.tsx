@@ -537,7 +537,7 @@ export default function HomeScreen() {
       </View>
 
       <View style={styles.pageIntro}>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.heading}>{tab === "Overview" ? "Your little ecosystem." : tab === "Journal" ? "The water journal." : tab === "Care" ? "Care, made mindful." : "Your aquariums."}</Text>
           <Text style={styles.subheading}>{tab === "Overview" ? "Small observations. Better care." : tab === "Journal" ? "A clear history of what you've measured." : tab === "Care" ? "Keep the little routines on track." : "Every tank has its own story."}</Text>
         </View>
@@ -620,7 +620,7 @@ export default function HomeScreen() {
 
         {tab === "My tanks" && (
           <>
-            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><View style={{flexDirection:"row",gap:6}}><Pressable onPress={() => void exportLocalBackup()} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Export local backup"><Ionicons name="download-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Export</Text></Pressable><Pressable onPress={() => { setBackupJson(""); setModal("backup"); }} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Import local backup"><Ionicons name="refresh-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Import</Text></Pressable><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></View></View>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.collectionActions}><Pressable onPress={() => void exportLocalBackup()} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Export local backup"><Ionicons name="download-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Export</Text></Pressable><Pressable onPress={() => { setBackupJson(""); setModal("backup"); }} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Import local backup"><Ionicons name="refresh-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Import</Text></Pressable><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></ScrollView></View></View>
             {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} accessibilityRole="button" accessibilityLabel={`Select tank ${tank.name}`} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"} · {tank.type === "planted" ? "Planted" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel={`Edit ${tank.name}`}><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
             {archivedTanks.length > 0 && <View style={{marginTop:22}}><View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Archived aquariums</Text><Text style={styles.sectionHint}>Their records are kept until you restore them.</Text></View></View>{archivedTanks.map((tank) => <View key={tank.id} style={styles.tankListCard}><View style={styles.tankListIcon}><Ionicons name="archive-outline" size={19} color={colors.muted}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>Archived · {tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"}</Text></View><Pressable onPress={() => void restoreTank(tank)} accessibilityRole="button" accessibilityLabel={`Restore ${tank.name}`} style={styles.restoreButton}><Text style={styles.restoreButtonText}>Restore</Text></Pressable></View>)}</View>}
             <View style={styles.trustNote}><Ionicons name="lock-closed-outline" size={17} color={colors.gold}/><Text style={styles.trustText}>Your tank records are stored locally on this device in this MVP. They are not synced to an account or cloud.</Text></View>
@@ -760,11 +760,11 @@ const styles = StyleSheet.create({
   emptyInlineText:{fontSize:11,color:colors.muted,flex:1},
   trustNote:{flexDirection:"row",alignItems:"flex-start",gap:9,backgroundColor:colors.sand,borderRadius:radius.md,padding:12,marginTop:16},
   trustText:{fontSize:11,lineHeight:17,color:colors.muted,flex:1},
-  bottomNav:{flexDirection:"row",justifyContent:"space-around",alignItems:"center",backgroundColor:colors.surface,borderTopWidth:1,borderTopColor:colors.border,paddingTop:9,paddingBottom:8,paddingHorizontal:8,minHeight:64},
-  navItem:{alignItems:"center",justifyContent:"center",gap:3,minWidth:65,minHeight:46,paddingHorizontal:4},
+  bottomNav:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",backgroundColor:colors.surface,borderTopWidth:1,borderTopColor:colors.border,paddingTop:7,paddingBottom:7,paddingHorizontal:5,minHeight:62},
+  navItem:{flex:1,minWidth:0,alignItems:"center",justifyContent:"center",gap:3,minHeight:46,paddingHorizontal:2},
   navIconWrap:{width:42,height:30,borderRadius:11,alignItems:"center",justifyContent:"center"},
   navIconActive:{backgroundColor:colors.sage},
-  navLabel:{fontSize:10,color:colors.muted,fontWeight:"600"},
+  navLabel:{fontSize:9,color:colors.muted,fontWeight:"600"},
   navLabelActive:{color:colors.forest,fontWeight:"800"},
   emptyState:{alignItems:"center",backgroundColor:colors.surface,borderRadius:radius.xl,padding:23,borderWidth:1,borderColor:colors.border,marginTop:8},
   emptyIcon:{width:56,height:56,borderRadius:19,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center",marginBottom:13},
@@ -779,6 +779,7 @@ const styles = StyleSheet.create({
   chartCard:{backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:16,marginBottom:13},
   metricPicker:{flexDirection:"row",flexWrap:"nowrap",gap:6,marginTop:13},
   metricPickerHorizontal:{alignSelf:"flex-start",paddingRight:14},
+  collectionActions:{flexDirection:"row",alignItems:"center",gap:6,paddingRight:3},
   metricChip:{paddingHorizontal:11,paddingVertical:9,borderRadius:10,backgroundColor:colors.canvas,minHeight:36,justifyContent:"center"},
   metricChipActive:{backgroundColor:colors.sage},
   metricChipText:{fontSize:9,color:colors.muted,fontWeight:"600"},
@@ -819,12 +820,12 @@ const styles = StyleSheet.create({
   editTankButton:{width:40,height:40,borderRadius:12,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center",marginLeft:8},
   archiveButton:{alignItems:"center",paddingVertical:13,marginTop:5},
   archiveButtonText:{fontSize:11,fontWeight:"700",color:colors.danger},
-  errorBox:{marginHorizontal:spacing.lg,marginBottom:10,backgroundColor:colors.dangerSurface,borderRadius:12,padding:11,flexDirection:"row",alignItems:"center",gap:8},
+  errorBox:{marginHorizontal:spacing.md,marginBottom:9,backgroundColor:colors.dangerSurface,borderRadius:12,padding:10,flexDirection:"row",alignItems:"center",gap:8},
   errorText:{fontSize:10,color:colors.danger,flex:1},
   muted:{color:colors.muted,fontSize:12},
   modalBackdrop:{flex:1,justifyContent:"flex-end"},
   modalScrim:{...StyleSheet.absoluteFillObject,backgroundColor:colors.scrim},
-  modalSheet:{backgroundColor:colors.canvas,borderTopLeftRadius:26,borderTopRightRadius:26,paddingTop:12,paddingHorizontal:20,maxHeight:"94%"},
+  modalSheet:{backgroundColor:colors.canvas,borderTopLeftRadius:24,borderTopRightRadius:24,paddingTop:10,paddingHorizontal:16,paddingBottom:Platform.OS === "android" ? 12 : 8,maxHeight:"90%"},
   sheetHandle:{width:38,height:4,borderRadius:5,backgroundColor:colors.handle,alignSelf:"center",marginBottom:17},
   modalTitle:{fontSize:20,fontWeight:"800",letterSpacing:-0.5,color:colors.ink},
   modalSubtitle:{fontSize:11,color:colors.muted,marginTop:4},
