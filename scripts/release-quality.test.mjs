@@ -54,6 +54,40 @@ const accessibilityChecks = [
   ["error announcement", app.includes('style={styles.errorText} accessibilityRole="alert"')]
 ];
 for (const [name, passed] of accessibilityChecks) assert.ok(passed, `Accessibility smoke check failed: ${name}`);
+function readOpeningTags(source, componentName) {
+  const tags = [];
+  let cursor = 0;
+  while ((cursor = source.indexOf(`<${componentName}`, cursor)) >= 0) {
+    let index = cursor + componentName.length + 1;
+    let braceDepth = 0;
+    let quote = null;
+    let escaped = false;
+    for (; index < source.length; index += 1) {
+      const character = source[index];
+      if (quote) {
+        if (escaped) escaped = false;
+        else if (character === "\\\\") escaped = true;
+        else if (character === quote) quote = null;
+        continue;
+      }
+      if (character === "\\\"" || character === "'") { quote = character; continue; }
+      if (character === "{") { braceDepth += 1; continue; }
+      if (character === "}") { braceDepth -= 1; continue; }
+      if (character === ">" && braceDepth === 0) {
+        tags.push(source.slice(cursor, index + 1));
+        cursor = index + 1;
+        break;
+      }
+    }
+    if (index >= source.length) break;
+  }
+  return tags;
+}
+const interactivePressables = readOpeningTags(app, "Pressable");
+assert.ok(interactivePressables.length > 0, "Expected interactive Pressable controls");
+assert.ok(interactivePressables.every((tag) => tag.includes("accessibilityRole=") && tag.includes("accessibilityLabel=")),
+  "Every Pressable control must declare an accessibility role and label");
+
 
 const appConfig = JSON.parse(readFileSync("app.json", "utf8")).expo;
 const eas = JSON.parse(readFileSync("eas.json", "utf8"));
