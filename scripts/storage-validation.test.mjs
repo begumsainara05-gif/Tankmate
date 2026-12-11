@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { parseVersionedCollection, writeVersionedCollection } from "../src/data/versionedCollection.ts";
+import { parseVersionedCollection, writeVersionedCollection, updateVersionedCollection } from "../src/data/versionedCollection.ts";
 import {
   isValidTankRecord, isValidWaterTestRecord,
   isValidMaintenanceTaskRecord, isValidInventoryRecord
@@ -48,4 +48,35 @@ await assert.rejects(
   /could not be saved/i
 );
 
-console.log("Local collection integrity tests passed.");
+
+const concurrentStorage = new Map();
+const concurrentAdapter = {
+  getItem: async (key) => concurrentStorage.get(key) ?? null,
+  setItem: async (key, value) => {
+    // Yield to expose read-modify-write races if the queue is not used.
+    await new Promise((resolve) => setTimeout(resolve, 2));
+    concurrentStorage.set(key, value);
+  }
+};
+const addTank = (record) => updateVersionedCollection(
+  concurrentAdapter, "tanks", 1, isValidTankRecord, "tank data",
+  (collection) => ({ ...collection, items: [...collection.items, record] })
+);
+const secondTank = { ...tank, id: "tank-2", name: "Bedroom" };
+const thirdTank = { ...tank, id: "tank-3", name: "Office" };
+await Promise.all([addTank(tank), addTank(secondTank), addTank(thirdTank)]);
+assert.deepEqual(
+  JSON.parse(concurrentStorage.get("tanks")).items.map((item) => item.id).sort(),
+  ["tank-1", "tank-2", "tank-3"]
+);
+
+// A rejected mutation must not poison the queue; a later save still succeeds.
+await assert.rejects(() => updateVersionedCollection(
+  concurrentAdapter, "tanks", 1, isValidTankRecord, "tank data",
+  () => { throw new Error("simulated mutation failure"); }
+), /simulated mutation failure/);
+await addTank({ ...tank, id: "tank-4", name: "Office 2" });
+assert.equal(JSON.parse(concurrentStorage.get("tanks")).items.length, 4);
+
+console.log("Local collection integrity and concurrent-write tests passed.");
+
