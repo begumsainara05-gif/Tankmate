@@ -91,6 +91,16 @@ assert.ok(interactivePressables.every((tag) => tag.includes("accessibilityRole="
 
 const appConfig = JSON.parse(readFileSync("app.json", "utf8")).expo;
 const eas = JSON.parse(readFileSync("eas.json", "utf8"));
+assert.equal(appConfig.scheme, "tankmate", "Deep links must retain the approved Tankmate scheme");
+assert.equal(appConfig.android?.package, "app.tankmate.mobile", "Android application ID must remain stable");
+assert.equal(appConfig.ios?.bundleIdentifier, "app.tankmate.mobile", "iOS bundle ID must remain stable");
+assert.equal(appConfig.android?.versionCode, 1, "Android version code must be explicitly configured");
+assert.equal(appConfig.version, "1.0.0", "App semantic version must be explicitly configured");
+assert.equal(eas.build?.development?.android?.buildType, "apk", "Development profile must produce an installable Android APK");
+assert.equal(eas.build?.preview?.distribution, "internal", "Preview builds must remain internal distribution");
+assert.equal(eas.build?.preview?.android?.buildType, "apk", "Preview profile must produce an installable Android APK");
+assert.equal(eas.build?.production?.android?.buildType, "app-bundle", "Production profile must produce an Android App Bundle");
+assert.equal(eas.cli?.appVersionSource, "remote", "EAS remote version source must be explicit");
 const requiredAssets = ["assets/icons/icon.png","assets/icons/adaptive-foreground.png","assets/splash/splash.png","assets/splash/splash-dark.png","assets/splash/splash-mark.png","assets/splash/splash-mark-dark.png"];
 const missingAssets = requiredAssets.filter((path) => !existsSync(path));
 const blockers = [
