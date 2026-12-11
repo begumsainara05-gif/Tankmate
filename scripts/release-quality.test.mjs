@@ -54,6 +54,8 @@ const accessibilityChecks = [
   ["fish search result accessible label", app.includes('accessibilityLabel={"Select " + fish.commonName}')],
   ["plant filter accessible label", app.includes('accessibilityLabel="Filter beginner-friendly plants"')],
   ["error announcement", app.includes('style={styles.errorText} accessibilityRole="alert"')]
+  ["care notification opt-in control", app.includes("Enable care reminders") && app.includes("Disable care reminders") && app.includes("toggleCareNotifications")],
+  ["care notification permission and sync service", app.includes("enableCareNotifications") && app.includes("syncCareNotifications")]
 ];
 for (const [name, passed] of accessibilityChecks) assert.ok(passed, `Accessibility smoke check failed: ${name}`);
 function readOpeningTags(source, componentName) {
