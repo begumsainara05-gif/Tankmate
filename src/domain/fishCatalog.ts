@@ -482,7 +482,7 @@ const americanCichlidFoodProfile: FishCareProfile = {
 const fish: FishSpecies[] = [
   {
     id: "betta-splendens",
-    commercialReuseStatus: "review_required", commonName: "Siamese fighting fish (Betta)", scientificName: "Betta splendens",
+    commonName: "Siamese fighting fish (Betta)", scientificName: "Betta splendens",
     aliases: ["Betta", "Siamese fighting fish"], group: "Betta and labyrinth fish",
     waterType: "freshwater", profileStatus: "partial",
     profile: {
@@ -494,160 +494,160 @@ const fish: FishSpecies[] = [
   },
   {
     id: "poecilia-reticulata",
-    commercialReuseStatus: "review_required", commonName: "Guppy", scientificName: "Poecilia reticulata",
+    commonName: "Guppy", scientificName: "Poecilia reticulata",
     aliases: ["Fancy guppy", "Millionfish"], group: "Livebearers", waterType: "freshwater",
     profileStatus: "partial", profile: guppyProfile
   },
   {
     id: "poecilia-wingei",
-    commercialReuseStatus: "review_required", commonName: "Endler's livebearer", scientificName: "Poecilia wingei",
+    commonName: "Endler's livebearer", scientificName: "Poecilia wingei",
     aliases: ["Endler guppy", "Endler"], group: "Livebearers", waterType: "freshwater",
     profileStatus: "needs_review"
   },
   {
     id: "poecilia-sphenops",
-    commercialReuseStatus: "review_required", commonName: "Common molly", scientificName: "Poecilia sphenops",
+    commonName: "Common molly", scientificName: "Poecilia sphenops",
     aliases: ["Molly", "Black molly"], group: "Livebearers", waterType: "freshwater",
     profileStatus: "needs_review"
   },
   {
     id: "poecilia-latipinna",
-    commercialReuseStatus: "review_required", commonName: "Sailfin molly", scientificName: "Poecilia latipinna",
+    commonName: "Sailfin molly", scientificName: "Poecilia latipinna",
     aliases: ["Sailfin"], group: "Livebearers", waterType: "variable", profileStatus: "needs_review"
   },
   {
     id: "xiphophorus-maculatus",
-    commercialReuseStatus: "review_required", commonName: "Platy", scientificName: "Xiphophorus maculatus",
+    commonName: "Platy", scientificName: "Xiphophorus maculatus",
     aliases: ["Southern platyfish", "Moon platy"], group: "Livebearers", waterType: "freshwater", profileStatus: "partial", profile: platyProfile
   },
   {
     id: "xiphophorus-hellerii",
-    commercialReuseStatus: "review_required", commonName: "Swordtail", scientificName: "Xiphophorus hellerii",
+    commonName: "Swordtail", scientificName: "Xiphophorus hellerii",
     aliases: ["Green swordtail"], group: "Livebearers", waterType: "freshwater", profileStatus: "partial", profile: swordtailProfile
   },
   {
     id: "paracheirodon-innesi",
-    commercialReuseStatus: "review_required", commonName: "Neon tetra", scientificName: "Paracheirodon innesi",
+    commonName: "Neon tetra", scientificName: "Paracheirodon innesi",
     aliases: ["Neon"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "paracheirodon-axelrodi",
-    commercialReuseStatus: "review_required", commonName: "Cardinal tetra", scientificName: "Paracheirodon axelrodi",
+    commonName: "Cardinal tetra", scientificName: "Paracheirodon axelrodi",
     aliases: ["Cardinal"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "hyphessobrycon-herbertaxelrodi",
-    commercialReuseStatus: "review_required", commonName: "Black neon tetra", scientificName: "Hyphessobrycon herbertaxelrodi",
+    commonName: "Black neon tetra", scientificName: "Hyphessobrycon herbertaxelrodi",
     aliases: ["Black neon"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "hemigrammus-erythrozonus",
-    commercialReuseStatus: "review_required", commonName: "Glowlight tetra", scientificName: "Hemigrammus erythrozonus",
+    commonName: "Glowlight tetra", scientificName: "Hemigrammus erythrozonus",
     aliases: ["Glowlight"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "hyphessobrycon-megalopterus",
-    commercialReuseStatus: "review_required", commonName: "Black phantom tetra", scientificName: "Hyphessobrycon megalopterus",
+    commonName: "Black phantom tetra", scientificName: "Hyphessobrycon megalopterus",
     aliases: ["Black phantom"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "danio-rerio",
-    commercialReuseStatus: "review_required", commonName: "Zebra danio", scientificName: "Danio rerio",
+    commonName: "Zebra danio", scientificName: "Danio rerio",
     aliases: ["Zebra fish", "Zebrafish"], group: "Danios", waterType: "freshwater", profileStatus: "partial", profile: danioProfile
   },
   {
     id: "danio-margaritatus",
-    commercialReuseStatus: "review_required", commonName: "Celestial pearl danio", scientificName: "Danio margaritatus",
+    commonName: "Celestial pearl danio", scientificName: "Danio margaritatus",
     aliases: ["Galaxy rasbora", "CPD"], group: "Danios", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "trigonostigma-heteromorpha",
-    commercialReuseStatus: "review_required", commonName: "Harlequin rasbora", scientificName: "Trigonostigma heteromorpha",
+    commonName: "Harlequin rasbora", scientificName: "Trigonostigma heteromorpha",
     aliases: ["Harlequin"], group: "Rasboras", waterType: "freshwater", profileStatus: "partial", profile: rasboraProfile
   },
   {
     id: "boraras-brigittae",
-    commercialReuseStatus: "review_required", commonName: "Chili rasbora", scientificName: "Boraras brigittae",
+    commonName: "Chili rasbora", scientificName: "Boraras brigittae",
     aliases: ["Mosquito rasbora"], group: "Rasboras", waterType: "freshwater", profileStatus: "partial", profile: { ...rasboraProfile, cautions: { value: "This is a tiny Boraras species: do not house with fish large enough to eat it. Confirm exact species-specific needs before stocking.", sourceIds: ["oata-rasboras"] } }
   },
   {
     id: "puntigrus-tetrazona",
-    commercialReuseStatus: "review_required", commonName: "Tiger barb", scientificName: "Puntigrus tetrazona",
+    commonName: "Tiger barb", scientificName: "Puntigrus tetrazona",
     aliases: ["Sumatra barb"], group: "Barbs", waterType: "freshwater", profileStatus: "partial", profile: tigerBarbProfile
   },
   {
     id: "puntius-titteya",
-    commercialReuseStatus: "review_required", commonName: "Cherry barb", scientificName: "Puntius titteya",
+    commonName: "Cherry barb", scientificName: "Puntius titteya",
     aliases: ["Cherry barb"], group: "Barbs", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "corydoras-aeneus",
-    commercialReuseStatus: "review_required", commonName: "Bronze corydoras", scientificName: "Corydoras aeneus",
+    commonName: "Bronze corydoras", scientificName: "Corydoras aeneus",
     aliases: ["Bronze cory", "Albino cory (cultivated form)"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "partial", profile: bronzeCoryProfile
   },
   {
     id: "corydoras-panda",
-    commercialReuseStatus: "review_required", commonName: "Panda corydoras", scientificName: "Corydoras panda",
+    commonName: "Panda corydoras", scientificName: "Corydoras panda",
     aliases: ["Panda cory"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "corydoras-pygmaeus",
-    commercialReuseStatus: "review_required", commonName: "Pygmy corydoras", scientificName: "Corydoras pygmaeus",
+    commonName: "Pygmy corydoras", scientificName: "Corydoras pygmaeus",
     aliases: ["Pygmy cory"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "ancistrus-cf-cirrhosus",
-    commercialReuseStatus: "review_required", commonName: "Bristlenose pleco", scientificName: "Ancistrus cf. cirrhosus",
+    commonName: "Bristlenose pleco", scientificName: "Ancistrus cf. cirrhosus",
     aliases: ["Bristlenose catfish"], group: "Plecos and suckermouth catfish", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "hypostomus-plecostomus",
-    commercialReuseStatus: "review_required", commonName: "Common pleco", scientificName: "Hypostomus plecostomus",
+    commonName: "Common pleco", scientificName: "Hypostomus plecostomus",
     aliases: ["Suckermouth catfish", "Common plecostomus"], group: "Plecos and suckermouth catfish", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "otocinclus-affinis",
-    commercialReuseStatus: "review_required", commonName: "Otocinclus catfish", scientificName: "Otocinclus affinis",
+    commonName: "Otocinclus catfish", scientificName: "Otocinclus affinis",
     aliases: ["Oto", "Dwarf suckermouth"], group: "Plecos and suckermouth catfish", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "trichogaster-chuna",
-    commercialReuseStatus: "review_required", commonName: "Honey gourami", scientificName: "Trichogaster chuna",
+    commonName: "Honey gourami", scientificName: "Trichogaster chuna",
     aliases: ["Honey dwarf gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile
   },
   {
     id: "trichopodus-leerii",
-    commercialReuseStatus: "review_required", commonName: "Pearl gourami", scientificName: "Trichopodus leerii",
+    commonName: "Pearl gourami", scientificName: "Trichopodus leerii",
     aliases: ["Mosaic gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile
   },
   {
     id: "trichopodus-trichopterus",
-    commercialReuseStatus: "review_required", commonName: "Three-spot gourami", scientificName: "Trichopodus trichopterus",
+    commonName: "Three-spot gourami", scientificName: "Trichopodus trichopterus",
     aliases: ["Blue gourami", "Opaline gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile
   },
   {
     id: "pterophyllum-scalare",
-    commercialReuseStatus: "review_required", commonName: "Freshwater angelfish", scientificName: "Pterophyllum scalare",
+    commonName: "Freshwater angelfish", scientificName: "Pterophyllum scalare",
     aliases: ["Angelfish"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: americanCichlidFoodProfile
   },
   {
     id: "symphysodon-aequifasciatus",
-    commercialReuseStatus: "review_required", commonName: "Discus", scientificName: "Symphysodon aequifasciatus",
+    commonName: "Discus", scientificName: "Symphysodon aequifasciatus",
     aliases: ["Blue discus"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: americanCichlidFoodProfile
   },
   {
     id: "mikrogeophagus-ramirezi",
-    commercialReuseStatus: "review_required", commonName: "German blue ram", scientificName: "Mikrogeophagus ramirezi",
+    commonName: "German blue ram", scientificName: "Mikrogeophagus ramirezi",
     aliases: ["Ram cichlid", "Blue ram"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: dwarfCichlidFoodProfile
   },
   {
     id: "astronotus-ocellatus",
-    commercialReuseStatus: "review_required", commonName: "Oscar", scientificName: "Astronotus ocellatus",
+    commonName: "Oscar", scientificName: "Astronotus ocellatus",
     aliases: ["Oscar cichlid", "Tiger oscar"], group: "Cichlids", waterType: "freshwater", profileStatus: "partial", profile: americanCichlidFoodProfile
   },
   {
     id: "labidochromis-caeruleus",
-    commercialReuseStatus: "review_required", commonName: "Electric yellow lab", scientificName: "Labidochromis caeruleus",
+    commonName: "Electric yellow lab", scientificName: "Labidochromis caeruleus",
     aliases: ["Yellow lab cichlid"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
@@ -656,37 +656,37 @@ const fish: FishSpecies[] = [
   },
   {
     id: "tanichthys-albonubes",
-    commercialReuseStatus: "review_required", commonName: "White cloud mountain minnow", scientificName: "Tanichthys albonubes",
+    commonName: "White cloud mountain minnow", scientificName: "Tanichthys albonubes",
     aliases: ["White cloud minnow"], group: "Goldfish and coldwater", waterType: "freshwater", profileStatus: "partial", profile: whiteCloudProfile
   },
   {
     id: "melanotaenia-boesemani",
-    commercialReuseStatus: "review_required", commonName: "Boesemani rainbowfish", scientificName: "Melanotaenia boesemani",
+    commonName: "Boesemani rainbowfish", scientificName: "Melanotaenia boesemani",
     aliases: ["Boesemani"], group: "Rainbowfish", waterType: "freshwater", profileStatus: "partial", profile: rainbowfishFoodProfile
   },
   {
     id: "pseudomugil-gertrudae",
-    commercialReuseStatus: "review_required", commonName: "Spotted blue-eye", scientificName: "Pseudomugil gertrudae",
+    commonName: "Spotted blue-eye", scientificName: "Pseudomugil gertrudae",
     aliases: ["Gertrude's blue-eye"], group: "Rainbowfish", waterType: "freshwater", profileStatus: "partial", profile: rainbowfishFoodProfile
   },
   {
     id: "fundulopanchax-gardneri",
-    commercialReuseStatus: "review_required", commonName: "Gardner's killifish", scientificName: "Fundulopanchax gardneri",
+    commonName: "Gardner's killifish", scientificName: "Fundulopanchax gardneri",
     aliases: ["Steel-blue killifish"], group: "Killifish", waterType: "freshwater", profileStatus: "partial", profile: killifishFoodProfile
   },
   {
     id: "chromobotia-macracanthus",
-    commercialReuseStatus: "review_required", commonName: "Clown loach", scientificName: "Chromobotia macracanthus",
+    commonName: "Clown loach", scientificName: "Chromobotia macracanthus",
     aliases: ["Tiger botia"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "kuhlii-pangio",
-    commercialReuseStatus: "review_required", commonName: "Kuhli loach", scientificName: "Pangio kuhlii",
+    commonName: "Kuhli loach", scientificName: "Pangio kuhlii",
     aliases: ["Coolie loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review"
   },
   {
     id: "misgurnus-anguillicaudatus",
-    commercialReuseStatus: "review_required", commonName: "Weather loach", scientificName: "Misgurnus anguillicaudatus",
+    commonName: "Weather loach", scientificName: "Misgurnus anguillicaudatus",
     aliases: ["Dojo loach"], group: "Loaches", waterType: "freshwater", profileStatus: "partial", profile: weatherLoachProfile
   },
 
