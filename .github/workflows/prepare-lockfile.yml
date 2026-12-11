@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Generate lockfile from declared package versions
+      - name: Generate lockfile from pinned dependency versions
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Verify clean installation from generated lockfile
         run: npm ci --no-audit --no-fund
@@ -32,9 +32,8 @@ jobs:
         run: |
           npm test
           npm run typecheck
-          npx expo-doctor
           npx expo config --type public
-      - name: Verify Android export when approved brand assets are present
+      - name: Verify Expo Doctor and Android export when approved brand assets are present
         shell: bash
         run: |
           required=(
@@ -51,9 +50,10 @@ jobs:
           done
           if [[ "$missing" -eq 0 ]]; then
             npm run validate:brand-assets
+            npx expo-doctor
             npx expo export --platform android
           else
-            echo "::warning::Android export skipped: approved Tankmate PNG assets are not present."
+            echo "::warning::Expo Doctor asset-schema check and Android export deferred until approved Tankmate PNG assets are restored."
           fi
       - name: Open reviewable pull request
         env:
@@ -77,4 +77,4 @@ jobs:
             --base branding-eas-setup \
             --head "$BRANCH" \
             --title "Add reproducible npm dependency lockfile" \
-            --body "Generated with Node.js 22/npm on GitHub Actions. This PR includes a clean npm ci install, automated tests, TypeScript, Expo Doctor and Expo configuration validation. Android export is included when the approved brand PNG assets are present. Review the dependency diff before merging. This workflow does not merge the PR."
+            --body "Generated with Node.js 22/npm on GitHub Actions. This PR includes a clean npm ci install, automated tests, TypeScript and Expo configuration validation. Expo Doctor and Android export run once the original approved brand PNG assets are present. Review the dependency diff before merging. This workflow does not merge the PR."
