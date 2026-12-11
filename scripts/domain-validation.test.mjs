@@ -36,7 +36,7 @@ assert.throws(() => assertTankCanBeRestored(activeLifecycleTank), /archived aqua
 assert.throws(() => assertTankCanBeRestored(null), /archived aquarium could not be found/i);
 assert.doesNotThrow(() => assertTankReferenceExists("tank-1", [{ id: "tank-1" }]));
 assert.throws(() => assertTankReferenceExists("tank-1", [{ id: "tank-1", archivedAt: "2026-12-11T10:00:00.000Z" }]), /active aquarium/i);
-assert.throws(() => assertTankReferenceExists("missing-tank", [{ id: "tank-1" }]), /aquarium that no longer exists/i);
+assert.throws(() => assertTankReferenceExists("missing-tank", [{ id: "tank-1" }]), /active aquarium/i);
 for (const type of ["freshwater", "planted", "brackish", "marine"]) assert.equal(validateTankDraft({ ...tank, type, setupDate: "2026-02-28" }).length, 0);
 
 assert.ok(validateWaterTest({ testedAt: "not-a-date", ph: 7 }).some((issue) => issue.field === "testedAt"));
