@@ -65,10 +65,19 @@ export function isPlantFieldSourceLinked(
   field: "identity" | "growth form" | "placement" | "lighting" | "beginner difficulty"
 ): boolean {
   const evidence = plant.sourceLinkedFields.map((item) => item.trim().toLocaleLowerCase());
-  if (field === "beginner difficulty") {
-    return evidence.some((item) => item === "beginner difficulty" || item === "difficulty" || item.startsWith("beginner difficulty:"));
+  if (field === "identity") return evidence.some((item) => item === "identity" || item.startsWith("identity:"));
+  if (field === "growth form") return evidence.some((item) => item.includes("growth form"));
+  if (field === "placement") {
+    return evidence.some((item) =>
+      (item.includes("placement") && !item.includes(" or ")) ||
+      item.includes("foreground use") || item.includes("background use") ||
+      item.includes("attachment to")
+    );
   }
-  return evidence.some((item) => item === field || item.startsWith(field + ":") || item.startsWith(field + " —"));
+  if (field === "lighting") {
+    return evidence.some((item) => item.includes("light") || item.includes("shade tolerance"));
+  }
+  return evidence.some((item) => item.includes("beginner difficulty"));
 }
 
 /** Filter the starter catalog by growth form, placement and experience level. */
