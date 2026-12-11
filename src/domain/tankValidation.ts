@@ -28,8 +28,8 @@ export function validateTankDraft(draft: TankDraft): TankValidationIssue[] {
     issues.push({ field: "volumeUnit", message: "Choose a supported volume unit." });
   }
 
-  if (!["freshwater", "planted"].includes(draft.type)) {
-    issues.push({ field: "type", message: "Choose a supported tank type." });
+  if (!["freshwater", "planted", "brackish", "marine"].includes(draft.type)) {
+    issues.push({ field: "type", message: "Choose freshwater, planted freshwater, brackish or marine." });
   }
 
   if (!isValidDateOnly(draft.setupDate)) {

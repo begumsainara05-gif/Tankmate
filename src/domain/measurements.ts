@@ -1,3 +1,5 @@
+import type { TankType } from "./types.ts";
+
 export type VolumeUnit = "L" | "US_GAL";
 
 export type WaterTestInput = {
@@ -7,6 +9,11 @@ export type WaterTestInput = {
   nitriteMgL?: number;
   nitrateMgL?: number;
   temperatureC?: number;
+  ghDgh?: number;
+  khDkh?: number;
+  chlorineMgL?: number;
+  salinityPpt?: number;
+  specificGravity?: number;
   notes?: string;
 };
 
@@ -20,8 +27,26 @@ const numericFields = [
   "ammoniaMgL",
   "nitriteMgL",
   "nitrateMgL",
-  "temperatureC"
+  "temperatureC",
+  "ghDgh",
+  "khDkh",
+  "chlorineMgL",
+  "salinityPpt",
+  "specificGravity"
 ] as const;
+
+/** Reject salinity-only measurements on freshwater tanks at every write boundary. */
+export function validateWaterTestForTank(input: WaterTestInput, tankType: TankType): ValidationIssue[] {
+  const issues = validateWaterTest(input);
+  if ((tankType === "freshwater" || tankType === "planted") &&
+      (input.salinityPpt !== undefined || input.specificGravity !== undefined)) {
+    issues.push({
+      field: input.salinityPpt !== undefined ? "salinityPpt" : "specificGravity",
+      message: "Salinity and specific-gravity readings are only available for brackish or marine tanks."
+    });
+  }
+  return issues;
+}
 
 export function validateWaterTest(input: WaterTestInput): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
@@ -46,6 +71,12 @@ export function validateWaterTest(input: WaterTestInput): ValidationIssue[] {
   }
   if (input.temperatureC !== undefined && input.temperatureC < -5) {
     issues.push({ field: "temperatureC", message: "Check the temperature and unit." });
+  }
+  if (input.salinityPpt !== undefined && input.salinityPpt > 50) {
+    issues.push({ field: "salinityPpt", message: "Salinity must be 50 ppt or lower. Check the test method and unit." });
+  }
+  if (input.specificGravity !== undefined && (input.specificGravity < 0.9 || input.specificGravity > 1.1)) {
+    issues.push({ field: "specificGravity", message: "Specific gravity must be between 0.900 and 1.100. Check the instrument and temperature compensation." });
   }
 
   return issues;

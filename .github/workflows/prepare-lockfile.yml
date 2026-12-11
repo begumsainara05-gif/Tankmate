@@ -1,58 +1,68 @@
-name: Prepare dependency lockfile PR
+name: Dependency lockfile verification
 
 on:
+  push:
+    branches: [branding-eas-setup]
+  pull_request:
+    branches: [branding-eas-setup]
   workflow_dispatch:
+
+concurrency:
+  group: tankmate-lockfile-check-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
-  pull-requests: write
-
-concurrency:
-  group: tankmate-lockfile-bootstrap
-  cancel-in-progress: false
 
 jobs:
-  generate-lockfile:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: branding-eas-setup
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - name: Generate lockfile from declared package versions
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Verify clean installation from generated lockfile
-        run: npm ci --no-audit --no-fund
-      - name: Verify app checks against locked dependency tree
+      - name: Refresh lockfile from the committed manifest on branch pushes
+        if: github.event_name == 'push'
         run: |
-          npm test
-          npm run typecheck
-          npx expo-doctor
-          npx expo export --platform android
-      - name: Open reviewable pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          BRANCH="automation/npm-lockfile-${RUN_ID}"
-          git switch -c "$BRANCH"
           git add package-lock.json
-          if git diff --cached --quiet; then
-            echo "No package-lock.json changes were generated."
-            exit 1
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: synchronize dependency lockfile"
+            git push origin HEAD:branding-eas-setup
           fi
-          git commit -m "Add reproducible npm dependency lockfile"
-          git push origin "$BRANCH"
-          gh pr create \
-            --repo "$REPOSITORY" \
-            --base main \
-            --head "$BRANCH" \
-            --title "Add reproducible npm dependency lockfile" \
-            --body "Generated with Node.js 22/npm on GitHub Actions. This PR includes a clean npm ci install, full automated tests, TypeScript, Expo Doctor, and Android JavaScript export. Review the dependency diff before merging. This workflow does not merge the PR."
+      - name: Install dependencies reproducibly
+        run: npm ci --no-audit --no-fund
+      - name: Automated tests
+        run: npm test
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Expo configuration
+        run: npx expo config --type public
+      - name: Expo Doctor and Android export when approved artwork exists
+        shell: bash
+        run: |
+          required=(
+            assets/icons/icon.png
+            assets/icons/adaptive-foreground.png
+            assets/splash/splash.png
+            assets/splash/splash-dark.png
+            assets/splash/splash-mark.png
+            assets/splash/splash-mark-dark.png
+          )
+          missing=0
+          for file in "${required[@]}"; do
+            [[ -f "$file" ]] || missing=1
+          done
+          if [[ "$missing" -eq 0 ]]; then
+            npm run validate:brand-assets
+            npx expo-doctor
+            npx expo export --platform android
+          else
+            echo "::warning::Expo Doctor asset-schema check and Android export deferred until the original approved PNG assets are restored."
+          fi

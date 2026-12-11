@@ -1,0 +1,70 @@
+name: Branding branch validation
+
+on:
+  push:
+    branches: [branding-eas-setup]
+  pull_request:
+    branches: [branding-eas-setup]
+  workflow_dispatch:
+
+concurrency:
+  group: tankmate-branding-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Audit dependency vulnerabilities
+        run: npm audit --audit-level=high
+      - name: Validate fish import tooling and schema
+        run: |
+          node --check scripts/validate-fish-catalog-import.mjs
+          node -e "JSON.parse(require('node:fs').readFileSync('data/fish-catalog-import.schema.json', 'utf8'))"
+      - name: Automated tests
+        run: npm test
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Catalog coverage and source-integrity report
+        run: npm run report:catalog-coverage
+      - name: Expo configuration
+        run: npx expo config --type public
+      - name: Brand asset, Expo Doctor and Android export gate (export is deferred if approved assets are absent)
+        shell: bash
+        run: |
+          required=(
+            assets/icons/icon.png
+            assets/icons/adaptive-foreground.png
+            assets/splash/splash.png
+            assets/splash/splash-dark.png
+            assets/splash/splash-mark.png
+            assets/splash/splash-mark-dark.png
+          )
+          missing=0
+          for file in "${required[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "::warning file=$file::Approved Tankmate brand asset is not present yet."
+              missing=1
+            fi
+          done
+          if [[ "$missing" -eq 0 ]]; then
+            npm run validate:brand-assets
+            npx expo-doctor
+            npx expo export --platform android
+          else
+            echo "::warning::Expo Doctor asset-schema check and Android export are deferred until the original approved PNG pack is restored. This CI success is not an Android build result."
+            {
+              echo "### Android build gate: deferred"
+              echo "The original approved PNG brand pack is absent. Expo Doctor's asset check and Android export did not run. Restore the approved assets before treating this branch as build-verified."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
