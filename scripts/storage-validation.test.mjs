@@ -27,6 +27,19 @@ assert.equal(isValidTankRecord(tank), true);
 assert.equal(isValidWaterTestRecord(waterTest), true);
 assert.equal(isValidMaintenanceTaskRecord(task), true);
 assert.equal(isValidInventoryRecord(inventory), true);
+const completeFishProfile = {
+  id: "fish-1", tankId: "tank-1", kind: "livestock", name: "Neon tetra", quantity: 6,
+  species: "Paracheirodon innesi", food: "Species-appropriate prepared and frozen foods",
+  habitat: "Soft, planted freshwater habitat", feedingFrequency: "Keeper-verified schedule",
+  adultSize: "Keeper-entered adult size", temperament: "Peaceful shoaling fish",
+  tankZone: "Middle", waterTemperature: "Keeper-verified range", phRange: "Keeper-verified range",
+  minimumTankVolume: "See cited care source", createdAt: "2026-12-01T10:00:00.000Z"
+};
+assert.equal(isValidInventoryRecord(completeFishProfile), true);
+assert.equal(isValidInventoryRecord({ ...completeFishProfile, quantity: 0 }), false);
+assert.equal(isValidInventoryRecord({ ...completeFishProfile, food: "x".repeat(1001) }), false);
+assert.equal(isValidInventoryRecord({ ...inventory, kind: "coral" }), false);
+
 assert.deepEqual(parseVersionedCollection(null, 1, isValidTankRecord, "tank"), { version: 1, items: [] });
 assert.deepEqual(parseVersionedCollection(JSON.stringify({ version: 1, items: [tank] }), 1, isValidTankRecord, "tank").items, [tank]);
 
