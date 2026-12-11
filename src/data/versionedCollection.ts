@@ -18,7 +18,8 @@ export function parseVersionedCollection<T extends { id: string }>(
   raw: string | null,
   expectedVersion: number,
   isValidItem: (value: unknown) => value is T,
-  label: string
+  label: string,
+  maxItems = 20_000
 ): VersionedCollection<T> {
   if (raw === null) return { version: expectedVersion, items: [] };
 
@@ -38,6 +39,9 @@ export function parseVersionedCollection<T extends { id: string }>(
   if (parsed.version !== expectedVersion) {
     throw new Error(`Your saved ${label} data needs a migration before it can be opened. The original data has been left untouched.`);
   }
+  if (parsed.items.length > maxItems) {
+    throw new Error(`Your saved ${label} data exceeds the supported record limit. The original data has been left untouched.`);
+  }
 
   const items: unknown[] = parsed.items;
   const ids = items.map((item) =>
@@ -56,10 +60,11 @@ export function readVersionedCollection<T extends { id: string }>(
   key: string,
   expectedVersion: number,
   isValidItem: (value: unknown) => value is T,
-  label: string
+  label: string,
+  maxItems = 20_000
 ): Promise<VersionedCollection<T>> {
   return withStorageLock(async () => parseVersionedCollection(
-    await storage.getItem(key), expectedVersion, isValidItem, label
+    await storage.getItem(key), expectedVersion, isValidItem, label, maxItems
   ));
 }
 
@@ -89,14 +94,15 @@ export function updateVersionedCollection<T extends { id: string }>(
   expectedVersion: number,
   isValidItem: (value: unknown) => value is T,
   label: string,
-  update: (collection: VersionedCollection<T>) => VersionedCollection<T>
+  update: (collection: VersionedCollection<T>) => VersionedCollection<T>,
+  maxItems = 20_000
 ): Promise<void> {
   return withStorageLock(async () => {
     const collection = parseVersionedCollection(
-      await storage.getItem(key), expectedVersion, isValidItem, label
+      await storage.getItem(key), expectedVersion, isValidItem, label, maxItems
     );
     const nextCollection = update(collection);
-    if (!nextCollection || nextCollection.version !== expectedVersion || !Array.isArray(nextCollection.items)) {
+    if (!nextCollection || nextCollection.version !== expectedVersion || !Array.isArray(nextCollection.items) || nextCollection.items.length > maxItems) {
       throw new Error(`Your ${label} update produced an unsupported collection format.`);
     }
     const ids = nextCollection.items.map((item) =>
