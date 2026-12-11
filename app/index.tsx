@@ -770,6 +770,7 @@ export default function HomeScreen() {
                   <Field label="Typical light category (optional)" value={plantLightLevel} onChangeText={setPlantLightLevel} placeholder="Use verified species guidance"/>
                 </>}
                 {lifeKind === "livestock" && <>
+                  <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>These are your own fish notes. Enter diet, habitat and parameter ranges from a trusted species-specific source; Tankmate does not verify or generate care requirements.</Text></View>
                   <Field label="Species (optional)" value={fishSpecies} onChangeText={setFishSpecies} placeholder="Scientific or exact species name"/>
                   <Field label="Food and diet (optional)" value={fishFood} onChangeText={setFishFood} placeholder="Species-appropriate foods" multiline/>
                   <Field label="Natural habitat (optional)" value={fishHabitat} onChangeText={setFishHabitat} placeholder="Natural habitat and water flow" multiline/>
