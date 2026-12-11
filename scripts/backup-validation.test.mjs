@@ -72,7 +72,7 @@ const exportData = new Map([
   [BACKUP_STORAGE_KEYS[0], JSON.stringify({ version: 1, items: validBackup().appData.tanks })],
   [BACKUP_STORAGE_KEYS[1], JSON.stringify({ version: 1, items: validBackup().appData.waterTests })],
   [BACKUP_STORAGE_KEYS[2], JSON.stringify({ version: 1, items: validBackup().appData.careTasks })],
-  [BACKUP_STORAGE_KEYS[3], JSON.stringify({ version: 1, items: validBackup().appData.inventory })]
+  [BACKUP_STORAGE_KEYS[3], JSON.stringify({ version: 1, items: fishProfile.appData.inventory })]
 ]);
 const exportedJson = await exportTankmateBackupFromStorage(
   { getItem: async (key) => exportData.get(key) ?? null },
@@ -83,6 +83,9 @@ assert.equal(exportedBackup.appData.tanks.length, 1);
 assert.equal(exportedBackup.appData.waterTests.length, 1);
 assert.equal(exportedBackup.appData.careTasks.length, 1);
 assert.equal(exportedBackup.appData.inventory.length, 1);
+assert.equal(exportedBackup.appData.inventory[0].food, fishProfile.appData.inventory[0].food);
+assert.equal(exportedBackup.appData.inventory[0].habitat, fishProfile.appData.inventory[0].habitat);
+assert.equal(exportedBackup.appData.inventory[0].minimumTankVolume, fishProfile.appData.inventory[0].minimumTankVolume);
 assert.equal(exportedBackup.exportedAt, "2026-12-11T10:00:00.000Z");
 
 const corruptExportData = new Map(exportData);
