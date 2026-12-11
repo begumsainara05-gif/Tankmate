@@ -66,6 +66,9 @@ export function isValidInventoryRecord(value: unknown): value is TankLifeEntry {
     isDate(value.createdAt) && isOptionalText(value.notes, 5000) &&
     isOptionalText(value.species, 160) && isOptionalText(value.food, 1000) &&
     isOptionalText(value.habitat, 1000) && isOptionalText(value.feedingFrequency, 300) &&
+    isOptionalText(value.adultSize, 160) && isOptionalText(value.temperament, 160) &&
+    isOptionalText(value.tankZone, 160) && isOptionalText(value.waterTemperature, 160) &&
+    isOptionalText(value.phRange, 160) && isOptionalText(value.minimumTankVolume, 160) &&
     isOptionalText(value.plantGroup, 120) && isOptionalText(value.placement, 120) &&
     isOptionalText(value.lightLevel, 120);
 }
