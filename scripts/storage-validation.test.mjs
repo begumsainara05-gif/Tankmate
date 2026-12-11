@@ -106,6 +106,17 @@ await assert.rejects(() => updateVersionedCollection(
   concurrentAdapter, "tanks", 1, isValidTankRecord, "tank data",
   () => { throw new Error("simulated mutation failure"); }
 ), /simulated mutation failure/);
+const beforeInvalidMutation = concurrentStorage.get("tanks");
+await assert.rejects(() => updateVersionedCollection(
+  concurrentAdapter, "tanks", 1, isValidTankRecord, "tank data",
+  (collection) => ({ ...collection, items: [...collection.items, { ...tank, id: "invalid-tank", volumeValue: -5 }] })
+), /invalid or duplicate records/i);
+assert.equal(concurrentStorage.get("tanks"), beforeInvalidMutation, "Invalid repository mutations must not reach storage");
+await assert.rejects(() => updateVersionedCollection(
+  concurrentAdapter, "tanks", 1, isValidTankRecord, "tank data",
+  (collection) => ({ ...collection, items: [...collection.items, collection.items[0]] })
+), /invalid or duplicate records/i);
+assert.equal(concurrentStorage.get("tanks"), beforeInvalidMutation, "Duplicate IDs must not reach storage");
 await addTank({ ...tank, id: "tank-4", name: "Office 2" });
 assert.equal(JSON.parse(concurrentStorage.get("tanks")).items.length, 4);
 
