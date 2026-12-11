@@ -539,6 +539,7 @@ export default function HomeScreen() {
   };
 
   const latest = tests[0];
+  const recordedMeasurementCount = latest ? [latest.ph, latest.ammoniaMgL, latest.nitriteMgL, latest.nitrateMgL, latest.temperatureC, latest.ghDgh, latest.khDkh, latest.chlorineMgL].filter((value) => value !== undefined).length : 0;
   const waterCheck = useMemo(() => {
     if (!latest) return { status: "missing" as const, title: "No water test recorded", detail: "Log your test-kit results to start a water-quality record." };
     const detected = [
@@ -651,7 +652,7 @@ export default function HomeScreen() {
 
                 <View style={styles.healthCard}>
                   <View style={[styles.healthIcon, waterCheck.status === "review" && styles.healthIconWarning]}><Ionicons name={waterCheck.status === "review" ? "alert-circle-outline" : waterCheck.status === "missing" || waterCheck.status === "incomplete" ? "time-outline" : "shield-checkmark-outline"} size={19} color={waterCheck.status === "review" ? colors.warning : colors.forest}/></View>
-                  <View style={{flex:1}}><Text style={styles.healthTitle}>{waterCheck.title}</Text><Text style={styles.healthDetail}>{waterCheck.detail}</Text></View>
+                  <View style={{flex:1}}><Text style={styles.healthTitle}>{waterCheck.title}</Text><Text style={styles.healthDetail}>{waterCheck.detail}</Text><Text style={styles.healthMeta}>{latest ? `${recordedMeasurementCount}/8 measurements recorded · ${formatDate(latest.testedAt)}` : "No measurements saved yet"}</Text></View>
                   <Pressable onPress={() => openModal("test")} accessibilityRole="button" accessibilityLabel="Record water test"><Ionicons name="add-circle-outline" size={22} color={colors.forest}/></Pressable>
                 </View>
                 <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>On your care list</Text><Text style={styles.sectionHint}>A gentle nudge, not a rigid rule</Text></View><Pressable onPress={() => setTab("Care")}><Text style={styles.textLink}>See all <Ionicons name="arrow-forward" size={11}/></Text></Pressable></View>
@@ -858,6 +859,7 @@ const styles = StyleSheet.create({
   healthIconWarning:{backgroundColor:colors.dangerSurface},
   healthTitle:{fontSize:12,fontWeight:"700",color:colors.ink},
   healthDetail:{fontSize:10,lineHeight:15,color:colors.muted,marginTop:3},
+  healthMeta:{fontSize:9,lineHeight:13,color:colors.forest,marginTop:5,fontWeight:"600"},
   metricCard:{width:"47%",flexGrow:1,minWidth:0,minHeight:104,backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:13},
   metricTop:{flexDirection:"row",alignItems:"center",gap:7},
   metricIcon:{width:27,height:27,borderRadius:9,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
