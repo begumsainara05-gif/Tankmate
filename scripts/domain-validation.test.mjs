@@ -41,6 +41,10 @@ assert.throws(() => assertTankReferenceExists("tank-1", [{ id: "tank-1", archive
 assert.throws(() => assertTankReferenceExists("missing-tank", [{ id: "tank-1" }]), /active aquarium/i);
 for (const type of ["freshwater", "planted", "brackish", "marine"]) assert.equal(validateTankDraft({ ...tank, type, setupDate: "2026-02-28" }).length, 0);
 
+const validationNow = Date.parse("2026-12-12T12:00:00.000Z");
+assert.ok(validateWaterTest({ testedAt: "2026-12-13T12:00:00.000Z", ph: 7 }, validationNow).some((issue) => issue.field === "testedAt"));
+assert.equal(validateWaterTest({ testedAt: "2026-12-12T11:59:59.000Z", ph: 7 }, validationNow).length, 0);
+assert.ok(validateWaterTestForTank({ testedAt: "2026-12-13T12:00:00.000Z", ph: 7 }, "freshwater", validationNow).some((issue) => issue.field === "testedAt"));
 assert.ok(validateWaterTest({ testedAt: "not-a-date", ph: 7 }).some((issue) => issue.field === "testedAt"));
 assert.ok(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ph: 15 }).some((issue) => issue.field === "ph"));
 assert.equal(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ph: 7 }).length, 0);
