@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { isValidDateOnly, isValidIsoDateTime, isValidDateOrDateTime } from "../src/domain/dateValidation.ts";
 import { validateTankDraft } from "../src/domain/tankValidation.ts";
 import { validateWaterTest } from "../src/domain/measurements.ts";
+import { freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
 import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "../src/domain/dateUtils.ts";
 
 assert.equal(isValidDateOnly("2026-02-28"), true);
@@ -32,5 +33,9 @@ assert.equal(formatLocalDate("2026-12-11"), new Date(2026, 11, 11, 12).toLocaleD
 assert.equal(parseLocalDateOnly("2026-02-30"), null);
 assert.equal(parseLocalDateOnly("2024-02-29")?.getDate(), 29);
 assert.equal(dateInputValue(addLocalDays(fixedDate, 1)), "2026-12-12");
+
+assert.ok(freshwaterPlantCatalog.length >= 10);
+assert.ok(freshwaterPlantCatalog.every((plant) => plant.name && plant.group && plant.placement && plant.lightLevel));
+assert.ok(freshwaterPlantCatalog.some((plant) => plant.beginnerFriendly));
 
 console.log("Domain validation tests passed.");
