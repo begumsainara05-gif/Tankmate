@@ -5,7 +5,7 @@ import { validateWaterTest } from "../src/domain/measurements.ts";
 import { filterPlantCatalog, freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
 import { filterFishForCurrentTankType, freshwaterPetFishCatalog, fishSources, fishCatalogStats, getFishById, searchFishCatalog } from "../src/domain/fishCatalog.ts";
 import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "../src/domain/dateUtils.ts";
-import { celsiusToFahrenheit, fahrenheitToCelsius, litresToUsGallons, usGallonsToLitres, convertTemperature, convertVolume } from "../src/domain/unitConversion.ts";
+import { celsiusToFahrenheit, fahrenheitToCelsius, litresToUsGallons, usGallonsToLitres, convertTemperature, convertVolume, centimetresToInches, inchesToCentimetres } from "../src/domain/unitConversion.ts";
 import { plantReferences } from "../src/domain/plantSources.ts";
 
 assert.equal(isValidDateOnly("2026-02-28"), true);
@@ -120,4 +120,6 @@ assert.equal(Number(litresToUsGallons(100).toFixed(2)), 26.42);
 assert.equal(Number(usGallonsToLitres(26.42).toFixed(1)), 100.0);
 assert.equal(Number(convertTemperature(25, "C", "F").toFixed(1)), 77);
 assert.equal(Number(convertVolume(100, "L", "US_GAL").toFixed(2)), 26.42);
+assert.equal(Number(centimetresToInches(2.54).toFixed(2)), 1);
+assert.equal(Number(inchesToCentimetres(1).toFixed(2)), 2.54);
 console.log("Domain validation tests passed.");
