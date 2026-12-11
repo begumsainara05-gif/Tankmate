@@ -16,12 +16,12 @@ import { parseTankmateBackup } from "@/domain/backupValidation";
 import { deleteTankmateLocalData } from "@/domain/localDataDeletion";
 import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
-import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "@/domain/types";
+import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest, TankType } from "@/domain/types";
 import { filterPlantCatalog, freshwaterPlantCatalog, type PlantGroup, type PlantPlacement } from "@/domain/plantCatalog";
-import { filterFishForCurrentTankType, getFishById, searchFishCatalog, fishSources, type FishSpecies } from "@/domain/fishCatalog";
+import { filterFishForCurrentTankType, getFishById, searchFishCatalog, fishSources, petFishCatalog, FISH_CATALOG_TARGET, type FishSpecies } from "@/domain/fishCatalog";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks";
-type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC" | "ghDgh" | "khDkh" | "chlorineMgL";
+type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC" | "ghDgh" | "khDkh" | "chlorineMgL" | "salinityPpt" | "specificGravity";
 type ModalKind = "tank" | "test" | "task" | "life" | "backup" | null;
 import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "@/domain/dateUtils";
 import { isValidDateOnly } from "@/domain/dateValidation";
@@ -59,7 +59,7 @@ export default function HomeScreen() {
   const [tankName, setTankName] = useState("");
   const [volume, setVolume] = useState("60");
   const [volumeUnit, setVolumeUnit] = useState<"L" | "US_GAL">("L");
-  const [tankType, setTankType] = useState<"freshwater" | "planted">("planted");
+  const [tankType, setTankType] = useState<TankType>("planted");
   const [setupDate, setSetupDate] = useState(localDateKey());
   const [testDate, setTestDate] = useState(localDateKey());
   const [taskDueDate, setTaskDueDate] = useState(localDateKey(addLocalDays(new Date(), 1)));
@@ -71,6 +71,8 @@ export default function HomeScreen() {
   const [gh, setGh] = useState("");
   const [kh, setKh] = useState("");
   const [chlorine, setChlorine] = useState("");
+  const [salinity, setSalinity] = useState("");
+  const [specificGravity, setSpecificGravity] = useState("");
   const [testNotes, setTestNotes] = useState("");
   const [taskTitle, setTaskTitle] = useState("");
   const [taskCategory, setTaskCategory] = useState<MaintenanceTask["category"]>("other");
@@ -177,6 +179,8 @@ export default function HomeScreen() {
     setGh(test.ghDgh === undefined ? "" : String(test.ghDgh));
     setKh(test.khDkh === undefined ? "" : String(test.khDkh));
     setChlorine(test.chlorineMgL === undefined ? "" : String(test.chlorineMgL));
+    setSalinity(test.salinityPpt === undefined ? "" : String(test.salinityPpt));
+    setSpecificGravity(test.specificGravity === undefined ? "" : String(test.specificGravity));
     setTestNotes(test.notes ?? "");
     setModal("test");
   };
@@ -219,7 +223,7 @@ export default function HomeScreen() {
     if (kind === "test") {
       setEditingTestId(null);
       setTestDate(localDateKey());
-      setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setGh(""); setKh(""); setChlorine(""); setTestNotes("");
+      setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setGh(""); setKh(""); setChlorine(""); setSalinity(""); setSpecificGravity(""); setTestNotes("");
     }
     if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishSearchQuery(""); setSelectedFishId(null); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setFishAdultSize(""); setFishTemperament(""); setFishTankZone(""); setFishWaterTemperature(""); setFishPhRange(""); setFishMinimumTankVolume(""); setPlantGroup(""); setPlantPlacement(""); setPlantLightLevel(""); setPlantGroupFilter("all"); setBeginnerPlantsOnly(false); setPlantPlacementFilter("all"); }
     if (kind === "task") {
@@ -314,9 +318,11 @@ export default function HomeScreen() {
       ghDgh: optionalNumber(gh),
       khDkh: optionalNumber(kh),
       chlorineMgL: optionalNumber(chlorine),
+      salinityPpt: optionalNumber(salinity),
+      specificGravity: optionalNumber(specificGravity),
       notes: testNotes.trim() || undefined
     };
-    if ([ph, ammonia, nitrite, nitrate, temperature, gh, kh, chlorine].some((v) => v.trim() !== "" && !Number.isFinite(Number(v)))) {
+    if ([ph, ammonia, nitrite, nitrate, temperature, gh, kh, chlorine, salinity, specificGravity].some((v) => v.trim() !== "" && !Number.isFinite(Number(v)))) {
       Alert.alert("Check your readings", "Each measurement must be a valid number. Leave fields blank if you did not test them.");
       return;
     }
@@ -325,7 +331,7 @@ export default function HomeScreen() {
       Alert.alert("Check your readings", issues[0].message);
       return;
     }
-    if ([ph, ammonia, nitrite, nitrate, temperature, gh, kh, chlorine].every((v) => v.trim() === "")) {
+    if ([ph, ammonia, nitrite, nitrate, temperature, gh, kh, chlorine, salinity, specificGravity].every((v) => v.trim() === "")) {
       Alert.alert("No readings entered", "Add at least one measurement to save this test.");
       return;
     }
@@ -570,7 +576,7 @@ export default function HomeScreen() {
   }, [latest]);
   const pendingTasks = useMemo(() => tasks.filter((task) => !task.completedAt), [tasks]);
   const visibleInventory = useMemo(() => inventory.filter((entry) => inventoryFilter === "all" || entry.kind === inventoryFilter), [inventory, inventoryFilter]);
-  const visiblePlantSuggestions = useMemo(() => filterPlantCatalog(freshwaterPlantCatalog, { group: plantGroupFilter, placement: plantPlacementFilter, beginnerFriendlyOnly: beginnerPlantsOnly }), [plantGroupFilter, plantPlacementFilter, beginnerPlantsOnly]);
+  const visiblePlantSuggestions = useMemo(() => filterPlantCatalog(freshwaterPlantCatalog, { group: plantGroupFilter, placement: plantPlacementFilter, beginnerFriendlyOnly: beginnerPlantsOnly, waterType: "freshwater" }), [plantGroupFilter, plantPlacementFilter, beginnerPlantsOnly]);
   const metricOptions: { key: MetricKey; label: string; unit: string }[] = [
     { key: "ph", label: "pH", unit: "" },
     { key: "ammoniaMgL", label: "Ammonia", unit: "mg/L" },
@@ -579,7 +585,9 @@ export default function HomeScreen() {
     { key: "temperatureC", label: "Temp.", unit: "°C" },
     { key: "ghDgh", label: "GH", unit: "dGH" },
     { key: "khDkh", label: "KH", unit: "dKH" },
-    { key: "chlorineMgL", label: "Chlorine", unit: "mg/L" }
+    { key: "chlorineMgL", label: "Chlorine", unit: "mg/L" },
+    { key: "salinityPpt", label: "Salinity", unit: "ppt" },
+    { key: "specificGravity", label: "Specific gravity", unit: "SG" }
   ];
   const activeMetric = metricOptions.find((item) => item.key === selectedMetric) ?? metricOptions[0];
   const overdueTaskCount = useMemo(() => tasks.filter((task) => isTaskOverdue(task)).length, [tasks]);
@@ -694,7 +702,7 @@ export default function HomeScreen() {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}><View style={styles.metricPicker}>{metricOptions.map((metric) => <Pressable key={metric.key} onPress={() => setSelectedMetric(metric.key)} accessibilityRole="button" accessibilityLabel={`Show ${metric.label} trend`} accessibilityState={{selected:selectedMetric === metric.key}} style={[styles.metricChip,selectedMetric === metric.key && styles.metricChipActive]}><Text style={[styles.metricChipText,selectedMetric === metric.key && styles.metricChipTextActive]}>{metric.label}</Text></Pressable>)}</View></ScrollView>
               {chartPoints.length >= 2 ? <View style={styles.chartBars}>{chartPoints.map((point) => <View key={point.id} style={styles.chartColumn} accessibilityLabel={`${activeMetric.label}: ${point.value}${activeMetric.unit ? ` ${activeMetric.unit}` : ""}, ${formatDate(point.date)}`}><Text style={styles.chartValue}>{point.value}</Text><View style={styles.chartTrack}><View style={[styles.chartBar,{height: Math.max(5,((point.value ?? 0)/chartMax)*72)}]}/></View><Text style={styles.chartDate}>{new Date(point.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</Text></View>)}</View> : <Text style={styles.chartEmpty}>{chartPoints.length === 0 ? `No ${activeMetric.label} readings in this date range.` : `Only one ${activeMetric.label} reading in this date range. Add another to see a trend.`}</Text>}
             </View>}
-            {!activeTank ? <EmptyState icon="book-outline" title="No tank selected" body="Create a tank before recording water tests." action="Create tank" onPress={() => openModal("tank")}/> : tests.length === 0 ? <EmptyState icon="flask-outline" title="Your journal starts here" body="Record the measurements from your test kit. Leave untested fields blank." action="Record a water test" onPress={() => openModal("test")}/> : tests.map((test) => <View key={test.id} style={styles.historyCard}><View style={styles.rowBetween}><View><Text style={styles.historyDate}>{formatDate(test.testedAt)}</Text><Text style={styles.historyMeta}>Water test · {new Date(test.testedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</Text></View><Pressable onPress={() => openTestEditor(test)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel="Edit water test"><Ionicons name="pencil-outline" size={15} color={colors.forest}/></Pressable><Pressable onPress={() => removeWaterTest(test)} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete water test"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View><View style={styles.historyMetrics}>{[["pH",displayValue(test.ph)],["Ammonia",displayValue(test.ammoniaMgL,"mg/L")],["Nitrite",displayValue(test.nitriteMgL,"mg/L")],["Nitrate",displayValue(test.nitrateMgL,"mg/L")],["Temp.",displayValue(test.temperatureC,"°C")],["GH",displayValue(test.ghDgh,"dGH")],["KH",displayValue(test.khDkh,"dKH")],["Chlorine",displayValue(test.chlorineMgL,"mg/L")]].map(([label,value]) => <View key={label} style={styles.historyMetric}><Text style={styles.historyMetricLabel}>{label}</Text><Text style={styles.historyMetricValue}>{value}</Text></View>)}</View>{!!test.notes && <Text style={styles.historyNotes}>{test.notes}</Text>}</View>)}
+            {!activeTank ? <EmptyState icon="book-outline" title="No tank selected" body="Create a tank before recording water tests." action="Create tank" onPress={() => openModal("tank")}/> : tests.length === 0 ? <EmptyState icon="flask-outline" title="Your journal starts here" body="Record the measurements from your test kit. Leave untested fields blank." action="Record a water test" onPress={() => openModal("test")}/> : tests.map((test) => <View key={test.id} style={styles.historyCard}><View style={styles.rowBetween}><View><Text style={styles.historyDate}>{formatDate(test.testedAt)}</Text><Text style={styles.historyMeta}>Water test · {new Date(test.testedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</Text></View><Pressable onPress={() => openTestEditor(test)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel="Edit water test"><Ionicons name="pencil-outline" size={15} color={colors.forest}/></Pressable><Pressable onPress={() => removeWaterTest(test)} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete water test"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View><View style={styles.historyMetrics}>{[["pH",displayValue(test.ph)],["Ammonia",displayValue(test.ammoniaMgL,"mg/L")],["Nitrite",displayValue(test.nitriteMgL,"mg/L")],["Nitrate",displayValue(test.nitrateMgL,"mg/L")],["Temp.",displayValue(test.temperatureC,"°C")],["GH",displayValue(test.ghDgh,"dGH")],["KH",displayValue(test.khDkh,"dKH")],["Chlorine",displayValue(test.chlorineMgL,"mg/L")],["Salinity",displayValue(test.salinityPpt,"ppt")],["Specific gravity",displayValue(test.specificGravity,"SG")]].map(([label,value]) => <View key={label} style={styles.historyMetric}><Text style={styles.historyMetricLabel}>{label}</Text><Text style={styles.historyMetricValue}>{value}</Text></View>)}</View>{!!test.notes && <Text style={styles.historyNotes}>{test.notes}</Text>}</View>)}
             <Text style={styles.disclaimer}>Measurements are shown as recorded, not graded against one universal aquarium range.</Text>
           </>
         )}
@@ -715,7 +723,7 @@ export default function HomeScreen() {
         {tab === "My tanks" && (
           <>
             <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{maxWidth:"58%",flexGrow:0}} contentContainerStyle={styles.collectionActions}><Pressable onPress={() => void exportLocalBackup()} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Export local backup"><Ionicons name="download-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Export</Text></Pressable><Pressable onPress={() => { setBackupJson(""); setModal("backup"); }} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Import local backup"><Ionicons name="refresh-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Import</Text></Pressable><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></ScrollView></View>
-            {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} accessibilityRole="button" accessibilityLabel={`Select tank ${tank.name}`} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"} · {tank.type === "planted" ? "Planted" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel={`Edit ${tank.name}`}><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
+            {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} accessibilityRole="button" accessibilityLabel={`Select tank ${tank.name}`} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"} · {tank.type === "planted" ? "Planted freshwater" : tank.type === "brackish" ? "Brackish" : tank.type === "marine" ? "Marine" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel={`Edit ${tank.name}`}><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
             {archivedTanks.length > 0 && <View style={{marginTop:22}}><View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Archived aquariums</Text><Text style={styles.sectionHint}>Their records are kept until you restore them.</Text></View></View>{archivedTanks.map((tank) => <View key={tank.id} style={styles.tankListCard}><View style={styles.tankListIcon}><Ionicons name="archive-outline" size={19} color={colors.muted}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>Archived · {tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"}</Text></View><Pressable onPress={() => void restoreTank(tank)} accessibilityRole="button" accessibilityLabel={`Restore ${tank.name}`} style={styles.restoreButton}><Text style={styles.restoreButtonText}>Restore</Text></Pressable></View>)}</View>}
             <View style={styles.trustNote}><Ionicons name="lock-closed-outline" size={17} color={colors.gold}/><Text style={styles.trustText}>Your tank records are stored locally on this device in this MVP. They are not synced to an account or cloud.</Text></View>
             <Pressable onPress={deleteAllLocalData} disabled={saving} style={styles.archiveButton} accessibilityRole="button" accessibilityLabel="Permanently delete all Tankmate data">
@@ -741,9 +749,9 @@ export default function HomeScreen() {
                 <Field label="Tank name" value={tankName} onChangeText={setTankName} placeholder="e.g. Living room aquascape"/>
                 <Field label="Tank volume" value={volume} onChangeText={setVolume} placeholder="60" keyboardType="decimal-pad"/>
                 <Text style={styles.fieldLabel}>Volume unit</Text><View style={styles.choiceRow}><Choice label="Litres (L)" active={volumeUnit === "L"} onPress={() => setVolumeUnit("L")}/><Choice label="US gallons" active={volumeUnit === "US_GAL"} onPress={() => setVolumeUnit("US_GAL")}/></View>
-                <Text style={styles.fieldLabel}>Aquarium type</Text><View style={styles.choiceRow}><Choice label="Planted" active={tankType === "planted"} onPress={() => setTankType("planted")}/><Choice label="Freshwater" active={tankType === "freshwater"} onPress={() => setTankType("freshwater")}/></View>
+                <Text style={styles.fieldLabel}>Aquarium type</Text><View style={styles.choiceRow}><Choice label="Planted freshwater" active={tankType === "planted"} onPress={() => setTankType("planted")}/><Choice label="Freshwater" active={tankType === "freshwater"} onPress={() => setTankType("freshwater")}/><Choice label="Brackish" active={tankType === "brackish"} onPress={() => setTankType("brackish")}/><Choice label="Marine" active={tankType === "marine"} onPress={() => setTankType("marine")}/></View>
                 <Field label="Setup date (YYYY-MM-DD)" value={setupDate} onChangeText={setSetupDate} placeholder="2026-01-15"/>
-                <Text style={styles.helperText}>You can add livestock, plants and photos in a later step. Tank details stay on this device for now.</Text>
+                <Text style={styles.helperText}>Choose the water environment that matches the system. Brackish and marine tanks need salinity records; planted freshwater remains a freshwater category. Tank details stay on this device for now.</Text>
                 <PrimaryButton title={editingTankId ? "Save changes" : "Save aquarium"} loading={saving} onPress={() => void saveTank()}/>
                 {editingTankId && <Pressable onPress={archiveTank} style={styles.archiveButton}><Text style={styles.archiveButtonText}>Archive this aquarium</Text></Pressable>}
               </>}
@@ -758,6 +766,11 @@ export default function HomeScreen() {
                 <Field label="General hardness (GH - dGH)" value={gh} onChangeText={setGh} placeholder="Optional" keyboardType="decimal-pad"/>
                 <Field label="Carbonate hardness (KH - dKH)" value={kh} onChangeText={setKh} placeholder="Optional" keyboardType="decimal-pad"/>
                 <Field label="Chlorine (mg/L)" value={chlorine} onChangeText={setChlorine} placeholder="Optional" keyboardType="decimal-pad"/>
+                {(activeTank?.type === "brackish" || activeTank?.type === "marine") && <>
+                  <Field label="Salinity (ppt)" value={salinity} onChangeText={setSalinity} placeholder="Use your calibrated test instrument" keyboardType="decimal-pad"/>
+                  <Field label="Specific gravity (SG)" value={specificGravity} onChangeText={setSpecificGravity} placeholder="Optional; enter measured value" keyboardType="decimal-pad"/>
+                  <Text style={styles.helperText}>Record the reading and instrument used. Tankmate does not automatically judge salinity as safe for every species.</Text>
+                </>}
                 <Field label="Notes (optional)" value={testNotes} onChangeText={setTestNotes} placeholder="Test kit, observations…" multiline/>
                 <PrimaryButton title={editingTestId ? "Save water-test changes" : "Save water test"} loading={saving} onPress={() => void saveTest()}/>
               </>}
@@ -777,7 +790,7 @@ export default function HomeScreen() {
                     <View style={styles.metricPicker}>{visiblePlantSuggestions.map((plant) => <Choice key={plant.name} label={plant.name + " · " + plant.lightLevel} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(plant.group); setPlantPlacement(plant.placement); setPlantLightLevel(plant.lightLevel); }}/>)}</View>
                   </ScrollView>
                   {beginnerPlantsOnly && visiblePlantSuggestions.length === 0 && <Text style={styles.helperText}>No beginner-friendly suggestions in this growth group yet. Choose another group or show all plants.</Text>}
-                  <Text style={styles.helperText}>Starter suggestions for freshwater tanks. Check the exact plant and your tank conditions before adding it.</Text>
+                  <Text style={styles.helperText}>{activeTank?.type === "brackish" || activeTank?.type === "marine" ? "No sourced plant suggestions are available for this water type yet. Do not use freshwater plant guidance in brackish or marine systems." : "Starter suggestions for freshwater tanks. Check the exact plant and your tank conditions before adding it."}</Text>
                 </>}
                 <Field label={lifeKind === "plant" ? "Plant name" : "Common fish / livestock name"} value={lifeName} onChangeText={(value) => { setLifeName(value); if (lifeKind === "livestock" && selectedFish) setSelectedFishId(null); }} placeholder={lifeKind === "plant" ? "e.g. Java fern" : "e.g. Neon tetra"}/>
                 <Field label="Quantity" value={lifeQuantity} onChangeText={setLifeQuantity} placeholder="1" keyboardType="decimal-pad"/>
@@ -788,6 +801,7 @@ export default function HomeScreen() {
                 </>}
                 {lifeKind === "livestock" && <>
                   <Text style={styles.fieldLabel}>Find a fish species</Text>
+                   <Text style={styles.helperText}>{petFishCatalog.length} species indexed · {FISH_CATALOG_TARGET.toLocaleString()} species target. Identity and care-profile coverage are tracked separately.</Text>
                   <Field label="Search common or scientific name" value={fishSearchQuery} onChangeText={(value) => { setFishSearchQuery(value); setSelectedFishId(null); }} placeholder="e.g. Betta, guppy, Paracheirodon innesi"/>
                   {!selectedFish && fishSearchQuery.trim().length > 0 && <View style={styles.fishResults}>{fishSearchResults.map((fish) => <Pressable key={fish.id} onPress={() => { setSelectedFishId(fish.id); setFishSearchQuery(fish.commonName); setFishSpecies(fish.scientificName); setLifeName(fish.commonName); }} style={styles.fishResult} accessibilityRole="button" accessibilityLabel={"Select " + fish.commonName}><View style={{flex:1}}><Text style={styles.fishResultName}>{fish.commonName}</Text><Text style={styles.fishResultMeta}>{fish.scientificName} · {fish.group} · {fish.profileStatus === "needs_review" ? "Needs review" : "Care profile available"}</Text></View><Ionicons name="chevron-forward" size={16} color={colors.muted}/></Pressable>)}
                     {fishSearchResults.length === 0 && <Text style={styles.helperText}>No catalog match yet. You can still save a manual livestock entry below.</Text>}
