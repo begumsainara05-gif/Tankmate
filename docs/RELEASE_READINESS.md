@@ -120,3 +120,13 @@ Tankmate is production-ready only when all release blockers above are either com
 - [x] EAS production Android output type is now explicitly configured as an App Bundle.
 - [ ] Await CI for the latest backup-schema and source-metadata changes.
 - [ ] Physical-device backup/restore testing remains required; automated fault-injection does not replace real-device verification.
+
+
+## Engineering batch — 2026-12-11 (plant evidence display accuracy)
+
+- [x] Added a field-level evidence helper so plant identity evidence cannot be mistaken for sourced lighting, placement or beginner-difficulty guidance.
+- [x] Plant suggestion selection now pre-fills only attributes with explicit matching field evidence; unsupported lighting values are left blank.
+- [x] Plant reference links now resolve to a source actually attached to the currently visible suggestions rather than always opening the first source in the list.
+- [x] Catalog coverage reporting now counts explicit field evidence rather than broad substring matches that could overstate coverage.
+- [x] Added care-data regression checks for plant evidence metadata and source-linked identity claims.
+- [ ] Latest plant evidence changes require a fresh green CI run.
