@@ -18,7 +18,7 @@ import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest, TankType } from "@/domain/types";
 import { filterPlantCatalog, freshwaterPlantCatalog, type PlantGroup, type PlantPlacement } from "@/domain/plantCatalog";
-import { filterFishForCurrentTankType, getFishById, searchFishCatalog, fishSources, petFishCatalog, FISH_CATALOG_TARGET, type FishSpecies } from "@/domain/fishCatalog";
+import { filterFishForCurrentTankType, getFishById, searchFishCatalog, fishSources, petFishCatalog, FISH_CATALOG_TARGET, fishCatalogStats, type FishSpecies } from "@/domain/fishCatalog";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks";
 type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC" | "ghDgh" | "khDkh" | "chlorineMgL" | "salinityPpt" | "specificGravity";
@@ -802,9 +802,9 @@ export default function HomeScreen() {
                 </>}
                 {lifeKind === "livestock" && <>
                   <Text style={styles.fieldLabel}>Find a fish species</Text>
-                   <Text style={styles.helperText}>{petFishCatalog.length} species indexed · {FISH_CATALOG_TARGET.toLocaleString()} species target. Identity and care-profile coverage are tracked separately.</Text>
+                   <Text style={styles.helperText}>{petFishCatalog.length} / {FISH_CATALOG_TARGET.toLocaleString()} species indexed · {fishCatalogStats.withFoodGuidance} food guides sourced. Identity and feeding coverage are tracked separately.</Text>
                   <Field label="Search common or scientific name" value={fishSearchQuery} onChangeText={(value) => { setFishSearchQuery(value); setSelectedFishId(null); }} placeholder="e.g. Betta, guppy, Paracheirodon innesi"/>
-                  {!selectedFish && fishSearchQuery.trim().length > 0 && <View style={styles.fishResults}>{fishSearchResults.map((fish) => <Pressable key={fish.id} onPress={() => { setSelectedFishId(fish.id); setFishSearchQuery(fish.commonName); setFishSpecies(fish.scientificName); setLifeName(fish.commonName); }} style={styles.fishResult} accessibilityRole="button" accessibilityLabel={"Select " + fish.commonName}><View style={{flex:1}}><Text style={styles.fishResultName}>{fish.commonName}</Text><Text style={styles.fishResultMeta}>{fish.scientificName} · {fish.group} · {fish.waterType} · {fish.profileStatus === "needs_review" ? "Needs review" : "Care profile available"}</Text></View><Ionicons name="chevron-forward" size={16} color={colors.muted}/></Pressable>)}
+                  {!selectedFish && fishSearchQuery.trim().length > 0 && <View style={styles.fishResults}>{fishSearchResults.map((fish) => <Pressable key={fish.id} onPress={() => { setSelectedFishId(fish.id); setFishSearchQuery(fish.commonName); setFishSpecies(fish.scientificName); setLifeName(fish.commonName); }} style={styles.fishResult} accessibilityRole="button" accessibilityLabel={"Select " + fish.commonName}><View style={{flex:1}}><Text style={styles.fishResultName}>{fish.commonName}</Text><Text style={styles.fishResultMeta}>{fish.scientificName} · {fish.group} · {fish.waterType} · {fish.profile?.foodOptions ? "Food guide available" : fish.profile ? "Partial care profile" : "Needs review"}</Text></View><Ionicons name="chevron-forward" size={16} color={colors.muted}/></Pressable>)}
                     {fishSearchResults.length === 0 && <Text style={styles.helperText}>No catalog match yet. You can still save a manual livestock entry below.</Text>}
                   </View>}
                   {selectedFish && <View style={styles.fishProfileCard}>
