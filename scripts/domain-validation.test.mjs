@@ -3,7 +3,7 @@ import { isValidDateOnly, isValidIsoDateTime, isValidDateOrDateTime } from "../s
 import { validateTankDraft } from "../src/domain/tankValidation.ts";
 import { assertTankCanBeEdited, assertTankCanBeArchived, assertTankCanBeRestored } from "../src/domain/tankLifecycle.ts";
 import { assertTankReferenceExists } from "../src/domain/tankReferences.ts";
-import { validateWaterTest } from "../src/domain/measurements.ts";
+import { validateWaterTest, validateWaterTestForTank } from "../src/domain/measurements.ts";
 import { filterPlantCatalog, freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
 import { filterFishForCurrentTankType, freshwaterPetFishCatalog, fishSources, fishCatalogStats, getFishById, searchFishCatalog } from "../src/domain/fishCatalog.ts";
 import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "../src/domain/dateUtils.ts";
@@ -35,6 +35,7 @@ assert.doesNotThrow(() => assertTankCanBeRestored(archivedLifecycleTank));
 assert.throws(() => assertTankCanBeRestored(activeLifecycleTank), /archived aquarium could not be found/i);
 assert.throws(() => assertTankCanBeRestored(null), /archived aquarium could not be found/i);
 assert.doesNotThrow(() => assertTankReferenceExists("tank-1", [{ id: "tank-1" }]));
+assert.throws(() => assertTankReferenceExists("tank-1", [{ id: "tank-1", archivedAt: "2026-12-11T10:00:00.000Z" }]), /active aquarium/i);
 assert.throws(() => assertTankReferenceExists("missing-tank", [{ id: "tank-1" }]), /aquarium that no longer exists/i);
 for (const type of ["freshwater", "planted", "brackish", "marine"]) assert.equal(validateTankDraft({ ...tank, type, setupDate: "2026-02-28" }).length, 0);
 
@@ -44,6 +45,10 @@ assert.equal(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ph: 7 }).
 assert.equal(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ghDgh: 8, khDkh: 4, chlorineMgL: 0, salinityPpt: 35, specificGravity: 1.025 }).length, 0);
 assert.ok(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", salinityPpt: 60 }).some((issue) => issue.field === "salinityPpt"));
 assert.ok(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", specificGravity: 1.2 }).some((issue) => issue.field === "specificGravity"));
+assert.equal(validateWaterTestForTank({ testedAt: "2026-12-11T10:00:00.000Z", salinityPpt: 35 }, "marine").length, 0);
+assert.equal(validateWaterTestForTank({ testedAt: "2026-12-11T10:00:00.000Z", specificGravity: 1.025 }, "brackish").length, 0);
+assert.ok(validateWaterTestForTank({ testedAt: "2026-12-11T10:00:00.000Z", salinityPpt: 0.2 }, "freshwater").some((issue) => issue.field === "salinityPpt"));
+assert.ok(validateWaterTestForTank({ testedAt: "2026-12-11T10:00:00.000Z", specificGravity: 1.001 }, "planted").some((issue) => issue.field === "specificGravity"));
 assert.ok(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", chlorineMgL: -0.1 }).some((issue) => issue.field === "chlorineMgL"));
 
 
