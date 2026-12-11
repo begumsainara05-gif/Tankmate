@@ -814,7 +814,7 @@ export default function HomeScreen() {
                     {fishSearchResults.length === 0 && <Text style={styles.helperText}>No catalog match yet. You can still save a manual livestock entry below.</Text>}
                   </View>}
                   {selectedFish && <View style={styles.fishProfileCard}>
-                    <View style={styles.rowBetween}><View style={{flex:1}}><Text style={styles.fishResultName}>{selectedFish.commonName}</Text><Text style={styles.fishResultMeta}>{selectedFish.scientificName} · {selectedFish.group}</Text></View><Pressable onPress={() => { setSelectedFishId(null); setFishSearchQuery(""); setFishSpecies(""); }}><Text style={styles.textLink}>Change</Text></Pressable></View>
+                    <View style={styles.rowBetween}><View style={{flex:1}}><Text style={styles.fishResultName}>{selectedFish.commonName}</Text><Text style={styles.fishResultMeta}>{selectedFish.scientificName} · {selectedFish.group} · {selectedFish.waterType}</Text></View><Pressable onPress={() => { setSelectedFishId(null); setFishSearchQuery(""); setFishSpecies(""); }}><Text style={styles.textLink}>Change</Text></Pressable></View>
                     <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>{selectedFish.profileStatus === "verified" ? "Reviewed species profile." : selectedFish.profileStatus === "partial" ? "Partial sourced profile. Missing fields are intentionally not guessed." : "Species identity is in the catalog; care details are awaiting source review."}</Text></View>
                     {fishProfileSummary(selectedFish).map((line) => <Text key={line} style={styles.fishProfileText}>{line}</Text>)}
                     {fishProfileSources(selectedFish).map((source) => <Text key={source} style={styles.fishSourceText}>Source: {source}</Text>)}
@@ -858,32 +858,43 @@ export default function HomeScreen() {
   );
 }
 
+function fishFactSourceLabel(fact: { sourceIds: string[] }): string {
+  const labels = fact.sourceIds.map((id) => fishSources.find((source) => source.id === id))
+    .filter((source): source is (typeof fishSources)[number] => !!source)
+    .map((source) => source.publisher + " — " + source.title);
+  return labels.length ? "Source: " + [...new Set(labels)].join("; ") : "Source review required";
+}
+
 function fishProfileSummary(fish: FishSpecies): string[] {
   const profile = fish.profile;
   if (!profile) return [];
   const rows: string[] = [];
-  if (profile.naturalHabitat) rows.push("Natural habitat: " + profile.naturalHabitat.value);
-  if (profile.diet) rows.push("Diet: " + profile.diet.value);
+  const add = (label: string, fact: { value: unknown; sourceIds: string[] }) => {
+    rows.push(label + ": " + String(fact.value) + " · " + fishFactSourceLabel(fact));
+  };
+  if (profile.naturalHabitat) add("Natural habitat", profile.naturalHabitat);
+  if (profile.diet) add("Diet", profile.diet);
   if (profile.foodOptions) {
     const foods = profile.foodOptions.value;
-    if (foods.prepared.length) rows.push("Market foods — prepared: " + foods.prepared.join(", "));
-    if (foods.frozen.length) rows.push("Market foods — frozen: " + foods.frozen.join(", "));
-    if (foods.live.length) rows.push("Market foods — live: " + foods.live.join(", "));
-    if (foods.plantFoods?.length) rows.push("Market foods — plant-based: " + foods.plantFoods.join(", "));
-    foods.notes.forEach((note) => rows.push("Feeding note: " + note));
+    const source = fishFactSourceLabel(profile.foodOptions);
+    if (foods.prepared.length) rows.push("Market foods — prepared: " + foods.prepared.join(", ") + " · " + source);
+    if (foods.frozen.length) rows.push("Market foods — frozen: " + foods.frozen.join(", ") + " · " + source);
+    if (foods.live.length) rows.push("Market foods — live: " + foods.live.join(", ") + " · " + source);
+    if (foods.plantFoods?.length) rows.push("Market foods — plant-based: " + foods.plantFoods.join(", ") + " · " + source);
+    foods.notes.forEach((note) => rows.push("Feeding note: " + note + " · " + source));
     if (profile.foodOptions.note) rows.push("Food guidance scope: " + profile.foodOptions.note);
   }
-  if (profile.adultSizeCm) rows.push("Adult size: " + JSON.stringify(profile.adultSizeCm.value) + " cm");
-  if (profile.temperament) rows.push("Temperament: " + profile.temperament.value);
-  if (profile.tankZone) rows.push("Tank zone: " + profile.tankZone.value);
-  if (profile.temperatureC) rows.push("Temperature: " + profile.temperatureC.value.min + "–" + profile.temperatureC.value.max + " °C");
-  if (profile.ph) rows.push("pH: " + profile.ph.value.min + "–" + profile.ph.value.max);
-  if (profile.ghDgh) rows.push("GH: " + profile.ghDgh.value.min + "–" + profile.ghDgh.value.max + " dGH");
-  if (profile.khDkh) rows.push("KH: " + profile.khDkh.value.min + "–" + profile.khDkh.value.max + " dKH");
-  if (profile.minimumTankLitres) rows.push("Minimum tank guidance: " + profile.minimumTankLitres.value.value + " L (" + profile.minimumTankLitres.value.context + ")");
-  if (profile.socialNeeds) rows.push("Social needs: " + profile.socialNeeds.value);
-  if (profile.aquariumSetup) rows.push("Aquarium setup: " + profile.aquariumSetup.value);
-  if (profile.cautions) rows.push("Cautions: " + profile.cautions.value);
+  if (profile.adultSizeCm) rows.push("Adult size: " + JSON.stringify(profile.adultSizeCm.value) + " cm · " + fishFactSourceLabel(profile.adultSizeCm));
+  if (profile.temperament) add("Temperament", profile.temperament);
+  if (profile.tankZone) add("Tank zone", profile.tankZone);
+  if (profile.temperatureC) rows.push("Temperature: " + profile.temperatureC.value.min + "–" + profile.temperatureC.value.max + " °C · " + fishFactSourceLabel(profile.temperatureC));
+  if (profile.ph) rows.push("pH: " + profile.ph.value.min + "–" + profile.ph.value.max + " · " + fishFactSourceLabel(profile.ph));
+  if (profile.ghDgh) rows.push("GH: " + profile.ghDgh.value.min + "–" + profile.ghDgh.value.max + " dGH · " + fishFactSourceLabel(profile.ghDgh));
+  if (profile.khDkh) rows.push("KH: " + profile.khDkh.value.min + "–" + profile.khDkh.value.max + " dKH · " + fishFactSourceLabel(profile.khDkh));
+  if (profile.minimumTankLitres) rows.push("Minimum tank guidance: " + profile.minimumTankLitres.value.value + " L (" + profile.minimumTankLitres.value.context + ") · " + fishFactSourceLabel(profile.minimumTankLitres));
+  if (profile.socialNeeds) add("Social needs", profile.socialNeeds);
+  if (profile.aquariumSetup) add("Aquarium setup", profile.aquariumSetup);
+  if (profile.cautions) add("Cautions", profile.cautions);
   return rows;
 }
 function fishProfileSources(fish: FishSpecies): string[] {
