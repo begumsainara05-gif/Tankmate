@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform,
-  Pressable, SafeAreaView, ScrollView, Share, StyleSheet, Text, TextInput, View
+  Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, radius, spacing } from "@/theme";
 import { tankRepository } from "@/data/tankRepository";
 import { waterTestRepository } from "@/data/waterTestRepository";
@@ -546,7 +547,7 @@ export default function HomeScreen() {
 
       {!!error && <Pressable onPress={() => void refresh()} style={styles.errorBox}><Ionicons name="alert-circle-outline" size={18} color={colors.danger}/><Text style={styles.errorText}>{error}  Tap to retry.</Text></Pressable>}
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
         {tab === "Overview" && (
           <>
             {activeTank ? (
