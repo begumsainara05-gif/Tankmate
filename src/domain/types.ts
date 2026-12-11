@@ -46,6 +46,8 @@ export type TankLifeEntry = {
   name: string;
   quantity: number;
   notes?: string;
+  /** Stable canonical catalog ID; absent for legacy/manual entries not linked to the catalog. */
+  speciesId?: string;
   /** Keeper-entered livestock details; these are notes, not verified care advice. */
   species?: string;
   food?: string;
