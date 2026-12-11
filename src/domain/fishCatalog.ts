@@ -545,7 +545,7 @@ const fish: FishSpecies[] = [
   },
   {
     id: "corydoras-aeneus", commonName: "Bronze corydoras", scientificName: "Corydoras aeneus",
-    aliases: ["Bronze cory", "Albino cory (cultivated form)"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Bronze cory", "Albino cory (cultivated form)"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "partial", profile: bronzeCoryProfile
   },
   {
     id: "corydoras-panda", commonName: "Panda corydoras", scientificName: "Corydoras panda",
