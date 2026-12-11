@@ -100,3 +100,13 @@ Tankmate is production-ready only when all release blockers above are either com
 - [x] Added a source-level regression gate that parses JSX opening tags and fails when a Pressable lacks an accessibility role or label.
 - [ ] Await the latest branch CI run for the new care-data and accessibility regression gates.
 - [ ] Source-level accessibility checks do not replace TalkBack, font scaling, contrast, focus-order, touch-target and physical-device testing.
+
+
+## Engineering batch — 2026-12-11 (import and evidence gates)
+
+- [x] Added isolated automated fixtures for the fish-catalog import validator; no synthetic fixture data is added to the production catalog.
+- [x] Import validation now parses source URLs and rejects malformed HTTPS URLs, non-HTTPS protocols, missing hostnames and embedded URL credentials.
+- [x] Taxonomy source scope must explicitly identify taxonomy, accepted scientific names, nomenclature or checklist coverage.
+- [x] Food guidance must contain at least one actual food category and cite a source whose declared scope explicitly covers food, diet or feeding.
+- [x] Import regression cases cover duplicate source IDs, non-commercial license, duplicate scientific identity, non-accepted taxa, unresolved taxonomy sources, irrelevant taxonomy scope, malformed URLs, unsupported food evidence and the 1,000-species release gate.
+- [ ] Latest CI run must execute the expanded full suite before these new tests are marked CI-verified.
