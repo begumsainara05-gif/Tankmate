@@ -194,3 +194,7 @@ assert.equal(isCommerciallyUsableOpenDataSource(fishBaseReference), false);
 const iNaturalistSource = openDataSources.find((source) => source.id === "inaturalist-observations");
 assert.equal(iNaturalistSource?.commercialReuseAllowed, null);
 assert.equal(isCommerciallyUsableOpenDataSource(iNaturalistSource), false);
+
+const cc0Candidate = { ...gbifTaxonomy, id: "cc0-test", license: "CC0-1.0" };
+assert.equal(isCommerciallyUsableOpenDataSource(cc0Candidate), true);
+assert.match(gbifTaxonomy?.restrictions ?? "", /legacy checklist last updated in 2023/i);
