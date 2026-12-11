@@ -69,6 +69,10 @@ export default function HomeScreen() {
   const [lifeName, setLifeName] = useState("");
   const [lifeQuantity, setLifeQuantity] = useState("1");
   const [lifeNotes, setLifeNotes] = useState("");
+  const [fishSpecies, setFishSpecies] = useState("");
+  const [fishFood, setFishFood] = useState("");
+  const [fishHabitat, setFishHabitat] = useState("");
+  const [fishFeedingFrequency, setFishFeedingFrequency] = useState("");
   const [backupJson, setBackupJson] = useState("");
 
   const activeTank = useMemo(
@@ -145,6 +149,10 @@ export default function HomeScreen() {
     setLifeName(entry.name);
     setLifeQuantity(String(entry.quantity));
     setLifeNotes(entry.notes ?? "");
+    setFishSpecies(entry.species ?? "");
+    setFishFood(entry.food ?? "");
+    setFishHabitat(entry.habitat ?? "");
+    setFishFeedingFrequency(entry.feedingFrequency ?? "");
     setModal("life");
   };
 
@@ -164,7 +172,7 @@ export default function HomeScreen() {
       setTestDate(localDateKey());
       setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setTestNotes("");
     }
-    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); }
+    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); }
     if (kind === "task") {
       setEditingTaskId(null); setTaskTitle(""); setTaskNotes(""); setTaskCategory("other");
       setTaskDueDate(localDateKey(addLocalDays(new Date(), 1)));
@@ -299,8 +307,8 @@ export default function HomeScreen() {
     try {
       const existing = editingLifeId ? inventory.find((item) => item.id === editingLifeId) : undefined;
       const entry: TankLifeEntry = existing
-        ? { ...existing, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined }
-        : { id: makeId(), tankId: activeTank.id, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, createdAt: today() };
+        ? { ...existing, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, species: lifeKind === "livestock" ? fishSpecies.trim() || undefined : undefined, food: lifeKind === "livestock" ? fishFood.trim() || undefined : undefined, habitat: lifeKind === "livestock" ? fishHabitat.trim() || undefined : undefined, feedingFrequency: lifeKind === "livestock" ? fishFeedingFrequency.trim() || undefined : undefined }
+        : { id: makeId(), tankId: activeTank.id, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, species: lifeKind === "livestock" ? fishSpecies.trim() || undefined : undefined, food: lifeKind === "livestock" ? fishFood.trim() || undefined : undefined, habitat: lifeKind === "livestock" ? fishHabitat.trim() || undefined : undefined, feedingFrequency: lifeKind === "livestock" ? fishFeedingFrequency.trim() || undefined : undefined, createdAt: today() };
       if (existing) await inventoryRepository.update(entry);
       else await inventoryRepository.create(entry);
       setEditingLifeId(null);
@@ -588,8 +596,8 @@ export default function HomeScreen() {
             <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>{activeTank?.name ?? "Choose a tank"}</Text><Text style={styles.sectionHint}>Water test history</Text></View>{activeTank && <Pressable onPress={() => openModal("test")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>New test</Text></Pressable>}</View>
             {tests.length >= 2 && <View style={styles.chartCard}>
               <View style={styles.rowBetween}><View><Text style={styles.sectionTitle}>Reading trend</Text><Text style={styles.sectionHint}>{chartRange === "all" ? "Up to 10 recent records" : `Last ${chartRange === "7d" ? "7 days" : "30 days"}`} · {activeMetric.unit || "unitless"}</Text></View><Ionicons name="stats-chart-outline" size={18} color={colors.forest}/></View>
-              <View style={styles.metricPicker}>{(["7d","30d","all"] as const).map((range) => <Pressable key={range} onPress={() => setChartRange(range)} accessibilityRole="button" accessibilityLabel={range === "all" ? "Show all recent readings" : `Show readings from the last ${range === "7d" ? "7 days" : "30 days"}`} accessibilityState={{selected:chartRange === range}} style={[styles.metricChip,chartRange === range && styles.metricChipActive]}><Text style={[styles.metricChipText,chartRange === range && styles.metricChipTextActive]}>{range === "all" ? "All" : range.toUpperCase()}</Text></Pressable>)}</View>
-              <View style={styles.metricPicker}>{metricOptions.map((metric) => <Pressable key={metric.key} onPress={() => setSelectedMetric(metric.key)} accessibilityRole="button" accessibilityLabel={`Show ${metric.label} trend`} accessibilityState={{selected:selectedMetric === metric.key}} style={[styles.metricChip,selectedMetric === metric.key && styles.metricChipActive]}><Text style={[styles.metricChipText,selectedMetric === metric.key && styles.metricChipTextActive]}>{metric.label}</Text></Pressable>)}</View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}><View style={styles.metricPicker}>{(["7d","30d","all"] as const).map((range) => <Pressable key={range} onPress={() => setChartRange(range)} accessibilityRole="button" accessibilityLabel={range === "all" ? "Show all recent readings" : `Show readings from the last ${range === "7d" ? "7 days" : "30 days"}`} accessibilityState={{selected:chartRange === range}} style={[styles.metricChip,chartRange === range && styles.metricChipActive]}><Text style={[styles.metricChipText,chartRange === range && styles.metricChipTextActive]}>{range === "all" ? "All" : range.toUpperCase()}</Text></Pressable>)}</View></ScrollView>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}><View style={styles.metricPicker}>{metricOptions.map((metric) => <Pressable key={metric.key} onPress={() => setSelectedMetric(metric.key)} accessibilityRole="button" accessibilityLabel={`Show ${metric.label} trend`} accessibilityState={{selected:selectedMetric === metric.key}} style={[styles.metricChip,selectedMetric === metric.key && styles.metricChipActive]}><Text style={[styles.metricChipText,selectedMetric === metric.key && styles.metricChipTextActive]}>{metric.label}</Text></Pressable>)}</View></ScrollView>
               {chartPoints.length >= 2 ? <View style={styles.chartBars}>{chartPoints.map((point) => <View key={point.id} style={styles.chartColumn} accessibilityLabel={`${activeMetric.label}: ${point.value}${activeMetric.unit ? ` ${activeMetric.unit}` : ""}, ${formatDate(point.date)}`}><Text style={styles.chartValue}>{point.value}</Text><View style={styles.chartTrack}><View style={[styles.chartBar,{height: Math.max(5,((point.value ?? 0)/chartMax)*72)}]}/></View><Text style={styles.chartDate}>{new Date(point.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</Text></View>)}</View> : <Text style={styles.chartEmpty}>{chartPoints.length === 0 ? `No ${activeMetric.label} readings in this date range.` : `Only one ${activeMetric.label} reading in this date range. Add another to see a trend.`}</Text>}
             </View>}
             {!activeTank ? <EmptyState icon="book-outline" title="No tank selected" body="Create a tank before recording water tests." action="Create tank" onPress={() => openModal("tank")}/> : tests.length === 0 ? <EmptyState icon="flask-outline" title="Your journal starts here" body="Record the measurements from your test kit. Leave untested fields blank." action="Record a water test" onPress={() => openModal("test")}/> : tests.map((test) => <View key={test.id} style={styles.historyCard}><View style={styles.rowBetween}><View><Text style={styles.historyDate}>{formatDate(test.testedAt)}</Text><Text style={styles.historyMeta}>Water test · {new Date(test.testedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</Text></View><Pressable onPress={() => openTestEditor(test)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel="Edit water test"><Ionicons name="pencil-outline" size={15} color={colors.forest}/></Pressable><Pressable onPress={() => removeWaterTest(test)} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete water test"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View><View style={styles.historyMetrics}>{[["pH",displayValue(test.ph)],["Ammonia",displayValue(test.ammoniaMgL,"mg/L")],["Nitrite",displayValue(test.nitriteMgL,"mg/L")],["Nitrate",displayValue(test.nitrateMgL,"mg/L")],["Temp.",displayValue(test.temperatureC,"°C")]].map(([label,value]) => <View key={label} style={styles.historyMetric}><Text style={styles.historyMetricLabel}>{label}</Text><Text style={styles.historyMetricValue}>{value}</Text></View>)}</View>{!!test.notes && <Text style={styles.historyNotes}>{test.notes}</Text>}</View>)}
@@ -601,9 +609,9 @@ export default function HomeScreen() {
           <>
             <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Care routine</Text><Text style={styles.sectionHint}>You decide what belongs on this list</Text></View>{activeTank && <Pressable onPress={() => openModal("task")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add task</Text></Pressable>}</View>
             {!activeTank ? <EmptyState icon="calendar-outline" title="Start with a tank" body="Your care routines are organised tank by tank." action="Create tank" onPress={() => openModal("tank")}/> : tasks.length === 0 ? <EmptyState icon="leaf-outline" title="Make care feel manageable" body="Add your own reminders for water changes, filter checks, plant care or anything you want to remember." action="Add a care task" onPress={() => openModal("task")}/> : <>
-              <View style={styles.metricPicker}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}><View style={styles.metricPicker}>
                 {([{key:"all",label:"All " + tasks.length},{key:"open",label:"Open " + (tasks.length-completedTaskCount)},{key:"overdue",label:"Overdue " + overdueTaskCount},{key:"completed",label:"Done " + completedTaskCount}] as const).map((filter) => <Pressable key={filter.key} onPress={() => setCareFilter(filter.key)} accessibilityRole="button" accessibilityState={{selected:careFilter === filter.key}} accessibilityLabel={"Show " + filter.key + " care tasks"} style={[styles.metricChip,careFilter === filter.key && styles.metricChipActive]}><Text style={[styles.metricChipText,careFilter === filter.key && styles.metricChipTextActive]}>{filter.label}</Text></Pressable>)}
-              </View>
+              </View></ScrollView>
               {visibleCareTasks.length ? visibleCareTasks.map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)} onEdit={() => openTaskEditor(task)} onDelete={() => removeTask(task)}/>) : <View style={styles.emptyInline}><Ionicons name="checkmark-circle-outline" size={20} color={colors.forest}/><Text style={styles.emptyInlineText}>{careFilter === "overdue" ? "No overdue tasks. Your list is up to date." : careFilter === "completed" ? "Completed tasks will appear here." : "No open tasks. Add a routine when you're ready."}</Text></View>}
             </>}
             <Text style={styles.disclaimer}>Overdue is based only on the due date you chose; it is a reminder status, not an aquarium-health assessment. Tankmate does not prescribe a universal water-change or dosing schedule.</Text>
@@ -660,6 +668,12 @@ export default function HomeScreen() {
                 <Text style={styles.fieldLabel}>What are you adding?</Text><View style={styles.choiceRow}><Choice label="Fish / livestock" active={lifeKind === "livestock"} onPress={() => setLifeKind("livestock")}/><Choice label="Plant" active={lifeKind === "plant"} onPress={() => setLifeKind("plant")}/></View>
                 <Field label={lifeKind === "plant" ? "Plant name" : "Common fish / livestock name"} value={lifeName} onChangeText={setLifeName} placeholder={lifeKind === "plant" ? "e.g. Java fern" : "e.g. Neon tetra"}/>
                 <Field label="Quantity" value={lifeQuantity} onChangeText={setLifeQuantity} placeholder="1" keyboardType="decimal-pad"/>
+                {lifeKind === "livestock" && <>
+                  <Field label="Species (optional)" value={fishSpecies} onChangeText={setFishSpecies} placeholder="Scientific or exact species name"/>
+                  <Field label="Food and diet (optional)" value={fishFood} onChangeText={setFishFood} placeholder="Species-appropriate foods" multiline/>
+                  <Field label="Natural habitat (optional)" value={fishHabitat} onChangeText={setFishHabitat} placeholder="Natural habitat and water flow" multiline/>
+                  <Field label="Feeding frequency (optional)" value={fishFeedingFrequency} onChangeText={setFishFeedingFrequency} placeholder="Enter verified care guidance"/>
+                </>}
                 <Field label="Notes (optional)" value={lifeNotes} onChangeText={setLifeNotes} placeholder="Variety, added date, observations…" multiline/>
                 <PrimaryButton title={editingLifeId ? "Save entry changes" : "Save to tank"} loading={saving} onPress={() => void saveLifeEntry()}/>
               </>}
@@ -673,7 +687,7 @@ export default function HomeScreen() {
                 <Field label="What would you like to remember?" value={taskTitle} onChangeText={setTaskTitle} placeholder="e.g. Check filter flow"/>
                 <Field label="Due date (YYYY-MM-DD)" value={taskDueDate} onChangeText={setTaskDueDate} placeholder="2026-12-12"/>
                 <Text style={styles.fieldLabel}>Task type</Text>
-                <View style={styles.metricPicker}>{([{key:"water_change",label:"Water change"},{key:"filter",label:"Filter"},{key:"fertilizer",label:"Fertilizer"},{key:"testing",label:"Testing"},{key:"other",label:"Other"}] as const).map((item) => <Choice key={item.key} label={item.label} active={taskCategory === item.key} onPress={() => setTaskCategory(item.key)}/>)}</View>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}><View style={styles.metricPicker}>{([{key:"water_change",label:"Water change"},{key:"filter",label:"Filter"},{key:"fertilizer",label:"Fertilizer"},{key:"testing",label:"Testing"},{key:"other",label:"Other"}] as const).map((item) => <Choice key={item.key} label={item.label} active={taskCategory === item.key} onPress={() => setTaskCategory(item.key)}/>)}</View></ScrollView>
                 <Field label="Notes (optional)" value={taskNotes} onChangeText={setTaskNotes} placeholder="Details for this reminder…" multiline/>
                 <View style={styles.formInfo}><Ionicons name="calendar-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Choose a date that suits your aquarium. Recurring schedules and notifications are not enabled yet.</Text></View>
                 <PrimaryButton title={editingTaskId ? "Save task changes" : "Add to care list"} loading={saving} onPress={() => void saveTask()}/>
@@ -706,18 +720,18 @@ function TaskRow({task,onToggle,onEdit,onDelete}:{task:MaintenanceTask;onToggle:
 const styles = StyleSheet.create({
   safe:{flex:1,backgroundColor:colors.canvas},
   loading:{flex:1,alignItems:"center",justifyContent:"center",gap:12},
-  appHeader:{paddingHorizontal:spacing.lg,paddingTop:12,paddingBottom:17,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
+  appHeader:{paddingHorizontal:spacing.md,paddingTop:9,paddingBottom:13,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
   eyebrow:{fontSize:10,letterSpacing:2.1,fontWeight:"700",color:colors.muted},
-  brand:{fontSize:29,fontWeight:"800",letterSpacing:-1.4,color:colors.ink},
+  brand:{fontSize:26,fontWeight:"800",letterSpacing:-1.2,color:colors.ink},
   period:{color:colors.gold},
   headerMark:{width:42,height:42,borderRadius:15,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
-  pageIntro:{paddingHorizontal:spacing.lg,paddingBottom:18,flexDirection:"row",alignItems:"center",gap:8},
-  heading:{fontSize:24,fontWeight:"700",letterSpacing:-0.8,color:colors.ink},
+  pageIntro:{paddingHorizontal:spacing.md,paddingBottom:14,flexDirection:"row",alignItems:"center",gap:8},
+  heading:{fontSize:21,fontWeight:"700",letterSpacing:-0.6,color:colors.ink},
   subheading:{fontSize:13,color:colors.muted,marginTop:4},
   activeBadge:{flexDirection:"row",alignItems:"center",gap:5,backgroundColor:colors.sage,paddingHorizontal:9,paddingVertical:6,borderRadius:20},
   activeDot:{width:6,height:6,borderRadius:4,backgroundColor:colors.forest},
   activeBadgeText:{fontSize:9,letterSpacing:1,fontWeight:"800",color:colors.forest},
-  content:{paddingHorizontal:spacing.lg,paddingBottom:25},
+  content:{paddingHorizontal:spacing.md,paddingBottom:28},
   heroCard:{backgroundColor:colors.surface,borderRadius:radius.xl,overflow:"hidden",borderWidth:1,borderColor:colors.border,marginBottom:25,elevation:2},
   heroVisual:{height:124,backgroundColor:colors.hero,alignItems:"center",justifyContent:"center",overflow:"hidden"},
   heroGlow:{position:"absolute",width:190,height:190,borderRadius:100,backgroundColor:colors.heroGlow,opacity:0.55,top:-95,right:-35},
@@ -736,7 +750,7 @@ const styles = StyleSheet.create({
   sectionHint:{fontSize:11,color:colors.muted,marginTop:4},
   textLink:{fontSize:11,fontWeight:"700",color:colors.forest},
   readingGrid:{flexDirection:"row",flexWrap:"wrap",gap:9,marginBottom:24},
-  metricCard:{width:"48%",flexGrow:1,minHeight:112,backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:16},
+  metricCard:{width:"47%",flexGrow:1,minWidth:0,minHeight:104,backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:13},
   metricTop:{flexDirection:"row",alignItems:"center",gap:7},
   metricIcon:{width:27,height:27,borderRadius:9,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
   metricLabel:{fontSize:11,fontWeight:"600",color:colors.muted},
@@ -763,7 +777,8 @@ const styles = StyleSheet.create({
   secondarySmall:{flexDirection:"row",alignItems:"center",gap:5,backgroundColor:colors.sage,borderRadius:11,paddingVertical:10,paddingHorizontal:11,minHeight:40,borderWidth:1,borderColor:colors.border},
   secondarySmallText:{fontSize:11,fontWeight:"700",color:colors.forest},
   chartCard:{backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:16,marginBottom:13},
-  metricPicker:{flexDirection:"row",flexWrap:"wrap",gap:6,marginTop:13},
+  metricPicker:{flexDirection:"row",flexWrap:"nowrap",gap:6,marginTop:13},
+  metricPickerHorizontal:{alignSelf:"flex-start",paddingRight:14},
   metricChip:{paddingHorizontal:11,paddingVertical:9,borderRadius:10,backgroundColor:colors.canvas,minHeight:36,justifyContent:"center"},
   metricChipActive:{backgroundColor:colors.sage},
   metricChipText:{fontSize:9,color:colors.muted,fontWeight:"600"},
@@ -819,7 +834,7 @@ const styles = StyleSheet.create({
   input:{minHeight:48,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:12,paddingHorizontal:13,fontSize:14,color:colors.ink},
   backupInput:{minHeight:190,maxHeight:320,textAlignVertical:"top",backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,borderRadius:12,padding:13,fontSize:12,lineHeight:18,color:colors.ink,marginTop:8,marginBottom:18},
   choiceRow:{flexDirection:"row",gap:9},
-  choice:{flex:1,paddingVertical:11,paddingHorizontal:10,borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,alignItems:"center"},
+  choice:{flexGrow:0,minWidth:108,paddingVertical:11,paddingHorizontal:10,borderRadius:12,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,alignItems:"center"},
   choiceActive:{borderColor:colors.forest,backgroundColor:colors.sage},
   choiceText:{fontSize:12,color:colors.muted,fontWeight:"600"},
   choiceTextActive:{color:colors.forest,fontWeight:"800"},
