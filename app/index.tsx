@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, u<View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Care notifications</Text><Text style={styles.sectionHint}>Optional on-device reminders for upcoming care tasks.</Text></View></View>
+            <View style={styles.formInfo}><Ionicons name="notifications-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Reminders are scheduled locally on this device for 9:00 AM on the task due date. Tankmate does not send your aquarium data to a notification server.</Text></View>
+            <Pressable onPress={() => void toggleCareNotifications()} style={[styles.secondarySmall,{justifyContent:"center",marginTop:10,marginBottom:20}]} accessibilityRole="button" accessibilityLabel={careNotificationsEnabled ? "Disable care notifications" : "Enable care notifications"} accessibilityState={{selected:careNotificationsEnabled}}><Ionicons name={careNotificationsEnabled ? "notifications-off-outline" : "notifications-outline"} size={16} color={colors.forest}/><Text style={styles.secondarySmallText}>{careNotificationsEnabled ? "Disable care reminders" : "Enable care reminders"}</Text></Pressable>
+            seState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Platform,
@@ -19,6 +22,7 @@ import { validateWaterTestForTank } from "@/domain/measurements";
 import { buildTankOverviewMetrics, buildWaterTrendPoints } from "@/domain/tankInsights";
 import { convertTemperature, convertVolume, centimetresToInches, preferredTemperatureUnit, preferredVolumeUnit, type UnitSystem } from "@/domain/unitConversion";
 import { plantReferences } from "@/domain/plantSources";
+import { areCareNotificationsEnabled, disableCareNotifications, enableCareNotifications, syncCareNotifications } from "@/services/careNotifications";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest, TankType } from "@/domain/types";
 import { filterPlantCatalog, freshwaterPlantCatalog, isPlantFieldSourceLinked, type PlantGroup, type PlantPlacement } from "@/domain/plantCatalog";
 import { filterFishForCurrentTankType, getFishById, searchFishCatalog, fishSources, petFishCatalog, FISH_CATALOG_TARGET, fishCatalogStats, type FishSpecies } from "@/domain/fishCatalog";
@@ -64,6 +68,7 @@ export default function HomeScreen() {
   const [volume, setVolume] = useState("60");
   const [volumeUnit, setVolumeUnit] = useState<"L" | "US_GAL">("L");
   const [unitSystem, setUnitSystem] = useState<UnitSystem>("metric");
+  const [careNotificationsEnabled, setCareNotificationsEnabled] = useState(false);
   const temperatureUnit = preferredTemperatureUnit(unitSystem);
   const preferredTankVolumeUnit = preferredVolumeUnit(unitSystem);
   const formatTemperature = (value?: number) => value === undefined ? "—" : (Number(convertTemperature(value, "C", temperatureUnit).toFixed(1)) + " °" + temperatureUnit);
@@ -71,6 +76,31 @@ export default function HomeScreen() {
     const value = convertVolume(tank.volumeValue, tank.volumeUnit, preferredTankVolumeUnit);
     return Number(value.toFixed(1)) + (preferredTankVolumeUnit === "L" ? " L" : " US gal");
   };
+  const toggleCareNotifications = async () => {
+    try {
+      if (careNotificationsEnabled) {
+        await disableCareNotifications();
+        setCareNotificationsEnabled(false);
+        Alert.alert("Care reminders paused", "Tankmate will no longer send scheduled care notifications.");
+        return;
+      }
+      const allowed = await enableCareNotifications();
+      if (!allowed) {
+        setCareNotificationsEnabled(false);
+        Alert.alert("Notifications not enabled", "Allow notifications in your device settings if you want Tankmate to remind you about upcoming care tasks.");
+        return;
+      }
+      setCareNotificationsEnabled(true);
+      const allTasks = await Promise.all(tanks.map((tank) => maintenanceRepository.listForTank(tank.id)));
+      const scheduled = await syncCareNotifications(allTasks.flat(), tanks);
+      Alert.alert("Care reminders enabled", scheduled
+        ? scheduled + " upcoming care reminder(s) scheduled on this device."
+        : "Notifications are enabled. New future-dated care tasks will be scheduled automatically.");
+    } catch (e) {
+      Alert.alert("Could not update reminders", e instanceof Error ? e.message : "Please try again.");
+    }
+  };
+
   const saveUnitSystem = async (next: UnitSystem) => {
     setUnitSystem(next);
     try { await AsyncStorage.setItem("tankmate:unit-system", next); }
@@ -168,6 +198,17 @@ export default function HomeScreen() {
   useEffect(() => {
     contentScrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [tab]);
+  useEffect(() => {
+    void areCareNotificationsEnabled().then(setCareNotificationsEnabled).catch(() => setCareNotificationsEnabled(false));
+  }, []);
+  useEffect(() => {
+    if (!careNotificationsEnabled || tanks.length === 0) return;
+    let active = true;
+    void Promise.all(tanks.map((tank) => maintenanceRepository.listForTank(tank.id)))
+      .then((collections) => active ? syncCareNotifications(collections.flat(), tanks) : 0)
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [careNotificationsEnabled, tanks, tasks]);
   useEffect(() => {
     void AsyncStorage.getItem("tankmate:unit-system").then((value) => {
       if (value === "metric" || value === "imperial") setUnitSystem(value);
@@ -925,7 +966,7 @@ export default function HomeScreen() {
                 <Text style={styles.fieldLabel}>Task type</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}><View style={styles.metricPicker}>{([{key:"water_change",label:"Water change"},{key:"filter",label:"Filter"},{key:"fertilizer",label:"Fertilizer"},{key:"testing",label:"Water test"},{key:"feeding",label:"Feeding"},{key:"lighting",label:"Lighting"},{key:"plant_trim",label:"Plant trim"},{key:"livestock_check",label:"Fish check"},{key:"glass_clean",label:"Glass clean"},{key:"substrate_clean",label:"Substrate"},{key:"equipment_check",label:"Equipment"},{key:"other",label:"Other"}] as const).map((item) => <Choice key={item.key} label={item.label} active={taskCategory === item.key} onPress={() => setTaskCategory(item.key)}/>)}</View></ScrollView>
                 <Field label="Notes (optional)" value={taskNotes} onChangeText={setTaskNotes} placeholder="Details for this reminder…" multiline/>
-                <View style={styles.formInfo}><Ionicons name="calendar-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Choose a date that suits your aquarium. Recurring schedules and notifications are not enabled yet.</Text></View>
+                <View style={styles.formInfo}><Ionicons name="calendar-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Choose a date that suits your aquarium. If enabled in Settings, Tankmate can send a local reminder at 9:00 AM on the due date.</Text></View>
                 <PrimaryButton title={editingTaskId ? "Save task changes" : "Add to care list"} loading={saving} onPress={() => void saveTask()}/>
               </>}
             </ScrollView>
