@@ -18,7 +18,7 @@ export class StorageDataError extends Error {
 async function readCollection(): Promise<StoredTankCollection> {
   try {
     return await readVersionedCollection(
-      AsyncStorage, STORAGE_KEY, STORAGE_VERSION, isValidTankRecord, "tank"
+      AsyncStorage, STORAGE_KEY, STORAGE_VERSION, isValidTankRecord, "tank", 500
     );
   } catch (error) {
     throw new StorageDataError(error instanceof Error ? error.message : "Tank data could not be read.");
@@ -27,7 +27,7 @@ async function readCollection(): Promise<StoredTankCollection> {
 
 function updateCollection(update: (collection: StoredTankCollection) => StoredTankCollection): Promise<void> {
   return updateVersionedCollection(
-    AsyncStorage, STORAGE_KEY, STORAGE_VERSION, isValidTankRecord, "tank data", update
+    AsyncStorage, STORAGE_KEY, STORAGE_VERSION, isValidTankRecord, "tank data", update, 500
   ).catch((error) => {
     throw new StorageDataError(error instanceof Error ? error.message : "Tank data could not be saved.");
   });
