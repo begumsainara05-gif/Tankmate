@@ -360,7 +360,7 @@ export function searchFishCatalog(query: string, group?: FishGroup | "all"): Fis
   return freshwaterPetFishCatalog.filter((entry) =>
     (group === undefined || group === "all" || entry.group === group) &&
     (!normalized || [
-      entry.commonName, entry.scientificName, ...entry.aliases, entry.group
+      entry.commonName, entry.scientificName, ...entry.aliases, ...(entry.forms ?? []), entry.group
     ].some((value) => value.toLocaleLowerCase().includes(normalized)))
   );
 }
