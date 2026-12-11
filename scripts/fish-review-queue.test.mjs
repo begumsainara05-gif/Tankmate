@@ -57,6 +57,14 @@ try {
   assert.equal(report.plants.unresolvedSourceReferences.length, 0);
   assert.equal(report.releaseReadiness.plantNamesUnique, true);
   assert.equal(report.releaseReadiness.plantSourceReferencesResolved, true);
+  assert.equal(report.fish.sourceReuseStatus.confirmed, 0);
+  assert.ok(report.fish.sourceReuseStatus.review_required > 0);
+  assert.equal(report.plants.sourceReuseStatus.confirmed, 0);
+  assert.ok(report.plants.sourceReuseStatus.review_required > 0);
+  assert.equal(report.releaseReadiness.allFishSourceRightsConfirmed, false);
+  assert.equal(report.releaseReadiness.allPlantSourceRightsConfirmed, false);
+  assert.ok(report.plants.fieldEvidenceCoverage.lighting > 0);
+  assert.ok(report.plants.fieldEvidenceCoverage.placement > 0);
   console.log("Fish taxonomy review queue and catalog coverage tests passed.");
 } finally {
   await rm(directory, { recursive: true, force: true });
