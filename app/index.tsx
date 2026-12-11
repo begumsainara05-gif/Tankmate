@@ -22,7 +22,7 @@ import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest, TankType } from "
 import { filterPlantCatalog, freshwaterPlantCatalog, type PlantGroup, type PlantPlacement } from "@/domain/plantCatalog";
 import { filterFishForCurrentTankType, getFishById, searchFishCatalog, fishSources, petFishCatalog, FISH_CATALOG_TARGET, fishCatalogStats, type FishSpecies } from "@/domain/fishCatalog";
 
-type Tab = "Overview" | "Journal" | "Care" | "My tanks";
+type Tab = "Overview" | "Journal" | "Care" | "My tanks" | "Settings";
 type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC" | "ghDgh" | "khDkh" | "chlorineMgL" | "salinityPpt" | "specificGravity";
 type ModalKind = "tank" | "test" | "task" | "life" | "backup" | null;
 import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "@/domain/dateUtils";
@@ -631,11 +631,12 @@ export default function HomeScreen() {
       .filter((point) => point.value !== undefined);
   }, [tests, chartRange, selectedMetric, temperatureUnit]);
   const chartMax = useMemo(() => Math.max(1, ...chartPoints.map((point) => point.value ?? 0)), [chartPoints]);
-  const tabs: { label: Tab; icon: keyof typeof Ionicons.glyphMap }[] = [
-    { label: "Overview", icon: "grid-outline" },
-    { label: "Journal", icon: "book-outline" },
-    { label: "Care", icon: "calendar-outline" },
-    { label: "My tanks", icon: "fish-outline" }
+  const tabs: { label: Tab; title: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+    { label: "Overview", title: "Home", icon: "grid-outline" },
+    { label: "Journal", title: "Journal", icon: "book-outline" },
+    { label: "Care", title: "Care", icon: "calendar-outline" },
+    { label: "My tanks", title: "Tanks", icon: "fish-outline" },
+    { label: "Settings", title: "Settings", icon: "settings-outline" }
   ];
 
   if (loading) {
@@ -654,8 +655,8 @@ export default function HomeScreen() {
 
       <View style={styles.pageIntro}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.heading}>{tab === "Overview" ? "Your little ecosystem." : tab === "Journal" ? "The water journal." : tab === "Care" ? "Care, made mindful." : "Your aquariums."}</Text>
-          <Text style={styles.subheading}>{tab === "Overview" ? "Small observations. Better care." : tab === "Journal" ? "A clear history of what you've measured." : tab === "Care" ? "Keep the little routines on track." : "Every tank has its own story."}</Text>
+          <Text style={styles.heading}>{tab === "Overview" ? "Your little ecosystem." : tab === "Journal" ? "The water journal." : tab === "Care" ? "Care, made mindful." : tab === "My tanks" ? "Your aquariums." : "Your Tankmate settings."}</Text>
+          <Text style={styles.subheading}>{tab === "Overview" ? "Small observations. Better care." : tab === "Journal" ? "A clear history of what you've measured." : tab === "Care" ? "Keep the little routines on track." : tab === "My tanks" ? "Every tank has its own story." : "Preferences, backups and local data."}</Text>
         </View>
         {activeTank && <View style={styles.activeBadge}><View style={styles.activeDot}/><Text style={styles.activeBadgeText}>LOCAL</Text></View>}
       </View>
@@ -751,24 +752,31 @@ export default function HomeScreen() {
         )}
 
         {tab === "My tanks" && (
-          <>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></View>
+            {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} accessibilityRole="button" accessibilityLabel={`Select tank ${tank.name}`} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{formatTankVolume(tank)} · {tank.type === "planted" ? "Planted freshwater" : tank.type === "brackish" ? "Brackish" : tank.type === "marine" ? "Marine" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel={`Edit ${tank.name}`}><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
+            {archivedTanks.length > 0 && <View style={{marginTop:22}}><View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Archived aquariums</Text><Text style={styles.sectionHint}>Their records are kept until you restore them.</Text></View></View>{archivedTanks.map((tank) => <View key={tank.id} style={styles.tankListCard}><View style={styles.tankListIcon}><Ionicons name="archive-outline" size={19} color={colors.muted}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>Archived · {formatTankVolume(tank)}</Text></View><Pressable onPress={() => void restoreTank(tank)} accessibilityRole="button" accessibilityLabel={`Restore ${tank.name}`} style={styles.restoreButton}><Text style={styles.restoreButtonText}>Restore</Text></Pressable></View>)}</View>}
+
+        )}
+        {tab === "Settings" && (
             <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Display units</Text><Text style={styles.sectionHint}>Change how measurements are shown. Saved water readings stay unchanged.</Text></View></View>
             <View style={styles.formInfo}><Ionicons name="globe-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Metric uses litres and Celsius. Imperial uses US gallons and Fahrenheit.</Text></View>
             <View style={[styles.choiceRow,{marginBottom:18,marginTop:10}]}><Choice label="Metric · L / °C" active={unitSystem === "metric"} onPress={() => void saveUnitSystem("metric")}/><Choice label="Imperial · US gal / °F" active={unitSystem === "imperial"} onPress={() => void saveUnitSystem("imperial")}/></View>
-            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{maxWidth:"58%",flexGrow:0}} contentContainerStyle={styles.collectionActions}><Pressable onPress={() => void exportLocalBackup()} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Export local backup"><Ionicons name="download-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Export</Text></Pressable><Pressable onPress={() => { setBackupJson(""); setModal("backup"); }} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Import local backup"><Ionicons name="refresh-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Import</Text></Pressable><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></ScrollView></View>
-            {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} accessibilityRole="button" accessibilityLabel={`Select tank ${tank.name}`} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{formatTankVolume(tank)} · {tank.type === "planted" ? "Planted freshwater" : tank.type === "brackish" ? "Brackish" : tank.type === "marine" ? "Marine" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel={`Edit ${tank.name}`}><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
-            {archivedTanks.length > 0 && <View style={{marginTop:22}}><View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Archived aquariums</Text><Text style={styles.sectionHint}>Their records are kept until you restore them.</Text></View></View>{archivedTanks.map((tank) => <View key={tank.id} style={styles.tankListCard}><View style={styles.tankListIcon}><Ionicons name="archive-outline" size={19} color={colors.muted}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>Archived · {formatTankVolume(tank)}</Text></View><Pressable onPress={() => void restoreTank(tank)} accessibilityRole="button" accessibilityLabel={`Restore ${tank.name}`} style={styles.restoreButton}><Text style={styles.restoreButtonText}>Restore</Text></Pressable></View>)}</View>}
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Backup & recovery</Text><Text style={styles.sectionHint}>Keep a copy of your local aquarium records.</Text></View></View>
+            <View style={styles.choiceRow}>
+              <Pressable onPress={() => void exportLocalBackup()} style={[styles.secondarySmall,{flex:1,justifyContent:"center"}]} accessibilityRole="button" accessibilityLabel="Export local backup"><Ionicons name="download-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Export backup</Text></Pressable>
+              <Pressable onPress={() => { setBackupJson(""); setModal("backup"); }} style={[styles.secondarySmall,{flex:1,justifyContent:"center"}]} accessibilityRole="button" accessibilityLabel="Import local backup"><Ionicons name="refresh-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Restore backup</Text></Pressable>
+            </View>
             <View style={styles.trustNote}><Ionicons name="lock-closed-outline" size={17} color={colors.gold}/><Text style={styles.trustText}>Your tank records are stored locally on this device in this MVP. They are not synced to an account or cloud.</Text></View>
             <Pressable onPress={deleteAllLocalData} disabled={saving} style={styles.archiveButton} accessibilityRole="button" accessibilityLabel="Permanently delete all Tankmate data">
               <Text style={styles.archiveButtonText}>Permanently delete all local data</Text>
             </Pressable>
             <Text style={styles.disclaimer}>This removes Tankmate's saved records from this device. Export a backup before deleting if you may need them again.</Text>
           </>
-        )}
+        )}}
       </ScrollView>
 
       <View style={styles.bottomNav}>
-        {tabs.map((item) => <Pressable key={item.label} onPress={() => setTab(item.label)} style={styles.navItem} accessibilityRole="button" accessibilityLabel={`${item.label} tab`} accessibilityState={{selected: tab === item.label}}><View style={[styles.navIconWrap, tab === item.label && styles.navIconActive]}><Ionicons name={item.icon} size={19} color={tab === item.label ? colors.forest : colors.muted}/></View><Text style={[styles.navLabel, tab === item.label && styles.navLabelActive]}>{item.label}</Text></Pressable>)}
+        {tabs.map((item) => <Pressable key={item.label} onPress={() => setTab(item.label)} style={styles.navItem} accessibilityRole="button" accessibilityLabel={`${item.title} tab`} accessibilityHint={`Show the ${item.title.toLowerCase()} screen`} accessibilityState={{selected: tab === item.label}}><View style={[styles.navIconWrap, tab === item.label && styles.navIconActive]}><Ionicons name={item.icon} size={19} color={tab === item.label ? colors.forest : colors.muted}/></View><Text style={[styles.navLabel, tab === item.label && styles.navLabelActive]}>{item.title}</Text></Pressable>)}
       </View>
 
       <Modal visible={modal !== null} transparent animationType="slide" onRequestClose={() => setModal(null)}>
@@ -1030,10 +1038,10 @@ const styles = StyleSheet.create({
   trustNote:{flexDirection:"row",alignItems:"flex-start",gap:9,backgroundColor:colors.sand,borderRadius:radius.md,padding:12,marginTop:16},
   trustText:{fontSize:11,lineHeight:17,color:colors.muted,flex:1},
   bottomNav:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",backgroundColor:colors.surface,borderTopWidth:1,borderTopColor:colors.border,paddingTop:7,paddingBottom:7,paddingHorizontal:5,minHeight:62},
-  navItem:{flex:1,minWidth:0,alignItems:"center",justifyContent:"center",gap:3,minHeight:46,paddingHorizontal:2},
+  navItem:{flex:1,minWidth:0,alignItems:"center",justifyContent:"center",gap:3,minHeight:48,paddingHorizontal:1},
   navIconWrap:{width:42,height:30,borderRadius:11,alignItems:"center",justifyContent:"center"},
   navIconActive:{backgroundColor:colors.sage},
-  navLabel:{fontSize:9,color:colors.muted,fontWeight:"600"},
+  navLabel:{fontSize:9,color:colors.muted,fontWeight:"600",textAlign:"center"},
   navLabelActive:{color:colors.forest,fontWeight:"800"},
   emptyState:{alignItems:"center",backgroundColor:colors.surface,borderRadius:radius.xl,padding:23,borderWidth:1,borderColor:colors.border,marginTop:8},
   emptyIcon:{width:56,height:56,borderRadius:19,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center",marginBottom:13},
