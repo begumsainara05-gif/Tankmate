@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform,
+  ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Platform,
   Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -817,7 +817,7 @@ export default function HomeScreen() {
                     <View style={styles.rowBetween}><View style={{flex:1}}><Text style={styles.fishResultName}>{selectedFish.commonName}</Text><Text style={styles.fishResultMeta}>{selectedFish.scientificName} · {selectedFish.group} · {selectedFish.waterType}</Text></View><Pressable onPress={() => { setSelectedFishId(null); setFishSearchQuery(""); setFishSpecies(""); }}><Text style={styles.textLink}>Change</Text></Pressable></View>
                     <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>{selectedFish.profileStatus === "verified" ? "Reviewed species profile." : selectedFish.profileStatus === "partial" ? "Partial sourced profile. Missing fields are intentionally not guessed." : "Species identity is in the catalog; care details are awaiting source review."}</Text></View>
                     {fishProfileSummary(selectedFish).map((line) => <Text key={line} style={styles.fishProfileText}>{line}</Text>)}
-                    {fishProfileSources(selectedFish).map((source) => <Text key={source} style={styles.fishSourceText}>Source: {source}</Text>)}
+                    {fishProfileSources(selectedFish).map((source) => <View key={source.id} style={{marginTop:7}}><Pressable onPress={() => { void Linking.openURL(source.url).catch(() => Alert.alert("Could not open source", "Check your connection and try again.")); }} accessibilityRole="link" accessibilityLabel={"Open source: " + source.publisher + " — " + source.title} style={{flexDirection:"row",alignItems:"center",gap:5}}><Ionicons name="open-outline" size={13} color={colors.forest}/><Text style={[styles.fishSourceText,{color:colors.forest,fontWeight:"700",flex:1}]}>Source: {source.publisher} — {source.title}</Text></Pressable><Text style={styles.fishSourceText}>{source.scope} · Accessed {source.accessedOn}</Text></View>)}
                     {!!selectedFish.profile?.unknownFields.length && <Text style={styles.fishSourceText}>Not yet verified: {selectedFish.profile.unknownFields.join(", ")}.</Text>}
                   </View>}
                   <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>The shared species profile is read-only. Your own observations below stay separate and never overwrite catalog facts. If a fish is not listed, add it manually.</Text></View>
@@ -897,7 +897,7 @@ function fishProfileSummary(fish: FishSpecies): string[] {
   if (profile.cautions) add("Cautions", profile.cautions);
   return rows;
 }
-function fishProfileSources(fish: FishSpecies): string[] {
+function fishProfileSources(fish: FishSpecies): (typeof fishSources)[number][] {
   if (!fish.profile) return [];
   const ids = new Set<string>();
   for (const value of Object.values(fish.profile)) {
@@ -906,8 +906,7 @@ function fishProfileSources(fish: FishSpecies): string[] {
     }
   }
   return [...ids].map((id) => fishSources.find((source) => source.id === id))
-    .filter((source): source is (typeof fishSources)[number] => !!source)
-    .map((source) => source.publisher + " — " + source.title);
+    .filter((source): source is (typeof fishSources)[number] => !!source);
 }
 
 function Field({label,value,onChangeText,placeholder,keyboardType,multiline}:{label:string;value:string;onChangeText:(value:string)=>void;placeholder:string;keyboardType?:"default"|"decimal-pad";multiline?:boolean}) {
