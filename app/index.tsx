@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform,
@@ -48,6 +48,9 @@ export default function HomeScreen() {
   const [tasks, setTasks] = useState<MaintenanceTask[]>([]);
   const [inventory, setInventory] = useState<TankLifeEntry[]>([]);
   const [activeTankId, setActiveTankId] = useState<string | null>(null);
+  const activeTankIdRef = useRef<string | null>(null);
+  const loadRequestRef = useRef(0);
+  activeTankIdRef.current = activeTankId;
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -99,15 +102,17 @@ export default function HomeScreen() {
   );
 
   const refresh = useCallback(async (preferredTankId?: string) => {
+    const requestId = ++loadRequestRef.current;
     try {
       setError("");
       const [savedTanks, savedArchivedTanks] = await Promise.all([
         tankRepository.list(),
         tankRepository.listArchived()
       ]);
+      if (requestId !== loadRequestRef.current) return;
+      const chosen = savedTanks.find((tank) => tank.id === (preferredTankId ?? activeTankIdRef.current)) ?? savedTanks[0] ?? null;
       setTanks(savedTanks);
       setArchivedTanks(savedArchivedTanks);
-      const chosen = savedTanks.find((tank) => tank.id === (preferredTankId ?? activeTankId)) ?? savedTanks[0] ?? null;
       setActiveTankId(chosen?.id ?? null);
       if (chosen) {
         const [savedTests, savedTasks, savedInventory] = await Promise.all([
@@ -115,6 +120,7 @@ export default function HomeScreen() {
           maintenanceRepository.listForTank(chosen.id),
           inventoryRepository.listForTank(chosen.id)
         ]);
+        if (requestId !== loadRequestRef.current) return;
         setTests(savedTests);
         setTasks(savedTasks);
         setInventory(savedInventory);
@@ -124,15 +130,16 @@ export default function HomeScreen() {
         setInventory([]);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong while loading your aquarium.");
+      if (requestId === loadRequestRef.current) setError(e instanceof Error ? e.message : "Something went wrong while loading your aquarium.");
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestRef.current) setLoading(false);
     }
-  }, [activeTankId]);
+  }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
   const selectTank = async (tank: Tank) => {
+    const requestId = ++loadRequestRef.current;
     setActiveTankId(tank.id);
     try {
       const [savedTests, savedTasks, savedInventory] = await Promise.all([
@@ -140,12 +147,13 @@ export default function HomeScreen() {
         maintenanceRepository.listForTank(tank.id),
         inventoryRepository.listForTank(tank.id)
       ]);
+      if (requestId !== loadRequestRef.current) return;
       setTests(savedTests);
       setTasks(savedTasks);
       setInventory(savedInventory);
       setTab("Overview");
     } catch (e) {
-      Alert.alert("Couldn't open this tank", e instanceof Error ? e.message : "Please try again.");
+      if (requestId === loadRequestRef.current) Alert.alert("Couldn't open this tank", e instanceof Error ? e.message : "Please try again.");
     }
   };
 
