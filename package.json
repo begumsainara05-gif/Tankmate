@@ -13,7 +13,7 @@
     "test:backup": "node --experimental-strip-types scripts/backup-validation.test.mjs",
     "test:domain": "node --experimental-strip-types scripts/domain-validation.test.mjs",
     "test:storage": "node --experimental-strip-types scripts/storage-validation.test.mjs",
-    "test": "npm run test:backup && npm run test:domain && npm run test:storage && npm run test:localdata && npm run test:release-quality && npm run test:taxonomy && npm run test:care-data",
+    "test": "npm run test:backup && npm run test:domain && npm run test:storage && npm run test:localdata && npm run test:release-quality && npm run test:taxonomy && npm run test:fish-import && npm run test:care-data",
     "test:localdata": "node --experimental-strip-types scripts/local-data-deletion.test.mjs",
     "validate:fish-import": "node scripts/validate-fish-catalog-import.mjs",
     "build:fish-review-queue": "node scripts/build-fish-review-queue.mjs",
@@ -21,7 +21,8 @@
     "report:catalog-coverage": "node --experimental-strip-types scripts/report-catalog-coverage.mjs",
     "test:release-quality": "node --experimental-strip-types scripts/release-quality.test.mjs",
     "audit:release": "node --experimental-strip-types scripts/release-quality.test.mjs",
-    "test:care-data": "node --experimental-strip-types scripts/care-data-quality.test.mjs"
+    "test:care-data": "node --experimental-strip-types scripts/care-data-quality.test.mjs",
+    "test:fish-import": "node scripts/fish-catalog-import.test.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
