@@ -1,0 +1,58 @@
+name: Prepare dependency lockfile PR
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: tankmate-lockfile-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  generate-lockfile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Generate lockfile from declared package versions
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Verify clean installation from generated lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify app checks against locked dependency tree
+        run: |
+          npm test
+          npm run typecheck
+          npx expo-doctor
+          npx expo export --platform android
+      - name: Open reviewable pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="automation/npm-lockfile-${RUN_ID}"
+          git switch -c "$BRANCH"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "No package-lock.json changes were generated."
+            exit 1
+          fi
+          git commit -m "Add reproducible npm dependency lockfile"
+          git push origin "$BRANCH"
+          gh pr create \
+            --repo "$REPOSITORY" \
+            --base main \
+            --head "$BRANCH" \
+            --title "Add reproducible npm dependency lockfile" \
+            --body "Generated with Node.js 22/npm on GitHub Actions. This PR includes a clean npm ci install, full automated tests, TypeScript, Expo Doctor, and Android JavaScript export. Review the dependency diff before merging. This workflow does not merge the PR."
