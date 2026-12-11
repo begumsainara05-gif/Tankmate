@@ -5,7 +5,7 @@ import {
   Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, spacing } from "@/theme";
 import { tankRepository } from "@/data/tankRepository";
 import { waterTestRepository } from "@/data/waterTestRepository";
@@ -39,6 +39,7 @@ const inventoryDetails = (entry: TankLifeEntry) => (entry.kind === "livestock"
 ).filter(Boolean).join(" · ");
 
 export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab>("Overview");
   const [modal, setModal] = useState<ModalKind>(null);
   const [editingTankId, setEditingTankId] = useState<string | null>(null);
@@ -655,11 +656,11 @@ export default function HomeScreen() {
   ];
 
   if (loading) {
-    return <SafeAreaView style={styles.safe}><View style={styles.loading}><ActivityIndicator size="large" color={colors.forest} /><Text style={styles.muted}>Getting your tanks ready…</Text></View></SafeAreaView>;
+    return <View style={[styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]}><View style={styles.loading}><ActivityIndicator size="large" color={colors.forest} /><Text style={styles.muted}>Getting your tanks ready…</Text></View></View>;
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <View style={[styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={styles.appHeader}>
         <View>
           <Text style={styles.eyebrow}>A CALMER WAY TO CARE</Text>
@@ -690,7 +691,7 @@ export default function HomeScreen() {
 
       {!!error && <Pressable onPress={() => void refresh()} style={styles.errorBox} accessibilityRole="button" accessibilityLabel={"Retry after error: " + error} accessibilityHint="Refresh Tankmate data"><Ionicons name="alert-circle-outline" size={18} color={colors.danger}/><Text style={styles.errorText} accessibilityRole="alert">{error}  Tap to retry.</Text></Pressable>}
 
-      <ScrollView ref={contentScrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" nestedScrollEnabled removeClippedSubviews={Platform.OS === "android"} overScrollMode="never">
+      <ScrollView ref={contentScrollRef} style={styles.mainScroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" nestedScrollEnabled removeClippedSubviews={Platform.OS === "android"} overScrollMode="never">
         {tab === "Overview" && (
           <>
             {activeTank ? (
@@ -739,9 +740,7 @@ export default function HomeScreen() {
                 {pendingTasks.slice(0,2).map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)} onEdit={() => openTaskEditor(task)} onDelete={() => removeTask(task)}/>)}
                 {pendingTasks.length === 0 && <View style={styles.emptyInline}><Ionicons name="checkmark-circle-outline" size={20} color={colors.forest}/><Text style={styles.emptyInlineText}>No pending tasks. Add a routine when you're ready.</Text></View>}
                 <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Life in this tank</Text><Text style={styles.sectionHint}>Keep track of your fish and plants</Text></View><Pressable onPress={() => openModal("life")} accessibilityRole="button" accessibilityLabel="Add fish or plant inventory entry"><Text style={styles.textLink}>+ Add entry</Text></Pressable></View>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}>
-                  <View style={styles.metricPicker}>{([{key:"all",label:"All"},{key:"livestock",label:"Fish & livestock"},{key:"plant",label:"Plants"}] as const).map((item) => <Pressable key={item.key} onPress={() => setInventoryFilter(item.key)} accessibilityRole="button" accessibilityLabel={`Filter inventory: ${item.label}`} accessibilityState={{selected:inventoryFilter === item.key}} style={[styles.metricChip,inventoryFilter === item.key && styles.metricChipActive]}><Text style={[styles.metricChipText,inventoryFilter === item.key && styles.metricChipTextActive]}>{item.label}</Text></Pressable>)}</View>
-                </ScrollView>
+                <View style={styles.inventoryFilters}>{([{key:"all",label:"All"},{key:"livestock",label:"Fish & livestock"},{key:"plant",label:"Plants"}] as const).map((item) => <Pressable key={item.key} onPress={() => setInventoryFilter(item.key)} accessibilityRole="button" accessibilityLabel={`Filter inventory: ${item.label}`} accessibilityState={{selected:inventoryFilter === item.key}} style={[styles.inventoryFilterChip,inventoryFilter === item.key && styles.metricChipActive]}><Text numberOfLines={2} style={[styles.metricChipText,inventoryFilter === item.key && styles.metricChipTextActive]}>{item.label}</Text></Pressable>)}</View>
                 {visibleInventory.length === 0 ? <View style={styles.emptyInline}><Ionicons name={inventoryFilter === "plant" ? "leaf-outline" : "fish-outline"} size={19} color={colors.forest}/><Text style={styles.emptyInlineText}>{inventory.length === 0 ? "Add fish or plants to keep a simple inventory." : "No entries in this category yet."}</Text></View> : visibleInventory.map((entry) => <View key={entry.id} style={styles.lifeRow}><View style={styles.lifeIcon}><Ionicons name={entry.kind === "plant" ? "leaf-outline" : "fish-outline"} size={17} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.taskName}>{entry.name}</Text><Text style={styles.taskDue}>{entry.kind === "plant" ? "Plant" : "Livestock"} · Quantity {entry.quantity}{inventoryDetails(entry) ? " · " + inventoryDetails(entry) : ""}{entry.notes ? " · " + entry.notes : ""}</Text></View><Pressable onPress={() => openLifeEditor(entry)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel="Edit inventory entry"><Ionicons name="pencil-outline" size={15} color={colors.forest}/></Pressable><Pressable onPress={() => removeLifeEntry(entry)} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel={`Remove ${entry.name}`}><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View>)}
                 <View style={styles.trustNote}><Ionicons name="shield-checkmark-outline" size={18} color={colors.gold}/><Text style={styles.trustText}>Tankmate keeps your records organised. A reading alone cannot confirm that every fish is safe or healthy.</Text></View>
               </>
@@ -919,7 +918,7 @@ export default function HomeScreen() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -1019,6 +1018,7 @@ function TaskRow({task,onToggle,onEdit,onDelete}:{task:MaintenanceTask;onToggle:
 
 const styles = StyleSheet.create({
   safe:{flex:1,backgroundColor:colors.canvas},
+  mainScroll:{flex:1},
   loading:{flex:1,alignItems:"center",justifyContent:"center",gap:12},
   appHeader:{paddingHorizontal:spacing.md,paddingTop:9,paddingBottom:13,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
   eyebrow:{fontSize:10,letterSpacing:2.1,fontWeight:"700",color:colors.muted},
@@ -1092,6 +1092,8 @@ const styles = StyleSheet.create({
   chartCard:{backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:16,marginBottom:13},
   metricPicker:{flexDirection:"row",flexWrap:"nowrap",gap:6,marginTop:13},
   metricPickerHorizontal:{alignSelf:"flex-start",paddingRight:14},
+  inventoryFilters:{flexDirection:"row",alignItems:"stretch",gap:7,marginTop:13,marginBottom:3},
+  inventoryFilterChip:{flex:1,minWidth:0,minHeight:40,paddingHorizontal:7,paddingVertical:8,borderRadius:10,backgroundColor:colors.canvas,alignItems:"center",justifyContent:"center"},
   collectionActions:{flexDirection:"row",alignItems:"center",gap:6,paddingRight:3},
   metricChip:{paddingHorizontal:11,paddingVertical:9,borderRadius:10,backgroundColor:colors.canvas,minHeight:36,justifyContent:"center"},
   metricChipActive:{backgroundColor:colors.sage},
