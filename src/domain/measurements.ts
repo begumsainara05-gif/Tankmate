@@ -1,4 +1,4 @@
-import type { Tank, TankType } from "./types.ts";
+import type { TankType } from "./types.ts";
 
 export type VolumeUnit = "L" | "US_GAL";
 
