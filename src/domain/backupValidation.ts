@@ -108,10 +108,22 @@ export function validateTankmateBackup(input: unknown): TankmateBackup {
     throw new Error("Some backup records are invalid or incomplete. No data has been changed.");
   }
 
-  const tankIds = new Set(tanks.map((tank) => tank.id));
+  const tanksById = new Map(tanks.map((tank) => [tank.id, tank]));
   const allRelated = [...waterTests, ...careTasks, ...inventory];
-  if (allRelated.some((record) => !tankIds.has(record.tankId as string))) {
+  if (allRelated.some((record) => !tanksById.has(record.tankId as string))) {
     throw new Error("Some journal, care, or inventory entries refer to a tank that is missing from this backup.");
+  }
+
+  // Salinity and specific gravity are meaningful for brackish/marine systems;
+  // don't let a backup silently attach those readings to a freshwater tank.
+  const incompatibleSalinityTest = waterTests.some((test) => {
+    const hasSalinity = test.salinityPpt !== undefined || test.specificGravity !== undefined;
+    if (!hasSalinity) return false;
+    const tank = tanksById.get(test.tankId);
+    return !tank || (tank.type !== "brackish" && tank.type !== "marine");
+  });
+  if (incompatibleSalinityTest) {
+    throw new Error("A salinity or specific-gravity reading is attached to a freshwater tank. Check the tank type and its water-test records.");
   }
 
   return input as unknown as TankmateBackup;

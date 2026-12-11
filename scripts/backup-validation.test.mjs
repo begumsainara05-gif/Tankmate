@@ -36,6 +36,16 @@ assert.equal(validateTankmateBackup(marineBackup).appData.waterTests[0].salinity
 const brackishBackup = validBackup();
 brackishBackup.appData.tanks[0].type = "brackish";
 assert.equal(validateTankmateBackup(brackishBackup).appData.tanks[0].type, "brackish");
+const freshwaterWithSalinity = validBackup();
+freshwaterWithSalinity.appData.waterTests[0].salinityPpt = 0.2;
+assert.throws(() => validateTankmateBackup(freshwaterWithSalinity), /salinity.*attached to a freshwater tank/i);
+const freshwaterWithSpecificGravity = validBackup();
+freshwaterWithSpecificGravity.appData.waterTests[0].specificGravity = 1.001;
+assert.throws(() => validateTankmateBackup(freshwaterWithSpecificGravity), /specific-gravity reading.*freshwater tank/i);
+const marineWithSpecificGravity = validBackup();
+marineWithSpecificGravity.appData.tanks[0].type = "marine";
+marineWithSpecificGravity.appData.waterTests[0].specificGravity = 1.025;
+assert.doesNotThrow(() => validateTankmateBackup(marineWithSpecificGravity));
 assert.equal(parseTankmateBackup(JSON.stringify(validBackup())).appData.inventory.length, 1);
 const fishProfile = validBackup();
 fishProfile.appData.inventory[0] = {
