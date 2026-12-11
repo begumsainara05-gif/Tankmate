@@ -23,6 +23,7 @@ import { plantReferences } from "@/domain/plantSources";
 import { areCareNotificationsEnabled, disableCareNotifications, enableCareNotifications, syncCareNotifications } from "@/services/careNotifications";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest, TankType } from "@/domain/types";
 import { filterPlantCatalog, freshwaterPlantCatalog, isPlantFieldSourceLinked, type PlantGroup, type PlantPlacement } from "@/domain/plantCatalog";
+import { freshwaterPlantCareGuidance } from "@/domain/plantCareGuidance";
 import { filterFishForCurrentTankType, getFishById, searchFishCatalog, fishSources, petFishCatalog, FISH_CATALOG_TARGET, fishCatalogStats, type FishSpecies } from "@/domain/fishCatalog";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks" | "Settings";
@@ -662,6 +663,7 @@ export default function HomeScreen() {
   const activePlantWaterType = activeTank?.type === "brackish" ? "brackish" : activeTank?.type === "marine" ? "marine" : "freshwater";
   const visiblePlantSuggestions = useMemo(() => filterPlantCatalog(freshwaterPlantCatalog, { group: plantGroupFilter, placement: plantPlacementFilter, beginnerFriendlyOnly: beginnerPlantsOnly, waterType: activePlantWaterType }), [plantGroupFilter, plantPlacementFilter, beginnerPlantsOnly, activePlantWaterType]);
   const visiblePlantReference = plantReferences.find((source) => visiblePlantSuggestions.some((plant) => plant.sourceIds.includes(source.id)));
+   const generalPlantCareSource = plantReferences.find((source) => source.id === "aqueon-aquatic-plant-basics");
   const metricOptions: { key: MetricKey; label: string; unit: string }[] = [
     { key: "ph", label: "pH", unit: "" },
     { key: "ammoniaMgL", label: "Ammonia", unit: "mg/L" },
@@ -927,6 +929,15 @@ export default function HomeScreen() {
                   {visiblePlantReference && <Pressable onPress={() => { void Linking.openURL(visiblePlantReference.url).catch(() => Alert.alert("Could not open plant reference", "Check your connection and try again.")); }} accessibilityRole="link" accessibilityLabel={`Open plant reference: ${visiblePlantReference.publisher} — ${visiblePlantReference.title}`} style={{marginTop:8}}><Text style={styles.textLink}>Open plant reference: {visiblePlantReference.publisher} — {visiblePlantReference.title}</Text></Pressable>}
                   {beginnerPlantsOnly && visiblePlantSuggestions.length === 0 && <Text style={styles.helperText}>No beginner-friendly suggestions in this growth group yet. Choose another group or show all plants.</Text>}
                   <Text style={styles.helperText}>{activePlantWaterType !== "freshwater" ? "No sourced plant suggestions are available for this water type yet. Do not use freshwater plant guidance in brackish or marine systems." : "Plant source links may support identity or growth form only. Lighting, placement and beginner suitability are shown as sourced only when their individual field has explicit evidence; otherwise verify them before relying on the suggestion."}</Text>
+
+                  {activePlantWaterType === "freshwater" && <View style={{marginTop:10,padding:12,borderRadius:14,backgroundColor:colors.surface}}>
+                    <Text style={styles.fieldLabel}>General planted-tank care reference</Text>
+                    <Text style={styles.helperText}>Not species-specific: temperature {freshwaterPlantCareGuidance.water.temperatureC.value.min}–{freshwaterPlantCareGuidance.water.temperatureC.value.max} °C, pH {freshwaterPlantCareGuidance.water.ph.value.min}–{freshwaterPlantCareGuidance.water.ph.value.max}, GH {freshwaterPlantCareGuidance.water.ghPpm.value.min}–{freshwaterPlantCareGuidance.water.ghPpm.value.max} ppm, and KH {freshwaterPlantCareGuidance.water.khDkh.value.min}–{freshwaterPlantCareGuidance.water.khDkh.value.max} dKH are broad plant-oriented reference ranges, not universal targets.</Text>
+                    <Text style={styles.helperText}>Lighting: {freshwaterPlantCareGuidance.lighting.photoperiodHours.value.min}–{freshwaterPlantCareGuidance.lighting.photoperiodHours.value.max} hours/day is a general example. Keep a consistent cycle; longer lighting does not fix weak intensity.</Text>
+                    <Text style={styles.helperText}>CO₂: {freshwaterPlantCareGuidance.carbon.supplementalCo2.value} Excess CO₂ can harm fish and other livestock.</Text>
+                    <Text style={styles.helperText}>Nutrition: plants may absorb nutrients through leaves, roots, or both. Use aquarium-specific fertiliser; requirements vary by plant.</Text>
+                    {generalPlantCareSource && <Pressable onPress={() => { void Linking.openURL(generalPlantCareSource.url).catch(() => Alert.alert("Could not open plant care reference", "Check your connection and try again.")); }} accessibilityRole="link" accessibilityLabel="Open general aquatic plant care reference" style={{marginTop:6}}><Text style={styles.textLink}>Source: {generalPlantCareSource.publisher} — {generalPlantCareSource.title}</Text></Pressable>}
+                  </View>}
                 </>}
                 <Field label={lifeKind === "plant" ? "Plant name" : "Common fish / livestock name"} value={lifeName} onChangeText={(value) => { setLifeName(value); if (lifeKind === "livestock" && selectedFish) setSelectedFishId(null); }} placeholder={lifeKind === "plant" ? "e.g. Java fern" : "e.g. Neon tetra"}/>
                 <Field label="Quantity" value={lifeQuantity} onChangeText={setLifeQuantity} placeholder="1" keyboardType="decimal-pad"/>
