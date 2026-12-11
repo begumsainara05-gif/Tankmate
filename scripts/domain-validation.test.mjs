@@ -3,6 +3,7 @@ import { isValidDateOnly, isValidIsoDateTime, isValidDateOrDateTime } from "../s
 import { validateTankDraft } from "../src/domain/tankValidation.ts";
 import { validateWaterTest } from "../src/domain/measurements.ts";
 import { filterPlantCatalog, freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
+import { freshwaterPetFishCatalog, fishSources, getFishById, searchFishCatalog } from "../src/domain/fishCatalog.ts";
 import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "../src/domain/dateUtils.ts";
 
 assert.equal(isValidDateOnly("2026-02-28"), true);
@@ -47,5 +48,23 @@ assert.ok(filterPlantCatalog(freshwaterPlantCatalog, { group: "Rhizome" }).every
 assert.ok(filterPlantCatalog(freshwaterPlantCatalog, { beginnerFriendlyOnly: true }).every((plant) => plant.beginnerFriendly));
 assert.deepEqual(filterPlantCatalog(freshwaterPlantCatalog, { group: "Carpet", placement: "Floating" }), []);
 assert.equal(filterPlantCatalog(freshwaterPlantCatalog, { beginnerFriendlyOnly: true }).length > 0, true);
+
+
+assert.ok(freshwaterPetFishCatalog.length >= 35);
+assert.equal(new Set(freshwaterPetFishCatalog.map((fish) => fish.id)).size, freshwaterPetFishCatalog.length);
+assert.equal(new Set(freshwaterPetFishCatalog.map((fish) => fish.scientificName.toLowerCase())).size, freshwaterPetFishCatalog.length);
+assert.ok(freshwaterPetFishCatalog.every((fish) => fish.commonName && fish.scientificName && fish.group && fish.waterType));
+assert.ok(freshwaterPetFishCatalog.every((fish) => fish.profileStatus === "needs_review" || fish.profile));
+assert.ok(freshwaterPetFishCatalog.filter((fish) => fish.profile).every((fish) =>
+  Object.values(fish.profile).flatMap((value) => value && typeof value === "object" && "sourceIds" in value ? value.sourceIds : [])
+    .every((sourceId) => fishSources.some((source) => source.id === sourceId))
+));
+assert.equal(searchFishCatalog("Paracheirodon innesi")[0]?.id, "paracheirodon-innesi");
+assert.equal(searchFishCatalog("Fancy guppy")[0]?.id, "poecilia-reticulata");
+assert.equal(searchFishCatalog("cichlid", "Cichlids").every((fish) => fish.group === "Cichlids"), true);
+assert.equal(getFishById("poecilia-reticulata")?.commonName, "Guppy");
+assert.equal(getFishById("missing-species"), undefined);
+assert.ok(freshwaterPetFishCatalog.some((fish) => fish.profileStatus === "partial"));
+assert.ok(freshwaterPetFishCatalog.some((fish) => fish.profileStatus === "needs_review"));
 
 console.log("Domain validation tests passed.");
