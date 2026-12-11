@@ -110,3 +110,13 @@ Tankmate is production-ready only when all release blockers above are either com
 - [x] Food guidance must contain at least one actual food category and cite a source whose declared scope explicitly covers food, diet or feeding.
 - [x] Import regression cases cover duplicate source IDs, non-commercial license, duplicate scientific identity, non-accepted taxa, unresolved taxonomy sources, irrelevant taxonomy scope, malformed URLs, unsupported food evidence and the 1,000-species release gate.
 - [ ] Latest CI run must execute the expanded full suite before these new tests are marked CI-verified.
+
+
+## Engineering batch — 2026-12-11 (backup import hardening)
+
+- [x] Backup validation now rejects unknown properties at the envelope, collection and record levels. Schema version 1 imports only its explicitly supported fields; future fields require a deliberate schema change.
+- [x] Added regression cases for unexpected root, collection, tank, water-test, task and inventory properties.
+- [x] Source metadata validation now parses absolute HTTPS URLs and rejects embedded credentials or missing hostnames.
+- [x] EAS production Android output type is now explicitly configured as an App Bundle.
+- [ ] Await CI for the latest backup-schema and source-metadata changes.
+- [ ] Physical-device backup/restore testing remains required; automated fault-injection does not replace real-device verification.
