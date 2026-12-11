@@ -199,7 +199,7 @@ export default function HomeScreen() {
     void areCareNotificationsEnabled().then(setCareNotificationsEnabled).catch(() => setCareNotificationsEnabled(false));
   }, []);
   useEffect(() => {
-    if (!careNotificationsEnabled || tanks.length === 0) return;
+    if (!careNotificationsEnabled) return;
     let active = true;
     void Promise.all(tanks.map((tank) => maintenanceRepository.listForTank(tank.id)))
       .then((collections) => active ? syncCareNotifications(collections.flat(), tanks) : 0)
