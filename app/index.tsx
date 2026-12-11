@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Platform,
-  Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View
+  Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, type ScrollViewInstance
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -55,7 +55,7 @@ export default function HomeScreen() {
   const [inventory, setInventory] = useState<TankLifeEntry[]>([]);
   const [activeTankId, setActiveTankId] = useState<string | null>(null);
   const activeTankIdRef = useRef<string | null>(null);
-  const contentScrollRef = useRef<ScrollView>(null);
+  const contentScrollRef = useRef<ScrollViewInstance>(null);
   const loadRequestRef = useRef(0);
   activeTankIdRef.current = activeTankId;
   const [loading, setLoading] = useState(true);
@@ -1209,7 +1209,7 @@ const styles = StyleSheet.create({
   errorText:{fontSize:10,color:colors.danger,flex:1},
   muted:{color:colors.muted,fontSize:12},
   modalBackdrop:{flex:1,justifyContent:"flex-end"},
-  modalScrim:{...StyleSheet.absoluteFillObject,backgroundColor:colors.scrim},
+  modalScrim:{...StyleSheet.absoluteFill,backgroundColor:colors.scrim},
   modalSheet:{backgroundColor:colors.canvas,borderTopLeftRadius:24,borderTopRightRadius:24,paddingTop:10,paddingHorizontal:16,paddingBottom:Platform.OS === "android" ? 12 : 8,maxHeight:"90%"},
   sheetHandle:{width:38,height:4,borderRadius:5,backgroundColor:colors.handle,alignSelf:"center",marginBottom:17},
   modalTitle:{fontSize:20,fontWeight:"800",letterSpacing:-0.5,color:colors.ink},
