@@ -16,7 +16,8 @@ import { parseTankmateBackup } from "@/domain/backupValidation";
 import { deleteTankmateLocalData } from "@/domain/localDataDeletion";
 import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
-import { convertTemperature, convertVolume, preferredTemperatureUnit, preferredVolumeUnit, type UnitSystem } from "@/domain/unitConversion";
+import { convertTemperature, convertVolume, centimetresToInches, preferredTemperatureUnit, preferredVolumeUnit, type UnitSystem } from "@/domain/unitConversion";
+import { plantReferences } from "@/domain/plantSources";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest, TankType } from "@/domain/types";
 import { filterPlantCatalog, freshwaterPlantCatalog, type PlantGroup, type PlantPlacement } from "@/domain/plantCatalog";
 import { filterFishForCurrentTankType, getFishById, searchFishCatalog, fishSources, petFishCatalog, FISH_CATALOG_TARGET, fishCatalogStats, type FishSpecies } from "@/domain/fishCatalog";
@@ -818,6 +819,7 @@ export default function HomeScreen() {
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}>
                     <View style={styles.metricPicker}>{visiblePlantSuggestions.map((plant) => <Choice key={plant.name} label={plant.name + " · " + plant.lightLevel + (plant.sourceIds.length ? " · Source linked" : " · Needs review")} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(plant.group); setPlantPlacement(plant.placement); setPlantLightLevel(plant.lightLevel); }}/>)}</View>
                   </ScrollView>
+                  {visiblePlantSuggestions.some((plant) => plant.sourceIds.length > 0) && <Pressable onPress={() => { void Linking.openURL(plantReferences[0].url).catch(() => Alert.alert("Could not open plant reference", "Check your connection and try again.")); }} accessibilityRole="link" style={{marginTop:8}}><Text style={styles.textLink}>Open plant reference: {plantReferences[0].publisher} — {plantReferences[0].title}</Text></Pressable>}
                   {beginnerPlantsOnly && visiblePlantSuggestions.length === 0 && <Text style={styles.helperText}>No beginner-friendly suggestions in this growth group yet. Choose another group or show all plants.</Text>}
                   <Text style={styles.helperText}>{activePlantWaterType !== "freshwater" ? "No sourced plant suggestions are available for this water type yet. Do not use freshwater plant guidance in brackish or marine systems." : "Starter suggestions for freshwater tanks. Source-linked entries have a reference; entries marked Needs review are discovery-only and are not verified suitability recommendations."}</Text>
                 </>}
@@ -917,7 +919,14 @@ function fishProfileSummary(fish: FishSpecies, unitSystem: UnitSystem): string[]
     foods.notes.forEach((note) => rows.push("Feeding note: " + note + " · " + source));
     if (profile.foodOptions.note) rows.push("Food guidance scope: " + profile.foodOptions.note);
   }
-  if (profile.adultSizeCm) rows.push("Adult size: " + JSON.stringify(profile.adultSizeCm.value) + " cm · " + fishFactSourceLabel(profile.adultSizeCm));
+  if (profile.adultSizeCm) {
+    const size = profile.adultSizeCm.value;
+    const unit = unitSystem === "metric" ? "cm" : "in";
+    const min = size.min === undefined ? undefined : unitSystem === "metric" ? size.min : centimetresToInches(size.min);
+    const max = size.max === undefined ? undefined : unitSystem === "metric" ? size.max : centimetresToInches(size.max);
+    const sizeText = min !== undefined && max !== undefined ? Number(min.toFixed(1)) + "–" + Number(max.toFixed(1)) : min !== undefined ? Number(min.toFixed(1)) : max !== undefined ? Number(max.toFixed(1)) : "Not specified";
+    rows.push("Adult size: " + sizeText + " " + unit + (size.note ? " (" + size.note + ")" : "") + " · " + fishFactSourceLabel(profile.adultSizeCm));
+  }
   if (profile.temperament) add("Temperament", profile.temperament);
   if (profile.tankZone) add("Tank zone", profile.tankZone);
   if (profile.temperatureC) {
