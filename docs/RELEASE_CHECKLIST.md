@@ -113,3 +113,9 @@ Tankmate must remain marked **not production-ready** until all applicable sectio
 ## Owner scope decision — 2026-12-11
 
 The project owner has explicitly accepted the original approved branding asset restoration and authenticated Android EAS signing as final-stage tasks. They are deferred while core app engineering, data integrity, privacy/security review, automated QA and release preparation continue. Do not generate substitute branding, configure signing, publish, or distribute a build without the required owner assets/credentials and explicit release approval. Both tasks remain mandatory before a signed production release.
+
+## Dependency audit remediation — 2026-12-11
+
+- [x] Added npm overrides for patched `decode-uri-component`, `image-size`, `postcss` and `tar` versions based on the advisories detected by CI.
+- [ ] Re-run CI to verify the resolved dependency tree, full tests and TypeScript. Do not treat the audit as clean until the workflow reports success.
+- [ ] Moderate-severity `glob` and `minimatch` findings remain under review; avoid broad major-version overrides without compatibility tests.
