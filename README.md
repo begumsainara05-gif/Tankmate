@@ -31,7 +31,7 @@ React Native, Expo SDK 54, TypeScript, Expo Router and AsyncStorage. GitHub Acti
 ## Run locally
 Requires Node.js 22 and npm.
 ```bash
-npm ci
+npm install
 npx expo start
 npm test
 npm run typecheck
