@@ -14,15 +14,22 @@ export interface LocalDataStorage {
 
 /**
  * Permanently removes only Tankmate's four documented local collections.
- * The operation shares the app's storage queue and verifies the keys are absent.
+ * The operation shares the app's storage queue and verifies every requested key.
  */
 export function deleteTankmateLocalData(storage: LocalDataStorage): Promise<void> {
   return withStorageLock(async () => {
-    await storage.multiRemove([...TANKMATE_STORAGE_KEYS]);
-    const remaining = await storage.multiGet([...TANKMATE_STORAGE_KEYS]);
-    const remainingKeys = remaining.filter(([, value]) => value !== null).map(([key]) => key);
-    if (remainingKeys.length > 0) {
-      throw new Error("Some Tankmate records could not be deleted. Please retry and verify your backup before uninstalling.");
+    const keys = [...TANKMATE_STORAGE_KEYS];
+    await storage.multiRemove(keys);
+    const results = await storage.multiGet(keys);
+    const valuesByKey = new Map(results);
+    const unresolvedKeys = keys.filter(
+      (key) => !valuesByKey.has(key) || valuesByKey.get(key) !== null
+    );
+
+    if (unresolvedKeys.length > 0) {
+      throw new Error(
+        "Some Tankmate records could not be verified as deleted. Please retry and verify your backup before uninstalling."
+      );
     }
   });
 }
