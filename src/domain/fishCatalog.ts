@@ -103,6 +103,56 @@ export const fishSources: readonly FishSource[] = [
     accessedOn: "2026-12-11",
     scope: "Care sheet index for danios, loaches, tetras, rasboras, livebearers, barbs, bettas, gouramis, catfish and rainbowfish."
   }
+
+  {
+    id: "oata-danios-whitecloud",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to look after danios and white cloud mountain minnows",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-danios-and-white-cloud-mountain-minnows/",
+    accessedOn: "2026-12-11",
+    scope: "Care guidance explicitly covering danios and Tanichthys albonubes; several parameters are group-level guidance."
+  },
+  {
+    id: "oata-hillstream-weather-loaches",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to look after Hillstream and Weather loaches",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-hillstream-and-weather-loaches/",
+    accessedOn: "2026-12-11",
+    scope: "Care guidance for hillstream loach group and Misgurnus anguillicaudatus; habitat, food, water and specialist setup."
+  },
+  {
+    id: "oata-platies-swordtails",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to look after platies and swordtails",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-platies-and-swordtails/",
+    accessedOn: "2026-12-11",
+    scope: "Group guidance explicitly distinguishing platy and swordtail size, temperature, tank volume, social needs and diet."
+  },
+  {
+    id: "oata-rasboras",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to look after rasboras",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-rasboras/",
+    accessedOn: "2026-12-11",
+    scope: "General rasbora care; explicit caution that tiny Boraras species need protection from larger tankmates."
+  },
+  {
+    id: "oata-barbs",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to look after barbs",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-barbs/",
+    accessedOn: "2026-12-11",
+    scope: "General barb care with tiger barb size and shoaling guidance; individual species may differ."
+  },
+  {
+    id: "oata-unheated-aquarium",
+    publisher: "Ornamental Aquatic Trade Association (OATA)",
+    title: "How to pick and look after fish in unheated aquariums / tanks",
+    url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-pick-and-look-after-fish-in-unheated-aquariums-tanks/",
+    accessedOn: "2026-12-11",
+    scope: "Specific notes for zebra/leopard danios, white clouds, bronze and peppered corydoras, and hillstream loaches."
+  }
+
 ];
 
 const goldfishProfile: FishCareProfile = {
@@ -182,6 +232,141 @@ const goldfish = (id: string, commonName: string, scientificName: string, aliase
   waterType: "freshwater", profileStatus: "partial", profile: goldfishProfile
 });
 
+
+const danioProfile: FishCareProfile = {
+  naturalHabitat: { value: "Danios originate in Asia; the source describes the group rather than the exact collection habitat of each species.", sourceIds: ["oata-danios-whitecloud"] },
+  diet: { value: "Omnivorous; offer a quality flake or granule with small live or frozen foods such as daphnia, small bloodworm or tubifex.", sourceIds: ["oata-danios-whitecloud"] },
+  adultSizeCm: { value: { max: 5, note: "Typical smaller danios; giant danio is a larger exception." }, sourceIds: ["oata-danios-whitecloud"] },
+  temperament: { value: "Very active shoaling fish; their constant movement may stress timid tankmates.", sourceIds: ["oata-danios-whitecloud"] },
+  temperatureC: { value: { min: 17, max: 27, context: "OATA group guidance; verify the exact danio species and stock." }, sourceIds: ["oata-danios-whitecloud"] },
+  ph: { value: { min: 6.5, max: 8 }, sourceIds: ["oata-danios-whitecloud"] },
+  ghDgh: { value: { min: 4, max: 12 }, sourceIds: ["oata-danios-whitecloud"] },
+  khDkh: { value: { min: 3, max: 10 }, sourceIds: ["oata-danios-whitecloud"] },
+  socialNeeds: { value: "Keep in a shoal of at least five; larger groups are generally preferable.", sourceIds: ["oata-danios-whitecloud"] },
+  aquariumSetup: { value: "Provide swimming space, plant or decor cover, moderate current, secure cover and effective filtration.", sourceIds: ["oata-danios-whitecloud"] },
+  unknownFields: ["species-specific wild habitat", "species-specific tank volume", "exact adult size for this species", "fine-grained compatibility"]
+};
+
+const whiteCloudProfile: FishCareProfile = {
+  naturalHabitat: { value: "Asian cooler, faster-flowing streams; the trade population described by OATA is captive-bred.", sourceIds: ["oata-danios-whitecloud"] },
+  diet: { value: "Omnivorous; quality flake or granules plus small live or frozen foods such as daphnia, small bloodworm or tubifex.", sourceIds: ["oata-danios-whitecloud"] },
+  adultSizeCm: { value: { max: 5 }, sourceIds: ["oata-danios-whitecloud"] },
+  temperament: { value: "Active, social shoaling fish.", sourceIds: ["oata-danios-whitecloud"] },
+  temperatureC: { value: { min: 17, max: 23 }, sourceIds: ["oata-danios-whitecloud"] },
+  ph: { value: { min: 6.5, max: 8 }, sourceIds: ["oata-danios-whitecloud"] },
+  ghDgh: { value: { min: 4, max: 12 }, sourceIds: ["oata-danios-whitecloud"] },
+  khDkh: { value: { min: 3, max: 10 }, sourceIds: ["oata-danios-whitecloud"] },
+  minimumTankLitres: { value: { value: 45, context: "OATA guidance for a small shoal of smaller species; provide more space where possible." }, sourceIds: ["oata-danios-whitecloud"] },
+  socialNeeds: { value: "Keep at least five together; too-small groups can become stressed.", sourceIds: ["oata-danios-whitecloud"] },
+  aquariumSetup: { value: "Provide open swimming space, cover, moderate current, high oxygenation and a filter. A heater may not be needed if the room remains within the recommended range.", sourceIds: ["oata-danios-whitecloud"] },
+  cautions: { value: "Do not house with large goldfish: larger goldfish may eat them.", sourceIds: ["oata-danios-whitecloud"] },
+  unknownFields: ["exact lifespan", "sex-specific differences", "fine-grained compatibility"]
+};
+
+const weatherLoachProfile: FishCareProfile = {
+  naturalHabitat: { value: "Occurs in Asia and is associated with ponds or other lower-flow areas, unlike hillstream loaches.", sourceIds: ["oata-hillstream-weather-loaches"] },
+  diet: { value: "Omnivorous; use quality sinking catfish pellets, with small live or frozen foods such as daphnia, bloodworm or tubifex.", sourceIds: ["oata-hillstream-weather-loaches"] },
+  adultSizeCm: { value: { max: 25 }, sourceIds: ["oata-hillstream-weather-loaches"] },
+  temperament: { value: "Generally friendly and suitable with many fish in unheated aquariums when their needs are met.", sourceIds: ["oata-hillstream-weather-loaches"] },
+  temperatureC: { value: { min: 18, max: 24 }, sourceIds: ["oata-hillstream-weather-loaches"] },
+  ph: { value: { min: 6.5, max: 8 }, sourceIds: ["oata-hillstream-weather-loaches"] },
+  ghDgh: { value: { min: 4, max: 12 }, sourceIds: ["oata-hillstream-weather-loaches"] },
+  khDkh: { value: { min: 3, max: 10 }, sourceIds: ["oata-hillstream-weather-loaches"] },
+  minimumTankLitres: { value: { value: 120, context: "OATA recommendation for weather loaches; they grow large and need a group." }, sourceIds: ["oata-hillstream-weather-loaches"] },
+  socialNeeds: { value: "Keep in a small group of at least 3-4.", sourceIds: ["oata-hillstream-weather-loaches"] },
+  aquariumSetup: { value: "Provide plants or other cover, a secure lid, and sand or smooth gravel to protect their skin; use a filter.", sourceIds: ["oata-hillstream-weather-loaches"] },
+  unknownFields: ["exact regional habitat detail", "lifespan for all populations", "fine-grained compatibility"]
+};
+
+const hillstreamLoachProfile: FishCareProfile = {
+  naturalHabitat: { value: "Asian fast-flowing, clear, highly oxygenated rivers and streams.", sourceIds: ["oata-hillstream-weather-loaches"] },
+  diet: { value: "Grazes algae and aquarium biofilm; supplement with sinking catfish pellets, algae wafers, fresh vegetables and live or frozen daphnia, bloodworm or brine shrimp.", sourceIds: ["oata-hillstream-weather-loaches"] },
+  adultSizeCm: { value: { max: 6, note: "OATA describes the hillstream loach group; exact size varies by species." }, sourceIds: ["oata-hillstream-weather-loaches"] },
+  temperatureC: { value: { min: 18, max: 24 }, sourceIds: ["oata-hillstream-weather-loaches"] },
+  ph: { value: { min: 6.5, max: 8 }, sourceIds: ["oata-hillstream-weather-loaches"] },
+  ghDgh: { value: { min: 4, max: 12 }, sourceIds: ["oata-hillstream-weather-loaches"] },
+  khDkh: { value: { min: 3, max: 10 }, sourceIds: ["oata-hillstream-weather-loaches"] },
+  minimumTankLitres: { value: { value: 80, context: "OATA recommendation for a small group of hillstream loaches; specialist layout and strong flow are essential." }, sourceIds: ["oata-hillstream-weather-loaches"] },
+  socialNeeds: { value: "Keep in a small group of at least 3-4.", sourceIds: ["oata-hillstream-weather-loaches"] },
+  aquariumSetup: { value: "Requires a mature specialist aquarium with strong one-directional flow, high oxygenation, large flat smooth stones and established algae/biofilm.", sourceIds: ["oata-hillstream-weather-loaches"] },
+  cautions: { value: "Not a general-purpose algae cleaner. Do not pair with goldfish; their preferred flow and habitat needs conflict.", sourceIds: ["oata-hillstream-weather-loaches"] },
+  unknownFields: ["species-specific parameter refinements", "exact diet proportions", "fine-grained compatibility"]
+};
+
+const platyProfile: FishCareProfile = {
+  naturalHabitat: { value: "North and Central America; most aquarium-trade fish are captive-bred.", sourceIds: ["oata-platies-swordtails"] },
+  diet: { value: "Omnivorous; use quality flake or granules with high algae content, plus small live or frozen foods such as daphnia, bloodworm or tubifex.", sourceIds: ["oata-platies-swordtails"] },
+  adultSizeCm: { value: { min: 6, max: 8 }, sourceIds: ["oata-platies-swordtails"] },
+  temperament: { value: "Generally peaceful and colourful.", sourceIds: ["oata-platies-swordtails"] },
+  temperatureC: { value: { min: 17, max: 27 }, sourceIds: ["oata-platies-swordtails"] },
+  ph: { value: { min: 7, max: 8 }, sourceIds: ["oata-platies-swordtails"] },
+  ghDgh: { value: { min: 4, max: 12 }, sourceIds: ["oata-platies-swordtails"] },
+  khDkh: { value: { min: 3, max: 10 }, sourceIds: ["oata-platies-swordtails"] },
+  minimumTankLitres: { value: { value: 45, context: "OATA recommendation for a small group; larger groups require more volume." }, sourceIds: ["oata-platies-swordtails"] },
+  socialNeeds: { value: "Keep at least three; a ratio of two females per male is suggested to reduce stress.", sourceIds: ["oata-platies-swordtails"] },
+  aquariumSetup: { value: "Use a filter, provide plant or decor cover and swimming space. Platies can tolerate cooler conditions than many tropical fish.", sourceIds: ["oata-platies-swordtails"] },
+  unknownFields: ["wild microhabitat detail", "lifespan", "fine-grained compatibility"]
+};
+
+const swordtailProfile: FishCareProfile = {
+  naturalHabitat: { value: "North and Central America; most aquarium-trade fish are captive-bred.", sourceIds: ["oata-platies-swordtails"] },
+  diet: { value: "Omnivorous; use quality flake or granules with high algae content, plus small live or frozen foods such as daphnia, bloodworm or tubifex.", sourceIds: ["oata-platies-swordtails"] },
+  adultSizeCm: { value: { min: 8, max: 12 }, sourceIds: ["oata-platies-swordtails"] },
+  temperament: { value: "Generally peaceful, though larger swordtails may be boisterous and chase timid tankmates.", sourceIds: ["oata-platies-swordtails"] },
+  temperatureC: { value: { min: 22, max: 27 }, sourceIds: ["oata-platies-swordtails"] },
+  ph: { value: { min: 7, max: 8 }, sourceIds: ["oata-platies-swordtails"] },
+  ghDgh: { value: { min: 4, max: 12 }, sourceIds: ["oata-platies-swordtails"] },
+  khDkh: { value: { min: 3, max: 10 }, sourceIds: ["oata-platies-swordtails"] },
+  minimumTankLitres: { value: { value: 80, context: "OATA recommendation for a small group; larger groups require more volume." }, sourceIds: ["oata-platies-swordtails"] },
+  socialNeeds: { value: "Keep at least three; a ratio of two females per male is suggested to reduce stress.", sourceIds: ["oata-platies-swordtails"] },
+  aquariumSetup: { value: "Use a filter, plant or decor cover, and generous open swimming space.", sourceIds: ["oata-platies-swordtails"] },
+  unknownFields: ["wild microhabitat detail", "lifespan", "fine-grained compatibility"]
+};
+
+const tigerBarbProfile: FishCareProfile = {
+  naturalHabitat: { value: "Barbs originate mainly from Asia; the OATA care sheet gives group-level background rather than a precise tiger barb collection locality.", sourceIds: ["oata-barbs"] },
+  diet: { value: "Omnivorous; quality flake or granules plus small live or frozen foods such as daphnia, small bloodworm or tubifex.", sourceIds: ["oata-barbs"] },
+  adultSizeCm: { value: { max: 8 }, sourceIds: ["oata-barbs"] },
+  temperament: { value: "Active shoaling fish; some barbs are fin nippers and can be semi-aggressive.", sourceIds: ["oata-barbs"] },
+  temperatureC: { value: { min: 20, max: 27, context: "General barb guidance; check tiger barb-specific stock requirements." }, sourceIds: ["oata-barbs"] },
+  ph: { value: { min: 6, max: 7.5 }, sourceIds: ["oata-barbs"] },
+  ghDgh: { value: { min: 4, max: 12 }, sourceIds: ["oata-barbs"] },
+  khDkh: { value: { min: 3, max: 10 }, sourceIds: ["oata-barbs"] },
+  minimumTankLitres: { value: { value: 60, context: "OATA recommendation for a small group of smaller barb species around 8cm." }, sourceIds: ["oata-barbs"] },
+  socialNeeds: { value: "Keep at least five; larger groups can help reduce fin-nipping behaviour.", sourceIds: ["oata-barbs"] },
+  aquariumSetup: { value: "Provide open swimming space, cover, filtration, a lid, water movement and extra aeration.", sourceIds: ["oata-barbs"] },
+  cautions: { value: "Avoid slow, timid or long-finned tankmates; check plant compatibility because some barbs may eat plants.", sourceIds: ["oata-barbs"] },
+  unknownFields: ["species-specific habitat", "fine-grained compatibility", "diet proportions"]
+};
+
+const rasboraProfile: FishCareProfile = {
+  naturalHabitat: { value: "South and Southeast Asia; most aquarium-trade rasboras are captive-bred.", sourceIds: ["oata-rasboras"] },
+  diet: { value: "Omnivorous; quality flake or granules with small live or frozen foods such as daphnia, small bloodworm or tubifex.", sourceIds: ["oata-rasboras"] },
+  adultSizeCm: { value: { max: 5, note: "Most remain small; exact size differs by species." }, sourceIds: ["oata-rasboras"] },
+  temperament: { value: "Generally calm and peaceful; avoid boisterous tankmates.", sourceIds: ["oata-rasboras"] },
+  temperatureC: { value: { min: 22, max: 27, context: "General rasbora group guidance; species-specific needs may differ." }, sourceIds: ["oata-rasboras"] },
+  ph: { value: { min: 6.5, max: 8 }, sourceIds: ["oata-rasboras"] },
+  ghDgh: { value: { min: 4, max: 12 }, sourceIds: ["oata-rasboras"] },
+  khDkh: { value: { min: 3, max: 10 }, sourceIds: ["oata-rasboras"] },
+  minimumTankLitres: { value: { value: 45, context: "OATA recommendation for a shoal of the smallest rasbora species; larger species need at least 60 L." }, sourceIds: ["oata-rasboras"] },
+  socialNeeds: { value: "Keep at least five together; larger shoals are preferable.", sourceIds: ["oata-rasboras"] },
+  aquariumSetup: { value: "Provide plants or other cover, open swimming space, gentle current for smaller species and filtration.", sourceIds: ["oata-rasboras"] },
+  cautions: { value: "Tiny Boraras species must not be housed with fish large enough to eat them; some rasboras need specialist setups.", sourceIds: ["oata-rasboras"] },
+  unknownFields: ["species-specific wild habitat", "exact species-specific parameters", "fine-grained compatibility"]
+};
+
+const bronzeCoryProfile: FishCareProfile = {
+  diet: { value: "Sinking catfish pellets; supplement with small frozen foods such as daphnia, bloodworm or tubifex.", sourceIds: ["oata-unheated-aquarium"] },
+  adultSizeCm: { value: { max: 6 }, sourceIds: ["oata-unheated-aquarium"] },
+  temperatureC: { value: { min: 17, max: 27 }, sourceIds: ["oata-unheated-aquarium"] },
+  ph: { value: { min: 6, max: 8 }, sourceIds: ["oata-unheated-aquarium"] },
+  ghDgh: { value: { min: 4, max: 12 }, sourceIds: ["oata-unheated-aquarium"] },
+  khDkh: { value: { min: 3, max: 10 }, sourceIds: ["oata-unheated-aquarium"] },
+  socialNeeds: { value: "Keep in a group of at least five.", sourceIds: ["oata-unheated-aquarium"] },
+  aquariumSetup: { value: "Use sand or fine gravel to protect sensitive barbels; provide a mature, filtered aquarium.", sourceIds: ["oata-unheated-aquarium"] },
+  unknownFields: ["natural habitat", "minimum tank volume for this exact species", "fine-grained compatibility"]
+};
+
 const fish: FishSpecies[] = [
   {
     id: "betta-splendens", commonName: "Siamese fighting fish (Betta)", scientificName: "Betta splendens",
@@ -213,11 +398,11 @@ const fish: FishSpecies[] = [
   },
   {
     id: "xiphophorus-maculatus", commonName: "Platy", scientificName: "Xiphophorus maculatus",
-    aliases: ["Southern platyfish", "Moon platy"], group: "Livebearers", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Southern platyfish", "Moon platy"], group: "Livebearers", waterType: "freshwater", profileStatus: "partial", profile: platyProfile
   },
   {
     id: "xiphophorus-hellerii", commonName: "Swordtail", scientificName: "Xiphophorus hellerii",
-    aliases: ["Green swordtail"], group: "Livebearers", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Green swordtail"], group: "Livebearers", waterType: "freshwater", profileStatus: "partial", profile: swordtailProfile
   },
   {
     id: "paracheirodon-innesi", commonName: "Neon tetra", scientificName: "Paracheirodon innesi",
@@ -241,7 +426,7 @@ const fish: FishSpecies[] = [
   },
   {
     id: "danio-rerio", commonName: "Zebra danio", scientificName: "Danio rerio",
-    aliases: ["Zebra fish", "Zebrafish"], group: "Danios", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Zebra fish", "Zebrafish"], group: "Danios", waterType: "freshwater", profileStatus: "partial", profile: danioProfile
   },
   {
     id: "danio-margaritatus", commonName: "Celestial pearl danio", scientificName: "Danio margaritatus",
@@ -249,15 +434,15 @@ const fish: FishSpecies[] = [
   },
   {
     id: "trigonostigma-heteromorpha", commonName: "Harlequin rasbora", scientificName: "Trigonostigma heteromorpha",
-    aliases: ["Harlequin"], group: "Rasboras", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Harlequin"], group: "Rasboras", waterType: "freshwater", profileStatus: "partial", profile: rasboraProfile
   },
   {
     id: "boraras-brigittae", commonName: "Chili rasbora", scientificName: "Boraras brigittae",
-    aliases: ["Mosquito rasbora"], group: "Rasboras", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Mosquito rasbora"], group: "Rasboras", waterType: "freshwater", profileStatus: "partial", profile: { ...rasboraProfile, cautions: { value: "This is a tiny Boraras species: do not house with fish large enough to eat it. Confirm exact species-specific needs before stocking.", sourceIds: ["oata-rasboras"] } }
   },
   {
     id: "puntigrus-tetrazona", commonName: "Tiger barb", scientificName: "Puntigrus tetrazona",
-    aliases: ["Sumatra barb"], group: "Barbs", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Sumatra barb"], group: "Barbs", waterType: "freshwater", profileStatus: "partial", profile: tigerBarbProfile
   },
   {
     id: "puntius-titteya", commonName: "Cherry barb", scientificName: "Puntius titteya",
@@ -325,7 +510,7 @@ const fish: FishSpecies[] = [
   },
   {
     id: "tanichthys-albonubes", commonName: "White cloud mountain minnow", scientificName: "Tanichthys albonubes",
-    aliases: ["White cloud minnow"], group: "Goldfish and coldwater", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["White cloud minnow"], group: "Goldfish and coldwater", waterType: "freshwater", profileStatus: "partial", profile: whiteCloudProfile
   },
   {
     id: "melanotaenia-boesemani", commonName: "Boesemani rainbowfish", scientificName: "Melanotaenia boesemani",
@@ -349,7 +534,7 @@ const fish: FishSpecies[] = [
   },
   {
     id: "misgurnus-anguillicaudatus", commonName: "Weather loach", scientificName: "Misgurnus anguillicaudatus",
-    aliases: ["Dojo loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Dojo loach"], group: "Loaches", waterType: "freshwater", profileStatus: "partial", profile: weatherLoachProfile
   },
 
   // Expanded freshwater aquarium species index. Care values stay unset until
@@ -372,14 +557,14 @@ const fish: FishSpecies[] = [
   { id: "boraras-urophthalmoides", commonName: "Exclamation point rasbora", scientificName: "Boraras urophthalmoides", aliases: ["Least rasbora"], group: "Rasboras", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "danio-albolineatus", commonName: "Pearl danio", scientificName: "Danio albolineatus", aliases: ["Pearl zebra danio"], group: "Danios", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "devario-aequipinnatus", commonName: "Giant danio", scientificName: "Devario aequipinnatus", aliases: ["Giant zebra danio"], group: "Danios", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "danio-frankei", commonName: "Leopard danio", scientificName: "Danio frankei", aliases: ["Leopard zebra danio"], group: "Danios", waterType: "freshwater", profileStatus: "needs_review" },
+  { id: "danio-frankei", commonName: "Leopard danio", scientificName: "Danio frankei", aliases: ["Leopard zebra danio"], group: "Danios", waterType: "freshwater", profileStatus: "partial", profile: danioProfile },
   { id: "pethia-nigrofasciata", commonName: "Black ruby barb", scientificName: "Pethia nigrofasciata", aliases: ["Purple-headed barb"], group: "Barbs", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "pethia-conchonius", commonName: "Rosy barb", scientificName: "Pethia conchonius", aliases: ["Red barb"], group: "Barbs", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "pethia-cumingi", commonName: "Gold barb", scientificName: "Pethia cumingii", aliases: ["Cuming's barb"], group: "Barbs", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "sahyadria-denisonii", commonName: "Denison barb", scientificName: "Sahyadria denisonii", aliases: ["Roseline shark", "Red-line torpedo barb"], group: "Barbs", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "dawkinsia-arulius", commonName: "Arulius barb", scientificName: "Dawkinsia arulius", aliases: ["Arulius"], group: "Barbs", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "puntius-sophore", commonName: "Pool barb", scientificName: "Puntius sophore", aliases: ["Spotfin swamp barb"], group: "Barbs", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "corydoras-paleatus", commonName: "Peppered corydoras", scientificName: "Corydoras paleatus", aliases: ["Peppered cory"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review" },
+  { id: "corydoras-paleatus", commonName: "Peppered corydoras", scientificName: "Corydoras paleatus", aliases: ["Peppered cory"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "partial", profile: bronzeCoryProfile },
   { id: "corydoras-sterbai", commonName: "Sterbai corydoras", scientificName: "Corydoras sterbai", aliases: ["Sterbai cory"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "corydoras-julii", commonName: "Julii corydoras", scientificName: "Corydoras julii", aliases: ["Leopard cory"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "corydoras-arcuatus", commonName: "Skunk corydoras", scientificName: "Corydoras arcuatus", aliases: ["Skunk cory"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review" },
@@ -389,7 +574,7 @@ const fish: FishSpecies[] = [
   { id: "chaetostoma-thomsoni", commonName: "Rubber lip pleco", scientificName: "Chaetostoma thomsoni", aliases: ["Rubbernose pleco"], group: "Plecos and suckermouth catfish", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "botia-almorhae", commonName: "Yoyo loach", scientificName: "Botia almorhae", aliases: ["Pakistani loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "botia-striata", commonName: "Zebra loach", scientificName: "Botia striata", aliases: ["Candystripe loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "sewellia-lineolata", commonName: "Reticulated hillstream loach", scientificName: "Sewellia lineolata", aliases: ["Tiger hillstream loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review" },
+  { id: "sewellia-lineolata", commonName: "Reticulated hillstream loach", scientificName: "Sewellia lineolata", aliases: ["Tiger hillstream loach"], group: "Loaches", waterType: "freshwater", profileStatus: "partial", profile: hillstreamLoachProfile },
   { id: "gastromyzon-punctulatus", commonName: "Borneo sucker", scientificName: "Gastromyzon punctulatus", aliases: ["Hillstream loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "trichogaster-lalius", commonName: "Dwarf gourami", scientificName: "Trichogaster lalius", aliases: ["Colisa lalia"], group: "Gouramis", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "trichopsis-pumila", commonName: "Sparkling gourami", scientificName: "Trichopsis pumila", aliases: ["Pygmy gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "needs_review" },
