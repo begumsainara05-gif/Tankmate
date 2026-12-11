@@ -258,6 +258,15 @@ export const fishSources: readonly FishSource[] = [
     url: "https://www.seriouslyfish.com/species/paracheirodon-innesi/",
     accessedOn: "2026-12-12",
     scope: "Species profile: adult standard length, aquarium footprint, temperature, pH, GH, habitat, shoaling, diet and planted low-light setup. Third-party reuse rights remain unapproved."
+  },
+  {
+    id: "seriouslyfish-green-neon",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Paracheirodon simulans — Green Neon Tetra",
+    url: "https://www.seriouslyfish.com/species/paracheirodon-simulans/",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: adult standard length, aquarium footprint, temperature, pH, GH, habitat, shoaling, diet and specialist soft/acidic-water cautions. Third-party reuse rights remain unapproved."
   }
 
 ];
@@ -297,8 +306,8 @@ const guppyProfile: FishCareProfile = {
     sourceIds: ["oata-guppy-molly"]
   },
   adultSizeCm: {
-    value: { max: 5, note: "Traditional guppy; Endler guppy is a different species and smaller." },
-    sourceIds: ["oata-guppy-molly"]
+    value: { max: 6, note: "Maximum standard length reported by the species profile; not total length. Ornamental strains and sexes may differ." },
+    sourceIds: ["seriouslyfish-guppy"]
   },
   temperament: {
     value: "Generally peaceful; avoid fin-nipping tankmates and assess individual size differences.",
@@ -727,6 +736,23 @@ const neonTetraProfile: FishCareProfile = {
   unknownFields: ["KH", "exact lifespan", "strain-specific needs", "disease diagnosis/treatment"]
 };
 
+const greenNeonProfile: FishCareProfile = {
+  naturalHabitat: { value: "Blackwater tributary environments with slow to moderate flow, overhanging vegetation, sandy substrates, roots and leaf litter.", sourceIds: ["seriouslyfish-green-neon"] },
+  adultSizeCm: { value: { max: 2.5, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-green-neon"] },
+  temperament: { value: "Peaceful, but its small size and specialised water needs make it unsuitable for many general community setups.", sourceIds: ["seriouslyfish-green-neon"] },
+  tankZone: { value: "midwater", sourceIds: ["seriouslyfish-green-neon"] },
+  temperatureC: { value: { min: 24, max: 27 }, sourceIds: ["seriouslyfish-green-neon"] },
+  ph: { value: { min: 3, max: 6.5 }, sourceIds: ["seriouslyfish-green-neon"], note: "The broad source range includes very acidic water; do not chase extreme pH values or make rapid adjustments. Stable, species-appropriate water is essential." },
+  ghDgh: { value: { min: 1, max: 8 }, sourceIds: ["seriouslyfish-green-neon"] },
+  minimumTankLitres: { value: { value: 41, context: "Approximate volume derived from the source's recommended 45 × 30 cm base footprint at a nominal 30 cm water height; footprint and group needs matter more than this approximate volume alone." }, sourceIds: ["seriouslyfish-green-neon"] },
+  socialNeeds: { value: "A gregarious shoaling species; the source recommends at least 8–10 specimens.", sourceIds: ["seriouslyfish-green-neon"] },
+  diet: { value: "Omnivorous, taking small invertebrates and other small food items in nature; provide a varied aquarium diet.", sourceIds: ["seriouslyfish-green-neon"] },
+  foodOptions: { value: { prepared: ["Quality small dried food"], frozen: ["Chironomid larvae (bloodworm)", "Mosquito larvae", "Daphnia", "Moina"], live: ["Chironomid larvae (bloodworm)", "Mosquito larvae", "Daphnia", "Moina"], notes: ["Select appropriately small food. Live and frozen foods supplement prepared food."] }, sourceIds: ["seriouslyfish-green-neon"] },
+  aquariumSetup: { value: "Use a mature, stable, well-planted or natural-style aquarium with subdued lighting, cover, roots and leaf litter; avoid sudden changes in water conditions.", sourceIds: ["seriouslyfish-green-neon"] },
+  cautions: { value: "The source describes wild-caught trade fish as potentially sensitive, especially after import, and warns against biologically immature aquariums. Do not use this profile to infer compatibility with larger fish.", sourceIds: ["seriouslyfish-green-neon"] },
+  unknownFields: ["KH", "lifespan", "specific captive-bred line variation", "disease diagnosis/treatment"]
+};
+
 const fish: FishSpecies[] = [
   {
     id: "betta-splendens",
@@ -1004,7 +1030,7 @@ const fish: FishSpecies[] = [
   { id: "hyphessobrycon-rosaceus", commonName: "Rosy tetra", scientificName: "Hyphessobrycon rosaceus", aliases: ["White-finned rosy tetra"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "hyphessobrycon-sweglesi", commonName: "Red phantom tetra", scientificName: "Hyphessobrycon sweglesi", aliases: ["Red phantom"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "hyphessobrycon-elachys", commonName: "Elachys tetra", scientificName: "Hyphessobrycon elachys", aliases: ["Dwarf tetra"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "paracheirodon-simulans", commonName: "Green neon tetra", scientificName: "Paracheirodon simulans", aliases: ["False neon tetra"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review" },
+  { id: "paracheirodon-simulans", commonName: "Green neon tetra", scientificName: "Paracheirodon simulans", aliases: ["False neon tetra"], group: "Tetras", waterType: "freshwater", profileStatus: "partial", profile: greenNeonProfile },
   { id: "hemigrammus-bleheri", commonName: "Rummy-nose tetra", scientificName: "Hemigrammus bleheri", aliases: ["Brilliant rummy-nose tetra"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "hemigrammus-ocellifer", commonName: "Head-and-tail-light tetra", scientificName: "Hemigrammus ocellifer", aliases: ["Beacon tetra"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "moenkhausia-pittieri", commonName: "Diamond tetra", scientificName: "Moenkhausia pittieri", aliases: ["Diamond characin"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review" },
