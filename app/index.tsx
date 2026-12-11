@@ -15,7 +15,7 @@ import { exportTankmateBackup, restoreTankmateBackup } from "@/data/backupReposi
 import { parseTankmateBackup } from "@/domain/backupValidation";
 import { deleteTankmateLocalData } from "@/domain/localDataDeletion";
 import { validateTankDraft } from "@/domain/tankValidation";
-import { validateWaterTest } from "@/domain/measurements";
+import { validateWaterTestForTank } from "@/domain/measurements";
 import { convertTemperature, convertVolume, centimetresToInches, preferredTemperatureUnit, preferredVolumeUnit, type UnitSystem } from "@/domain/unitConversion";
 import { plantReferences } from "@/domain/plantSources";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest, TankType } from "@/domain/types";
@@ -353,7 +353,7 @@ export default function HomeScreen() {
       Alert.alert("Check your readings", "Each measurement must be a valid number. Leave fields blank if you did not test them.");
       return;
     }
-    const issues = validateWaterTest(draft);
+    const issues = validateWaterTestForTank(draft, activeTank.type);
     if (issues.length) {
       Alert.alert("Check your readings", issues[0].message);
       return;
