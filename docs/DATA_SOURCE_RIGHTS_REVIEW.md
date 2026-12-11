@@ -56,3 +56,24 @@ For each source, retain:
 - Continue building the import/review pipeline, but only admit data after taxonomy, husbandry evidence and commercial reuse rights are independently verified.
 - If permission is not granted, replace the source with a suitable openly licensed source or independently authored facts supported by sources whose terms permit the intended use.
 - Have qualified counsel review any uncertain database, copyright or licensing questions before commercial distribution.
+
+## Additional open-data routes reviewed — 12 December 2026
+
+### GBIF-mediated biodiversity records
+
+- GBIF documents three dataset-level licence classes: CC0, CC BY and CC BY-NC. CC0 permits reuse without licence conditions; CC BY permits reuse with attribution; CC BY-NC is restricted to non-commercial use. See https://www.gbif.org/terms and https://www.gbif.org/terms/data-user.
+- GBIF explicitly warns that publishers own or control the underlying records and that GBIF does not guarantee their accuracy. Tankmate must inspect the licence attached to each contributing dataset/record and retain the original publisher attribution.
+- GBIF occurrence/taxonomic records can support identity and provenance workflows. They do not provide aquarium-specific husbandry permission or validate care values such as tank size, temperature, compatibility, diet or water parameters.
+- Multimedia has its own licence field and may be more restrictive than the associated occurrence dataset. Never infer an image licence from the occurrence-record licence; verify the individual media rights. See https://techdocs.gbif.org/en/data-publishing/multimedia-publishing.
+- Decision: GBIF is a candidate for a future taxonomy/provenance adapter only. No GBIF data has been imported or marked approved by this review.
+
+### Wikimedia Commons media
+
+- Wikimedia Commons states that each file has its own licence and attribution requirements. The file description page must be checked individually, and other rights (including trademarks, privacy and personality rights) may still apply. See https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia/en.
+- CC BY, CC BY-SA and public-domain files may be reusable subject to their exact terms. CC BY-SA adaptations may require share-alike licensing, which must be assessed before inclusion in Tankmate.
+- Decision: Commons is a candidate for individually reviewed species imagery only. Do not bulk-download images, hotlink by assumption, or treat Commons hosting as blanket permission. Record creator, file page, licence/version, attribution text, modification status and retrieval date per image.
+
+### Separation of content types
+
+Tankmate must track rights independently for (1) taxonomy/identity metadata, (2) husbandry facts, (3) explanatory prose, (4) photographs/illustrations, and (5) aggregated/database exports. Permission for one category does not grant permission for the others. Open taxonomy data must never be used as a proxy for aquarium-care evidence.
+
