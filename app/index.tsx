@@ -17,7 +17,7 @@ import { deleteTankmateLocalData } from "@/domain/localDataDeletion";
 import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "@/domain/types";
-import { freshwaterPlantCatalog, type PlantPlacement } from "@/domain/plantCatalog";
+import { filterPlantCatalog, freshwaterPlantCatalog, type PlantGroup, type PlantPlacement } from "@/domain/plantCatalog";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks";
 type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC" | "ghDgh" | "khDkh" | "chlorineMgL";
@@ -95,7 +95,7 @@ export default function HomeScreen() {
   const [plantGroup, setPlantGroup] = useState("");
   const [plantPlacement, setPlantPlacement] = useState("");
   const [plantLightLevel, setPlantLightLevel] = useState("");
-  const [plantGroupFilter, setPlantGroupFilter] = useState<"all" | "Rhizome" | "Rosette" | "Stem" | "Moss" | "Carpet">("all");
+  const [plantGroupFilter, setPlantGroupFilter] = useState<"all" | PlantGroup>("all");
   const [beginnerPlantsOnly, setBeginnerPlantsOnly] = useState(false);
   const [plantPlacementFilter, setPlantPlacementFilter] = useState<"all" | PlantPlacement>("all");
   const [backupJson, setBackupJson] = useState("");
@@ -559,6 +559,7 @@ export default function HomeScreen() {
   }, [latest]);
   const pendingTasks = useMemo(() => tasks.filter((task) => !task.completedAt), [tasks]);
   const visibleInventory = useMemo(() => inventory.filter((entry) => inventoryFilter === "all" || entry.kind === inventoryFilter), [inventory, inventoryFilter]);
+  const visiblePlantSuggestions = useMemo(() => filterPlantCatalog(freshwaterPlantCatalog, { group: plantGroupFilter, placement: plantPlacementFilter, beginnerFriendlyOnly: beginnerPlantsOnly }), [plantGroupFilter, plantPlacementFilter, beginnerPlantsOnly]);
   const metricOptions: { key: MetricKey; label: string; unit: string }[] = [
     { key: "ph", label: "pH", unit: "" },
     { key: "ammoniaMgL", label: "Ammonia", unit: "mg/L" },
@@ -762,9 +763,9 @@ export default function HomeScreen() {
                   </ScrollView>
                   <View style={styles.rowBetween}><Text style={styles.fieldLabel}>Plant suggestions</Text><Pressable onPress={() => setBeginnerPlantsOnly((value) => !value)} accessibilityRole="button" accessibilityState={{selected:beginnerPlantsOnly}}><Text style={styles.textLink}>{beginnerPlantsOnly ? "Show all" : "Beginner-friendly"}</Text></Pressable></View>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}>
-                    <View style={styles.metricPicker}>{freshwaterPlantCatalog.filter((plant) => (plantGroupFilter === "all" || plant.group === plantGroupFilter) && (plantPlacementFilter === "all" || plant.placement === plantPlacementFilter) && (!beginnerPlantsOnly || plant.beginnerFriendly)).map((plant) => <Choice key={plant.name} label={plant.name + " · " + plant.lightLevel} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(plant.group); setPlantPlacement(plant.placement); setPlantLightLevel(plant.lightLevel); }}/>)}</View>
+                    <View style={styles.metricPicker}>{visiblePlantSuggestions.map((plant) => <Choice key={plant.name} label={plant.name + " · " + plant.lightLevel} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(plant.group); setPlantPlacement(plant.placement); setPlantLightLevel(plant.lightLevel); }}/>)}</View>
                   </ScrollView>
-                  {beginnerPlantsOnly && !freshwaterPlantCatalog.some((plant) => plant.beginnerFriendly && (plantGroupFilter === "all" || plant.group === plantGroupFilter) && (plantPlacementFilter === "all" || plant.placement === plantPlacementFilter)) && <Text style={styles.helperText}>No beginner-friendly suggestions in this growth group yet. Choose another group or show all plants.</Text>}
+                  {beginnerPlantsOnly && visiblePlantSuggestions.length === 0 && <Text style={styles.helperText}>No beginner-friendly suggestions in this growth group yet. Choose another group or show all plants.</Text>}
                   <Text style={styles.helperText}>Starter suggestions for freshwater tanks. Check the exact plant and your tank conditions before adding it.</Text>
                 </>}
                 <Field label={lifeKind === "plant" ? "Plant name" : "Common fish / livestock name"} value={lifeName} onChangeText={setLifeName} placeholder={lifeKind === "plant" ? "e.g. Java fern" : "e.g. Neon tetra"}/>
