@@ -162,3 +162,11 @@ assert.ok(cherryBarbProfile?.cautions?.value.includes("nip fins"));
 assert.ok(cherryBarbProfile?.unknownFields.includes("species-specific native habitat"));
 assert.ok(fishSources.find((source) => source.id === "oata-tetra-pencilfish")?.url.includes("ornamentalfish.org"));
 assert.ok(fishSources.find((source) => source.id === "oata-barbs")?.url.includes("ornamentalfish.org"));
+
+assert.ok(getFishById("trigonostigma-espei")?.profile?.foodOptions?.note?.includes("Group-level"));
+assert.ok(getFishById("devario-aequipinnatus")?.profile?.foodOptions?.note?.includes("Group-level"));
+assert.ok(getFishById("trichopodus-microlepis")?.profile?.foodOptions?.value.prepared.includes("Quality tropical flakes"));
+assert.ok(getFishById("melanotaenia-splendida")?.profile?.foodOptions?.note?.includes("Group-level"));
+assert.ok(getFishById("aphanius-mento")?.profile?.foodOptions?.value.prepared.includes("Quality flakes"));
+assert.ok(getFishById("trigonostigma-espei")?.profile?.unknownFields.some((field) => field.includes("species-specific adultSizeCm")));
+assert.equal(getFishById("devario-aequipinnatus")?.profile?.adultSizeCm, undefined);
