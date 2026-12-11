@@ -22,6 +22,8 @@ assert.equal(validateTankDraft({ ...tank, setupDate: "2026-02-28" }).length, 0);
 assert.ok(validateWaterTest({ testedAt: "not-a-date", ph: 7 }).some((issue) => issue.field === "testedAt"));
 assert.ok(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ph: 15 }).some((issue) => issue.field === "ph"));
 assert.equal(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ph: 7 }).length, 0);
+assert.equal(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ghDgh: 8, khDkh: 4, chlorineMgL: 0 }).length, 0);
+assert.ok(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", chlorineMgL: -0.1 }).some((issue) => issue.field === "chlorineMgL"));
 
 
 const fixedDate = new Date(2026, 11, 11, 8, 30, 0);
