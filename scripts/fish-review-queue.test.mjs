@@ -61,6 +61,8 @@ try {
   assert.ok(report.fish.sourceReuseStatus.review_required > 0);
   assert.equal(report.plants.sourceReuseStatus.confirmed, 0);
   assert.ok(report.plants.sourceReuseStatus.review_required > 0);
+  assert.equal(report.fish.sourceReuseStatus.confirmed + report.fish.sourceReuseStatus.review_required, report.fish.sourceRecords);
+  assert.equal(report.plants.sourceReuseStatus.confirmed + report.plants.sourceReuseStatus.review_required, report.plants.sourceReferences);
   assert.equal(report.releaseReadiness.allFishSourceRightsConfirmed, false);
   assert.equal(report.releaseReadiness.allPlantSourceRightsConfirmed, false);
   assert.ok(report.plants.fieldEvidenceCoverage.lighting > 0);
