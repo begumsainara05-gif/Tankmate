@@ -15,7 +15,11 @@ const sourceMap = (sources, label) => {
     assert.ok(!ids.has(source.id), `Duplicate ${label} source ID: ${source.id}`);
     ids.add(source.id);
     assert.ok(source.publisher?.trim() && source.title?.trim() && source.scope?.trim(), `${label} source metadata is incomplete: ${source.id}`);
-    assert.ok(/^https:\/\//.test(source.url), `${label} source must use HTTPS: ${source.id}`);
+    assert.ok(typeof source.url === "string" && /^https:\/\//.test(source.url), `${label} source must use HTTPS: ${source.id}`);
+    let parsedUrl;
+    try { parsedUrl = new URL(source.url); } catch { assert.fail(`${label} source URL is malformed: ${source.id}`); }
+    assert.equal(parsedUrl.protocol, "https:", `${label} source protocol must be HTTPS: ${source.id}`);
+    assert.ok(parsedUrl.hostname && !parsedUrl.username && !parsedUrl.password, `${label} source URL must have a hostname and no embedded credentials: ${source.id}`);
     assert.ok(validDate(source.accessedOn), `${label} source has invalid access date: ${source.id}`);
   }
   return ids;
