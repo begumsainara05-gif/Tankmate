@@ -26,7 +26,7 @@ Brand PNGs belong in `assets/icons/` and `assets/splash/`. See the supplied Tank
 Tank profiles; water parameter journal and trends; care tasks; livestock and plant inventory; validated JSON backup export/restore; explicit local-data deletion.
 
 ## Technology
-React Native, Expo SDK 54, TypeScript, Expo Router and AsyncStorage. GitHub Actions runs automated tests, TypeScript, Expo diagnostics and Android bundle export.
+React Native, Expo SDK 54, TypeScript, Expo Router and AsyncStorage. GitHub Actions runs automated tests, TypeScript, Expo configuration checks and catalog integrity reporting. Expo Doctor and Android export run only when the original approved PNG brand pack is present; a green validation run with those assets missing is not an Android build result.
 
 ## Run locally
 Requires Node.js 22 and npm.
@@ -64,7 +64,7 @@ npx eas-cli build --platform android --profile development
 EAS will guide Android signing setup; use EAS-managed credentials. iOS distribution requires an eligible Apple Developer account and Apple signing/provisioning. Never commit passwords, tokens, keystores, certificates, provisioning profiles or `.env` files. Build creation is separate from store submission and release.
 
 ## Limitations and safety
-This is an early local-first MVP, not a production release. Data uses AsyncStorage, is not encrypted by this app, and has no cloud sync. Backups are user-managed. Restore rollback is best-effort, not an atomic transaction. Tankmate is not a fish-health diagnostic or veterinary service.
+This is an early local-first MVP, not a production release. Data uses AsyncStorage, is not encrypted by this app, and has no cloud sync. Backups are user-managed. Restore rollback is best-effort, not an atomic transaction. The original approved brand PNG pack is currently absent from the repository, so the Android export gate is deferred. No signed installable build or physical-device QA has been recorded. Tankmate is not a fish-health diagnostic or veterinary service.
 
 ## License
 No license has been selected; all rights are reserved by the repository owner.
