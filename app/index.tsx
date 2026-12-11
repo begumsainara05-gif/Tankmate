@@ -308,7 +308,7 @@ export default function HomeScreen() {
       else await waterTestRepository.create(test);
       setEditingTestId(null);
       setTestDate(localDateKey());
-      setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setTestNotes("");
+      setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setGh(""); setKh(""); setChlorine(""); setTestNotes("");
       setModal(null);
       await refresh();
       setTab("Journal");
@@ -526,12 +526,11 @@ export default function HomeScreen() {
     ].filter(Boolean);
     const missing = [
       latest.ammoniaMgL === undefined ? "ammonia" : "",
-      latest.nitriteMgL === undefined ? "nitrite" : "",
-      latest.chlorineMgL === undefined ? "chlorine" : ""
+      latest.nitriteMgL === undefined ? "nitrite" : ""
     ].filter(Boolean);
     if (detected.length) return { status: "review" as const, title: "Readings need review", detail: "Your latest log contains a value above zero for " + detected.join(", ") + ". Recheck the test and seek species-specific guidance." };
     if (missing.length) return { status: "incomplete" as const, title: "Water check incomplete", detail: "No value above zero was recorded, but " + missing.join(", ") + " still need to be tested." };
-    return { status: "logged" as const, title: "Key readings logged as zero", detail: "No ammonia, nitrite or chlorine was recorded above zero in the latest test. This is a record, not a guarantee that the tank is safe." };
+    return { status: "logged" as const, title: "Ammonia and nitrite logged as zero", detail: "Neither was recorded above zero in the latest test. This is a record, not a guarantee that the tank is safe; log chlorine separately when tested." };
   }, [latest]);
   const pendingTasks = useMemo(() => tasks.filter((task) => !task.completedAt), [tasks]);
   const metricOptions: { key: MetricKey; label: string; unit: string }[] = [
@@ -620,6 +619,7 @@ export default function HomeScreen() {
                     { label: "Ammonia", value: displayValue(latest?.ammoniaMgL, "mg/L"), icon: "flask-outline" as const },
                     { label: "Nitrite", value: displayValue(latest?.nitriteMgL, "mg/L"), icon: "analytics-outline" as const },
                     { label: "Nitrate", value: displayValue(latest?.nitrateMgL, "mg/L"), icon: "leaf-outline" as const },
+                    { label: "Temperature", value: displayValue(latest?.temperatureC, "°C"), icon: "thermometer-outline" as const },
                     { label: "GH", value: displayValue(latest?.ghDgh, "dGH"), icon: "water-outline" as const },
                     { label: "KH", value: displayValue(latest?.khDkh, "dKH"), icon: "analytics-outline" as const },
                     { label: "Chlorine", value: displayValue(latest?.chlorineMgL, "mg/L"), icon: "flask-outline" as const }
