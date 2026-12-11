@@ -50,9 +50,15 @@ assert.deepEqual(filterPlantCatalog(freshwaterPlantCatalog, { group: "Carpet", p
 assert.equal(filterPlantCatalog(freshwaterPlantCatalog, { beginnerFriendlyOnly: true }).length > 0, true);
 
 
-assert.ok(freshwaterPetFishCatalog.length >= 100);
+assert.ok(freshwaterPetFishCatalog.length >= 160);
 assert.equal(new Set(freshwaterPetFishCatalog.map((fish) => fish.id)).size, freshwaterPetFishCatalog.length);
 assert.equal(new Set(freshwaterPetFishCatalog.map((fish) => fish.scientificName.toLowerCase())).size, freshwaterPetFishCatalog.length);
+assert.ok(freshwaterPetFishCatalog.every((fish) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fish.id)));
+assert.ok(freshwaterPetFishCatalog.every((fish) => ["freshwater", "brackish", "marine", "variable"].includes(fish.waterType)));
+assert.ok(freshwaterPetFishCatalog.every((fish) => fish.aliases.every((alias) => alias.trim().length > 0)));
+assert.ok(searchFishCatalog("ember tetra").some((fish) => fish.id === "hyphessobrycon-amandae"));
+assert.ok(searchFishCatalog("Dario dario").some((fish) => fish.commonName === "Scarlet badis"));
+assert.ok(searchFishCatalog("", "Killifish").every((fish) => fish.group === "Killifish"));
 assert.ok(freshwaterPetFishCatalog.every((fish) => fish.commonName && fish.scientificName && fish.group && fish.waterType));
 assert.ok(freshwaterPetFishCatalog.every((fish) => fish.profileStatus === "needs_review" || fish.profile));
 assert.ok(freshwaterPetFishCatalog.filter((fish) => fish.profile).every((fish) =>
