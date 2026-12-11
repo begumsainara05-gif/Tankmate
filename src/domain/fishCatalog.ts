@@ -231,6 +231,33 @@ export const fishSources: readonly FishSource[] = [
     url: "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-tropical-freshwater-fish/how-to-look-after-freshwater-catfish/",
     accessedOn: "2026-12-12",
     scope: "Group-level freshwater catfish diet variation, water guidance, substrate, shelter, filtration, social needs and predatory-size cautions."
+  },
+  {
+    id: "seriouslyfish-betta-splendens",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Betta splendens — Siamese Fighting Fish",
+    url: "https://www.seriouslyfish.com/species/betta-splendens/",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: adult standard length, aquarium footprint, temperature, pH, GH, habitat, low-flow planted setup, surface access, diet and solitary/territorial behaviour. Third-party reuse rights remain unapproved."
+  },
+  {
+    id: "seriouslyfish-guppy",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Poecilia reticulata — Guppy",
+    url: "https://www.seriouslyfish.com/species/poecilia-reticulata/",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: adult standard length, aquarium footprint, temperature, pH, GH, habitat, water hardness preference and compatibility cautions. Third-party reuse rights remain unapproved."
+  },
+  {
+    id: "seriouslyfish-neon-tetra",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Paracheirodon innesi — Neon Tetra",
+    url: "https://www.seriouslyfish.com/species/paracheirodon-innesi/",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: adult standard length, aquarium footprint, temperature, pH, GH, habitat, shoaling, diet and planted low-light setup. Third-party reuse rights remain unapproved."
   }
 
 ];
@@ -274,36 +301,37 @@ const guppyProfile: FishCareProfile = {
     sourceIds: ["oata-guppy-molly"]
   },
   temperament: {
-    value: "Generally small, colourful and peaceful.",
-    sourceIds: ["oata-guppy-molly"]
+    value: "Generally peaceful; avoid fin-nipping tankmates and assess individual size differences.",
+    sourceIds: ["seriouslyfish-guppy"]
   },
   temperatureC: {
-    value: { min: 20, max: 28 },
-    sourceIds: ["oata-guppy-molly"]
+    value: { min: 17, max: 28 },
+    sourceIds: ["seriouslyfish-guppy"],
+    note: "Species-profile range; keep captive stock stable and avoid rapid swings."
   },
   ph: {
-    value: { min: 7, max: 8 },
-    sourceIds: ["oata-guppy-molly"]
+    value: { min: 7, max: 8.5 },
+    sourceIds: ["seriouslyfish-guppy"]
   },
   ghDgh: {
-    value: { min: 8, max: 18, context: "General hardness (°dH), as stated by OATA." },
-    sourceIds: ["oata-guppy-molly"]
+    value: { min: 8, max: 30, context: "General hardness (°dGH), as stated by the species profile." },
+    sourceIds: ["seriouslyfish-guppy"]
   },
   khDkh: {
     value: { min: 5, max: 15, context: "Carbonate hardness (°dKH), as stated by OATA." },
     sourceIds: ["oata-guppy-molly"]
   },
   minimumTankLitres: {
-    value: { value: 45, context: "OATA suggests at least 45 L for a small group of smaller guppies; tank size must increase with additional groups." },
-    sourceIds: ["oata-guppy-molly"]
+    value: { value: 41, context: "Approximate volume derived from the species profile's 45 × 30 cm recommended base footprint at a nominal 30 cm water height; increase for larger groups and growing populations." },
+    sourceIds: ["seriouslyfish-guppy"]
   },
   socialNeeds: {
-    value: "Keep with companions; OATA suggests at least three, with a ratio of two females per male to reduce stress on females.",
-    sourceIds: ["oata-guppy-molly"]
+    value: "A social livebearer; avoid keeping a lone individual. Several females per male can reduce persistent male attention, but population growth must be planned.",
+    sourceIds: ["oata-guppy-molly", "seriouslyfish-guppy"]
   },
   aquariumSetup: {
-    value: "Use a filter, cover and swimming space; live plants can provide shelter. Maintain stable heated conditions.",
-    sourceIds: ["oata-guppy-molly"]
+    value: "A planted aquarium with floating vegetation is appreciated. Avoid strong currents and maintain stable, moderately hard to hard water.",
+    sourceIds: ["seriouslyfish-guppy"]
   },
   unknownFields: ["tank zone", "lifespan range", "specific disease risks", "fine-grained compatibility"],
   foodOptions: { value: { prepared: ["Quality tropical flakes or small granules with algae content"], frozen: ["Small frozen daphnia", "Small frozen bloodworms", "Frozen tubifex"], live: ["Small live daphnia", "Small live bloodworms", "Live tubifex"], notes: ["Use small food pieces suitable for the fish. Live/frozen foods are additions to the prepared staple, not the only food."] }, sourceIds: ["oata-guppy-molly"] },
@@ -665,18 +693,46 @@ const americanCichlidFoodProfile: FishCareProfile = {
   unknownFields: ["species-specific portions", "adult size", "temperature", "pH", "GH", "KH", "minimum tank volume", "social needs", "fine-grained compatibility"]
 };
 
+const bettaSpeciesProfile: FishCareProfile = {
+  naturalHabitat: { value: "Still or sluggish freshwater habitats in central Thailand, including vegetated rice paddies, swamps, ditches and ponds.", sourceIds: ["seriouslyfish-betta-splendens"] },
+  adultSizeCm: { value: { max: 7, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-betta-splendens"] },
+  temperament: { value: "Territorial; ornamental males are best maintained alone. Do not assume an individual is community-safe because it tolerates tankmates temporarily.", sourceIds: ["seriouslyfish-betta-splendens"] },
+  tankZone: { value: "varies", sourceIds: ["seriouslyfish-betta-splendens"], note: "Uses the water column and must be able to reach the surface." },
+  temperatureC: { value: { min: 22, max: 30 }, sourceIds: ["seriouslyfish-betta-splendens"] },
+  ph: { value: { min: 6, max: 8 }, sourceIds: ["seriouslyfish-betta-splendens"] },
+  ghDgh: { value: { min: 1, max: 15 }, sourceIds: ["seriouslyfish-betta-splendens"] },
+  minimumTankLitres: { value: { value: 41, context: "Approximate volume derived from the source's 45 × 30 cm recommended base footprint at a nominal 30 cm water height; footprint and swimming space matter, so this is not a universal stocking guarantee." }, sourceIds: ["seriouslyfish-betta-splendens"] },
+  socialNeeds: { value: "Default to a single Betta splendens. The source does not recommend it for a standard community aquarium; avoid routine group or mixed-sex stocking assumptions.", sourceIds: ["seriouslyfish-betta-splendens"] },
+  diet: { value: "Predatory/insectivorous tendency; offer a varied, appropriately sized Betta diet rather than relying on plant-based foods.", sourceIds: ["seriouslyfish-betta-splendens"] },
+  foodOptions: { value: { prepared: ["Quality Betta-appropriate dried food"], frozen: ["Daphnia", "Artemia", "Chironomid larvae (bloodworm)"], live: ["Daphnia", "Artemia", "Small insects"], notes: ["Use suitably small portions and avoid overfeeding. These are source-listed options, not a required shopping list."] }, sourceIds: ["seriouslyfish-betta-splendens"] },
+  aquariumSetup: { value: "Use a well-planted, shaded aquarium with surface cover and shelter, gentle water movement, and a secure cover. Leave access to the surface for air breathing.", sourceIds: ["seriouslyfish-betta-splendens"] },
+  cautions: { value: "Avoid strong currents and do not keep in tiny jars or bowls. Do not treat compatibility as guaranteed; the source recommends the species be kept alone in most cases.", sourceIds: ["seriouslyfish-betta-splendens"] },
+  unknownFields: ["KH", "lifespan", "individual strain-specific differences", "health screening protocol"]
+};
+
+const neonTetraProfile: FishCareProfile = {
+  naturalHabitat: { value: "Forest streams and tributaries in the upper Amazon region, commonly with acidic, soft water and leaf litter.", sourceIds: ["seriouslyfish-neon-tetra"] },
+  adultSizeCm: { value: { max: 3, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-neon-tetra"] },
+  temperament: { value: "Generally peaceful and suitable for a carefully planned community with similarly sized, non-predatory fish.", sourceIds: ["seriouslyfish-neon-tetra"] },
+  tankZone: { value: "midwater", sourceIds: ["seriouslyfish-neon-tetra"] },
+  temperatureC: { value: { min: 21, max: 25 }, sourceIds: ["seriouslyfish-neon-tetra"] },
+  ph: { value: { min: 4, max: 7.5 }, sourceIds: ["seriouslyfish-neon-tetra"] },
+  ghDgh: { value: { min: 1, max: 12 }, sourceIds: ["seriouslyfish-neon-tetra"] },
+  minimumTankLitres: { value: { value: 54, context: "Approximate volume derived from the source's recommended 60 × 30 cm aquarium base at a nominal 30 cm water height; use the footprint recommendation and allow more space where possible." }, sourceIds: ["seriouslyfish-neon-tetra"] },
+  socialNeeds: { value: "A shoaling species; the source recommends a group of at least 8–10 specimens.", sourceIds: ["seriouslyfish-neon-tetra"] },
+  diet: { value: "Omnivorous, taking small invertebrates and other small food items in nature; provide a varied aquarium diet.", sourceIds: ["seriouslyfish-neon-tetra"] },
+  foodOptions: { value: { prepared: ["Quality small dried food"], frozen: ["Chironomid larvae (bloodworm)", "Mosquito larvae", "Daphnia", "Moina"], live: ["Chironomid larvae (bloodworm)", "Mosquito larvae", "Daphnia", "Moina"], notes: ["Choose food small enough for the fish. Live and frozen items supplement a quality prepared food."] }, sourceIds: ["seriouslyfish-neon-tetra"] },
+  aquariumSetup: { value: "A planted or natural-style aquarium with subdued lighting, cover, stable water and suitable swimming room is appropriate.", sourceIds: ["seriouslyfish-neon-tetra"] },
+  cautions: { value: "The source notes variable quality in commercially bred stock and recommends careful observation when selecting fish. Do not add to a biologically immature aquarium.", sourceIds: ["seriouslyfish-neon-tetra"] },
+  unknownFields: ["KH", "exact lifespan", "strain-specific needs", "disease diagnosis/treatment"]
+};
+
 const fish: FishSpecies[] = [
   {
     id: "betta-splendens",
     commonName: "Siamese fighting fish (Betta)", scientificName: "Betta splendens",
     aliases: ["Betta", "Siamese fighting fish"], group: "Betta and labyrinth fish",
-    waterType: "freshwater", profileStatus: "partial",
-    profile: {
-      naturalHabitat: { value: "Shallow, slow-moving waters such as pools, streams, roadside ditches and rice paddies in Southeast Asia, often shaded by vegetation.", sourceIds: ["aqueon-betta"] },
-      diet: { value: "Carnivorous; OATA recommends specialist Betta pellets with small live or frozen foods as additions.", sourceIds: ["oata-betta"] },
-      foodOptions: { value: { prepared: ["Specialist Betta pellets"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Use foods sized for the Betta; do not assume generic community flakes are a complete staple."] }, sourceIds: ["oata-betta"] },
-      unknownFields: ["adult size", "aquarium temperature", "pH", "GH", "KH", "minimum tank volume", "social needs", "tank zone", "species-specific compatibility"]
-    }
+    waterType: "freshwater", profileStatus: "partial", profile: bettaSpeciesProfile
   },
   {
     id: "poecilia-reticulata",
@@ -714,9 +770,9 @@ const fish: FishSpecies[] = [
   {
     id: "paracheirodon-innesi",
     commonName: "Neon tetra", scientificName: "Paracheirodon innesi",
-    aliases: ["Neon"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review"
-  },
-  {
+    aliases: ["Neon"], group: "Tetras", waterType: "freshwater",
+    profileStatus: "partial", profile: neonTetraProfile
+  },  {
     id: "paracheirodon-axelrodi",
     commonName: "Cardinal tetra", scientificName: "Paracheirodon axelrodi",
     aliases: ["Cardinal"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review"
