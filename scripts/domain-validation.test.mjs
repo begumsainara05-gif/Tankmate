@@ -170,3 +170,13 @@ assert.ok(getFishById("melanotaenia-splendida")?.profile?.foodOptions?.note?.inc
 assert.ok(getFishById("aphanius-mento")?.profile?.foodOptions?.value.prepared.includes("Quality flakes"));
 assert.ok(getFishById("trigonostigma-espei")?.profile?.unknownFields.some((field) => field.includes("species-specific adultSizeCm")));
 assert.equal(getFishById("devario-aequipinnatus")?.profile?.adultSizeCm, undefined);
+
+const killifishProfile = getFishById("aphanius-mento")?.profile;
+assert.ok(killifishProfile?.naturalHabitat?.value.includes("small pools"));
+assert.ok(killifishProfile?.temperatureC?.note?.includes("Group-level"));
+assert.ok(killifishProfile?.socialNeeds?.value.includes("at least three"));
+const otocinclusProfile = getFishById("otocinclus-affinis")?.profile;
+assert.ok(otocinclusProfile?.foodOptions?.value.prepared.includes("Species-appropriate sinking foods"));
+assert.ok(otocinclusProfile?.diet?.value.includes("herbivorous"));
+assert.ok(otocinclusProfile?.aquariumSetup?.value.includes("sand or fine gravel"));
+assert.ok(fishSources.some((source) => source.id === "oata-freshwater-catfish"));
