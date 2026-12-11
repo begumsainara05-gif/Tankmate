@@ -7,6 +7,9 @@ export type WaterTestInput = {
   nitriteMgL?: number;
   nitrateMgL?: number;
   temperatureC?: number;
+  ghDgh?: number;
+  khDkh?: number;
+  chlorineMgL?: number;
   notes?: string;
 };
 
@@ -20,7 +23,10 @@ const numericFields = [
   "ammoniaMgL",
   "nitriteMgL",
   "nitrateMgL",
-  "temperatureC"
+  "temperatureC",
+  "ghDgh",
+  "khDkh",
+  "chlorineMgL"
 ] as const;
 
 export function validateWaterTest(input: WaterTestInput): ValidationIssue[] {
