@@ -81,7 +81,13 @@ const report = {
     sourceReuseStatus: fishSourcesByReuseStatus,
     unresolvedSourceReferences: unresolvedFishSources
   },
-  openDataGovernance: {\n    registeredSources: openDataSources.length,\n    licenses: openDataSourcesByLicense,\n    commerciallyUsableSourceIds: openDataSourcesCommerciallyUsable,\n    blockedOrConditionalSources: openDataSourcesBlockedOrConditional\n  },\n  plants: {
+  openDataGovernance: {
+    registeredSources: openDataSources.length,
+    licenses: openDataSourcesByLicense,
+    commerciallyUsableSourceIds: openDataSourcesCommerciallyUsable,
+    blockedOrConditionalSources: openDataSourcesBlockedOrConditional
+  },
+  plants: {
     freshwaterEntries: freshwaterPlantCatalog.length,
     reviewStatuses: plantsByReviewStatus,
     sourceLinkedEntries: plantsByReviewStatus.source_linked,
