@@ -15,6 +15,8 @@ export type TankmateBackup = {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+const hasOnlyKeys = (value: Record<string, unknown>, allowed: readonly string[]) =>
+  Object.keys(value).every((key) => allowed.includes(key));
 const isText = (value: unknown, max = 5000): value is string =>
   typeof value === "string" && value.trim().length > 0 && value.length <= max;
 const isOptionalText = (value: unknown, max = 5000) =>
@@ -30,7 +32,7 @@ const uniqueIds = (items: unknown[]) => {
 };
 
 export function isValidTankRecord(value: unknown): value is Tank {
-  if (!isRecord(value)) return false;
+  if (!isRecord(value) || !hasOnlyKeys(value, ["id", "name", "volumeValue", "volumeUnit", "type", "setupDate", "notes", "createdAt", "updatedAt", "archivedAt"])) return false;
   return isText(value.id, 160) && isText(value.name, 60) &&
     isPositiveNumber(value.volumeValue) &&
     (value.volumeUnit === "L" || value.volumeUnit === "US_GAL") &&
@@ -41,7 +43,7 @@ export function isValidTankRecord(value: unknown): value is Tank {
 }
 
 export function isValidWaterTestRecord(value: unknown): value is WaterTest {
-  if (!hasIdAndTank(value)) return false;
+  if (!hasIdAndTank(value) || !hasOnlyKeys(value, ["id", "tankId", "testedAt", "ph", "ammoniaMgL", "nitriteMgL", "nitrateMgL", "temperatureC", "ghDgh", "khDkh", "chlorineMgL", "salinityPpt", "specificGravity", "notes", "createdAt"])) return false;
   const numeric = ["ph", "ammoniaMgL", "nitriteMgL", "nitrateMgL", "temperatureC", "ghDgh", "khDkh", "chlorineMgL", "salinityPpt", "specificGravity"] as const;
   if (!isDate(value.testedAt) || !isDate(value.createdAt) || !isOptionalText(value.notes, 5000)) return false;
   for (const field of numeric) {
@@ -55,14 +57,14 @@ export function isValidWaterTestRecord(value: unknown): value is WaterTest {
 }
 
 export function isValidMaintenanceTaskRecord(value: unknown): value is MaintenanceTask {
-  return hasIdAndTank(value) && isText(value.title, 120) &&
+  return hasIdAndTank(value) && hasOnlyKeys(value, ["id", "tankId", "title", "category", "dueAt", "completedAt", "notes"]) && isText(value.title, 120) &&
     ["water_change", "filter", "fertilizer", "testing", "feeding", "lighting", "plant_trim", "livestock_check", "glass_clean", "substrate_clean", "equipment_check", "other"].includes(String(value.category)) &&
     isDate(value.dueAt) && (value.completedAt === undefined || isDate(value.completedAt)) &&
     isOptionalText(value.notes, 5000);
 }
 
 export function isValidInventoryRecord(value: unknown): value is TankLifeEntry {
-  return hasIdAndTank(value) && (value.kind === "livestock" || value.kind === "plant") &&
+  return hasIdAndTank(value) && hasOnlyKeys(value, ["id", "tankId", "kind", "name", "quantity", "notes", "speciesId", "species", "food", "habitat", "feedingFrequency", "adultSize", "temperament", "tankZone", "waterTemperature", "phRange", "minimumTankVolume", "plantGroup", "placement", "lightLevel", "createdAt"]) && (value.kind === "livestock" || value.kind === "plant") &&
     isText(value.name, 120) && Number.isInteger(value.quantity) &&
     typeof value.quantity === "number" && value.quantity > 0 &&
     isDate(value.createdAt) && isOptionalText(value.notes, 5000) &&
@@ -82,8 +84,9 @@ export function isValidInventoryRecord(value: unknown): value is TankLifeEntry {
  * overwrite a keeper's existing local records.
  */
 export function validateTankmateBackup(input: unknown): TankmateBackup {
-  if (!isRecord(input) || input.format !== "tankmate-local-backup" ||
-      input.schemaVersion !== 1 || !isDate(input.exportedAt) || !isRecord(input.appData)) {
+  if (!isRecord(input) || !hasOnlyKeys(input, ["format", "schemaVersion", "exportedAt", "appData"]) || input.format !== "tankmate-local-backup" ||
+      input.schemaVersion !== 1 || !isDate(input.exportedAt) || !isRecord(input.appData) ||
+      !hasOnlyKeys(input.appData, ["tanks", "waterTests", "careTasks", "inventory"])) {
     throw new Error("This is not a supported Tankmate backup file.");
   }
 
