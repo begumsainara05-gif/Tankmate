@@ -25,6 +25,7 @@ Tankmate is a freshwater and planted-aquarium care journal designed around calm,
 - Filter care tasks by all, open, overdue, or completed status.
 - Export a user-initiated JSON backup of tanks, journal entries, care tasks, and inventory through the native share sheet.
 - Validate and restore a pasted Tankmate JSON backup, with an explicit replacement warning and best-effort rollback if storage writes fail.
+- Permanently delete all four Tankmate-owned local collections after explicit destructive confirmation, with verification that each storage key is absent.
 - Permanently delete all four Tankmate-owned local collections through an explicit destructive confirmation, with post-delete verification.
 
 ## Technology
