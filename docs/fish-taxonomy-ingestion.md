@@ -6,7 +6,9 @@ Build a globally useful index of at least 1,000 accepted ornamental and aquarium
 
 ## Source strategy
 
-1. Use a named Catalogue of Life / ChecklistBank release as a discovery source for candidate fish taxa. Record release name, DOI, dataset key, download date and contributing checklist/source for every record.
+1. Use a named Catalogue of Life / ChecklistBank release as a discovery source for candidate fish taxa. The currently documented release is COL26.11 XR (issued 2026-11-20, DOI 10.48580/dgzzc, ChecklistBank dataset key 317037). Record release name, DOI, dataset key, download date and contributing checklist/source for every record.
+2. Prefer the COL Base Release when the priority is expert-vetted source data; use Extended Release only as a broader discovery pass because it programmatically integrates many additional checklists and can contain unresolved taxonomy differences. The XR release documentation notes that those integrated sources may differ in taxonomic treatment and quality.
+3. COL's site states CC BY 4.0 as its general default unless otherwise indicated, but this does not erase individual contributing-source terms. Verify the actual record's source and license before production redistribution.
 2. Use GBIF taxonomic matching as a secondary name-resolution check, not as a blanket license grant. Preserve match type, accepted usage key, synonym relationship, dataset/source attribution and record license.
 3. Use WoRMS for online marine name verification where useful. Do not bulk redistribute the complete WoRMS database unless written permission covers that use.
 4. Prefer expert-curated fish checklists and national/regional fish lists when their exact license permits commercial reuse. Exclude CC-BY-NC and unknown-license material from the production bundle.
