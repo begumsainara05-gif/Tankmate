@@ -3,7 +3,8 @@
 **Updated:** 2026-12-11  
 **Version:** 1.0.0 · branded local-first MVP  
 **Working branch:** `branding-eas-setup`  
-**Current branch head:** `f09221de092668c1b94e94558a85c1486a510804`
+**Current branch head:** `6a1ebb8cf1cc1ed6b6014eaa6428236da7f65b94`  
+**Branch comparison:** 14 commits ahead of `main`, 0 behind.
 
 ## Completed and verified
 - Dedicated branding-branch CI workflow is in place.
@@ -12,10 +13,11 @@
 - All four automated test suites passed.
 - TypeScript check passed.
 - Expo public configuration validation passed.
-- Both latest branch workflows completed successfully.
+- Both latest code-validation workflows completed successfully.
 - PNG brand-asset preflight checks required paths, PNG signatures, dimensions and transparency-channel requirements.
 - Android export and asset-dependent Expo Doctor checks are intentionally gated until the original approved brand artwork is restored.
 - Signing credentials are excluded from source control.
+- Release checklist and UX visual guidance were reconciled with the verified project state and approved brand palette.
 
 ## Dependency lockfile review
 - Pull request: [#8 — Add reproducible npm dependency lockfile](https://github.com/begumsainara05-gif/Tankmate/pull/8)
@@ -42,4 +44,4 @@ Tank profiles; water-test journal and trends; care tasks; livestock and plant in
 Data is local AsyncStorage only, not encrypted by this app, and has no account/cloud sync. Backup is user-initiated. Restore rollback is best-effort and not atomic. Tankmate does not diagnose fish illness or classify water as universally safe/unsafe.
 
 ## Verification status
-The latest GitHub Actions runs for the working branch both passed: dependency lockfile verification and branding branch validation. This does not yet constitute a complete native Android build or device-release test. No signed build has been produced. Tankmate remains **not production-ready** until all applicable release gates are evidenced and the owner explicitly approves release.
+The latest GitHub Actions code-validation runs completed successfully: dependency lockfile verification and branding branch validation. This does not yet constitute a complete native Android build or device-release test. No signed build has been produced. Tankmate remains **not production-ready** until all applicable release gates are evidenced and the owner explicitly approves release.
