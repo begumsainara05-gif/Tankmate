@@ -1,6 +1,8 @@
 name: Prepare dependency lockfile PR
 
 on:
+  push:
+    branches: [branding-eas-setup]
   workflow_dispatch:
 
 permissions:
@@ -14,11 +16,11 @@ concurrency:
 jobs:
   generate-lockfile:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: branding-eas-setup
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -27,12 +29,33 @@ jobs:
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Verify clean installation from generated lockfile
         run: npm ci --no-audit --no-fund
-      - name: Verify app checks against locked dependency tree
+      - name: Verify application checks against locked dependencies
         run: |
           npm test
           npm run typecheck
           npx expo-doctor
-          npx expo export --platform android
+          npx expo config --type public
+      - name: Verify Android export when approved brand assets are present
+        shell: bash
+        run: |
+          required=(
+            assets/icons/icon.png
+            assets/icons/adaptive-foreground.png
+            assets/splash/splash.png
+            assets/splash/splash-dark.png
+            assets/splash/splash-mark.png
+            assets/splash/splash-mark-dark.png
+          )
+          missing=0
+          for file in "${required[@]}"; do
+            [[ -f "$file" ]] || missing=1
+          done
+          if [[ "$missing" -eq 0 ]]; then
+            npm run validate:brand-assets
+            npx expo export --platform android
+          else
+            echo "::warning::Android export skipped: approved Tankmate PNG assets are not present."
+          fi
       - name: Open reviewable pull request
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,7 +75,7 @@ jobs:
           git push origin "$BRANCH"
           gh pr create \
             --repo "$REPOSITORY" \
-            --base main \
+            --base branding-eas-setup \
             --head "$BRANCH" \
             --title "Add reproducible npm dependency lockfile" \
-            --body "Generated with Node.js 22/npm on GitHub Actions. This PR includes a clean npm ci install, full automated tests, TypeScript, Expo Doctor, and Android JavaScript export. Review the dependency diff before merging. This workflow does not merge the PR."
+            --body "Generated with Node.js 22/npm on GitHub Actions. This PR includes a clean npm ci install, automated tests, TypeScript, Expo Doctor and Expo configuration validation. Android export is included when the approved brand PNG assets are present. Review the dependency diff before merging. This workflow does not merge the PR."

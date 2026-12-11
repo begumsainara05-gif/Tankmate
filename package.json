@@ -9,6 +9,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
+    "validate:brand-assets": "node scripts/brand-assets-preflight.mjs",
     "test:backup": "node --experimental-strip-types scripts/backup-validation.test.mjs",
     "test:domain": "node --experimental-strip-types scripts/domain-validation.test.mjs",
     "test:storage": "node --experimental-strip-types scripts/storage-validation.test.mjs",
