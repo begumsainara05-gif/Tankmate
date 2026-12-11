@@ -1,39 +1,40 @@
-name: Prepare dependency lockfile PR
+name: Dependency lockfile verification
 
 on:
   push:
     branches: [branding-eas-setup]
+  pull_request:
+    branches: [branding-eas-setup]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
-
 concurrency:
-  group: tankmate-lockfile-bootstrap
-  cancel-in-progress: false
+  group: tankmate-lockfile-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  generate-lockfile:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: branding-eas-setup
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Generate lockfile from pinned dependency versions
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Verify clean installation from generated lockfile
+          cache: npm
+      - name: Require committed lockfile
+        run: test -s package-lock.json
+      - name: Clean reproducible install
         run: npm ci --no-audit --no-fund
-      - name: Verify application checks against locked dependencies
-        run: |
-          npm test
-          npm run typecheck
-          npx expo config --type public
-      - name: Verify Expo Doctor and Android export when approved brand assets are present
+      - name: Automated tests
+        run: npm test
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Expo configuration
+        run: npx expo config --type public
+      - name: Expo Doctor and Android export when approved artwork exists
         shell: bash
         run: |
           required=(
@@ -53,28 +54,5 @@ jobs:
             npx expo-doctor
             npx expo export --platform android
           else
-            echo "::warning::Expo Doctor asset-schema check and Android export deferred until approved Tankmate PNG assets are restored."
+            echo "::warning::Expo Doctor asset-schema check and Android export deferred until the original approved PNG assets are restored."
           fi
-      - name: Open reviewable pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          BRANCH="automation/npm-lockfile-${RUN_ID}"
-          git switch -c "$BRANCH"
-          git add package-lock.json
-          if git diff --cached --quiet; then
-            echo "No package-lock.json changes were generated."
-            exit 1
-          fi
-          git commit -m "Add reproducible npm dependency lockfile"
-          git push origin "$BRANCH"
-          gh pr create \
-            --repo "$REPOSITORY" \
-            --base branding-eas-setup \
-            --head "$BRANCH" \
-            --title "Add reproducible npm dependency lockfile" \
-            --body "Generated with Node.js 22/npm on GitHub Actions. This PR includes a clean npm ci install, automated tests, TypeScript and Expo configuration validation. Expo Doctor and Android export run once the original approved brand PNG assets are present. Review the dependency diff before merging. This workflow does not merge the PR."
