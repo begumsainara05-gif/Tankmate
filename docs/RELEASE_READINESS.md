@@ -130,3 +130,12 @@ Tankmate is production-ready only when all release blockers above are either com
 - [x] Catalog coverage reporting now counts explicit field evidence rather than broad substring matches that could overstate coverage.
 - [x] Added care-data regression checks for plant evidence metadata and source-linked identity claims.
 - [ ] Latest plant evidence changes require a fresh green CI run.
+
+
+## Engineering batch — 2026-12-11 (privacy and owner handoff)
+
+- [x] Added a pre-release privacy notice draft based on the current local-first application architecture.
+- [x] Explicitly documented local aquarium records, backup/export responsibilities, deletion behavior, external reference links and current absence of app accounts/cloud sync.
+- [ ] Privacy notice remains a draft: owner contact, effective date, age range/regions, and qualified legal review are required before public distribution.
+- [ ] Re-audit final transitive dependencies, Android manifest, Expo/EAS services and diagnostics before making any final data-collection claims.
+- [ ] No public privacy URL or support contact has been invented.
