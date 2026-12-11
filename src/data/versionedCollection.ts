@@ -3,6 +3,15 @@ export type VersionedCollection<T> = {
   items: T[];
 };
 
+let writeQueue: Promise<void> = Promise.resolve();
+
+/** Serializes local read-modify-write operations and multi-collection restores. */
+export function withStorageLock<T>(operation: () => Promise<T>): Promise<T> {
+  const result = writeQueue.then(operation, operation);
+  writeQueue = result.then(() => undefined, () => undefined);
+  return result;
+}
+
 export type KeyValueStorage = {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
@@ -59,4 +68,22 @@ export async function writeVersionedCollection<T>(
   } catch {
     throw new Error(`Your ${label} could not be saved. Check available device storage and try again.`);
   }
+}
+
+
+/** Serialized read, validation, mutation and write for one local collection. */
+export function updateVersionedCollection<T extends { id: string }>(
+  storage: KeyValueStorage,
+  key: string,
+  expectedVersion: number,
+  isValidItem: (value: unknown) => value is T,
+  label: string,
+  update: (collection: VersionedCollection<T>) => VersionedCollection<T>
+): Promise<void> {
+  return withStorageLock(async () => {
+    const collection = parseVersionedCollection(
+      await storage.getItem(key), expectedVersion, isValidItem, label
+    );
+    await writeVersionedCollection(storage, key, update(collection), label);
+  });
 }
