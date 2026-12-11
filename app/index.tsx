@@ -417,10 +417,14 @@ export default function HomeScreen() {
       [
         { text: "Cancel", style: "cancel" },
         { text: "Delete all data", style: "destructive", onPress: async () => {
+          // Invalidate any in-flight refresh so stale reads cannot repopulate deleted state.
+          ++loadRequestRef.current;
           setSaving(true);
           try {
             await deleteTankmateLocalData(AsyncStorage);
+            activeTankIdRef.current = null;
             setActiveTankId(null);
+            setLoading(false);
             setTanks([]);
             setArchivedTanks([]);
             setTests([]);
