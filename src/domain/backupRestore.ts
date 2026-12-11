@@ -35,6 +35,17 @@ export async function restoreBackupCollections(json: string, storage: BackupStor
 
     try {
       await storage.multiSet(nextValues);
+
+      // AsyncStorage multiSet is not a transaction. Verify every collection before
+      // reporting success so a silent/partial write follows the same rollback path.
+      const writtenValues = await Promise.all(
+        BACKUP_STORAGE_KEYS.map((key) => storage.getItem(key))
+      );
+      const writeVerified = nextValues.every(([key, expected]) => {
+        const index = BACKUP_STORAGE_KEYS.indexOf(key as typeof BACKUP_STORAGE_KEYS[number]);
+        return writtenValues[index] === expected;
+      });
+      if (!writeVerified) throw new Error("Restore write read-back did not match the backup.");
     } catch {
       try {
         const restoreValues: [string, string][] = [];
