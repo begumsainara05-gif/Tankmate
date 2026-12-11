@@ -52,3 +52,10 @@ This verifies the JavaScript bundle and static project checks. It does not verif
 
 ## Product safety
 Tankmate records keeper-entered information. It does not diagnose fish illness or classify water as universally safe/unsafe. It is not a veterinary diagnostic tool.
+
+## Local-data deletion addition (verification pending)
+
+- Added an explicit destructive action under My tanks to permanently remove Tankmate's four documented local collections.
+- The action requires a native confirmation, warns the keeper to export a backup first, runs through the shared storage-operation queue, and checks that the four keys are absent after removal.
+- Added regression coverage for scoped deletion, partial deletion detection, and queue recovery.
+- This is not yet marked verified until the new CI run completes. Device-level storage behavior still requires physical-device testing.
