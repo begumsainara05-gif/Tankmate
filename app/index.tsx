@@ -17,7 +17,7 @@ import { deleteTankmateLocalData } from "@/domain/localDataDeletion";
 import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "@/domain/types";
-import { freshwaterPlantCatalog } from "@/domain/plantCatalog";
+import { freshwaterPlantCatalog, type PlantPlacement } from "@/domain/plantCatalog";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks";
 type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC" | "ghDgh" | "khDkh" | "chlorineMgL";
@@ -95,8 +95,9 @@ export default function HomeScreen() {
   const [plantGroup, setPlantGroup] = useState("");
   const [plantPlacement, setPlantPlacement] = useState("");
   const [plantLightLevel, setPlantLightLevel] = useState("");
-  const [plantGroupFilter, setPlantGroupFilter] = useState<"all" | "Rhizome" | "Rosette" | "Stem" | "Moss" | "Floating" | "Carpet">("all");
+  const [plantGroupFilter, setPlantGroupFilter] = useState<"all" | "Rhizome" | "Rosette" | "Stem" | "Moss" | "Carpet">("all");
   const [beginnerPlantsOnly, setBeginnerPlantsOnly] = useState(false);
+  const [plantPlacementFilter, setPlantPlacementFilter] = useState<"all" | PlantPlacement>("all");
   const [backupJson, setBackupJson] = useState("");
 
   const activeTank = useMemo(
@@ -213,7 +214,7 @@ export default function HomeScreen() {
       setTestDate(localDateKey());
       setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setGh(""); setKh(""); setChlorine(""); setTestNotes("");
     }
-    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setFishAdultSize(""); setFishTemperament(""); setFishTankZone(""); setFishWaterTemperature(""); setFishPhRange(""); setFishMinimumTankVolume(""); setPlantGroup(""); setPlantPlacement(""); setPlantLightLevel(""); setPlantGroupFilter("all"); setBeginnerPlantsOnly(false); }
+    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setFishAdultSize(""); setFishTemperament(""); setFishTankZone(""); setFishWaterTemperature(""); setFishPhRange(""); setFishMinimumTankVolume(""); setPlantGroup(""); setPlantPlacement(""); setPlantLightLevel(""); setPlantGroupFilter("all"); setBeginnerPlantsOnly(false); setPlantPlacementFilter("all"); }
     if (kind === "task") {
       setEditingTaskId(null); setTaskTitle(""); setTaskNotes(""); setTaskCategory("other");
       setTaskDueDate(localDateKey(addLocalDays(new Date(), 1)));
@@ -753,13 +754,17 @@ export default function HomeScreen() {
                 {lifeKind === "plant" && <>
                   <Text style={styles.fieldLabel}>Browse plants by growth type</Text>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}>
-                    <View style={styles.metricPicker}>{(["all","Rhizome","Rosette","Stem","Moss","Floating","Carpet"] as const).map((group) => <Pressable key={group} onPress={() => setPlantGroupFilter(group)} accessibilityRole="button" accessibilityState={{selected:plantGroupFilter === group}} style={[styles.metricChip,plantGroupFilter === group && styles.metricChipActive]}><Text style={[styles.metricChipText,plantGroupFilter === group && styles.metricChipTextActive]}>{group === "all" ? "All types" : group}</Text></Pressable>)}</View>
+                    <View style={styles.metricPicker}>{(["all","Rhizome","Rosette","Stem","Moss","Carpet"] as const).map((group) => <Pressable key={group} onPress={() => setPlantGroupFilter(group)} accessibilityRole="button" accessibilityState={{selected:plantGroupFilter === group}} style={[styles.metricChip,plantGroupFilter === group && styles.metricChipActive]}><Text style={[styles.metricChipText,plantGroupFilter === group && styles.metricChipTextActive]}>{group === "all" ? "All types" : group}</Text></Pressable>)}</View>
+                  </ScrollView>
+                  <Text style={styles.fieldLabel}>Plant placement</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}>
+                    <View style={styles.metricPicker}>{(["all","Foreground","Midground","Background","Floating","Attach to hardscape"] as const).map((placement) => <Pressable key={placement} onPress={() => setPlantPlacementFilter(placement)} accessibilityRole="button" accessibilityState={{selected:plantPlacementFilter === placement}} style={[styles.metricChip,plantPlacementFilter === placement && styles.metricChipActive]}><Text style={[styles.metricChipText,plantPlacementFilter === placement && styles.metricChipTextActive]}>{placement === "all" ? "All placements" : placement}</Text></Pressable>)}</View>
                   </ScrollView>
                   <View style={styles.rowBetween}><Text style={styles.fieldLabel}>Plant suggestions</Text><Pressable onPress={() => setBeginnerPlantsOnly((value) => !value)} accessibilityRole="button" accessibilityState={{selected:beginnerPlantsOnly}}><Text style={styles.textLink}>{beginnerPlantsOnly ? "Show all" : "Beginner-friendly"}</Text></Pressable></View>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}>
-                    <View style={styles.metricPicker}>{freshwaterPlantCatalog.filter((plant) => (plantGroupFilter === "all" || plant.group === plantGroupFilter) && (!beginnerPlantsOnly || plant.beginnerFriendly)).map((plant) => <Choice key={plant.name} label={plant.name + " · " + plant.lightLevel} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(plant.group); setPlantPlacement(plant.placement); setPlantLightLevel(plant.lightLevel); }}/>)}</View>
+                    <View style={styles.metricPicker}>{freshwaterPlantCatalog.filter((plant) => (plantGroupFilter === "all" || plant.group === plantGroupFilter) && (plantPlacementFilter === "all" || plant.placement === plantPlacementFilter) && (!beginnerPlantsOnly || plant.beginnerFriendly)).map((plant) => <Choice key={plant.name} label={plant.name + " · " + plant.lightLevel} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(plant.group); setPlantPlacement(plant.placement); setPlantLightLevel(plant.lightLevel); }}/>)}</View>
                   </ScrollView>
-                  {beginnerPlantsOnly && !freshwaterPlantCatalog.some((plant) => plant.beginnerFriendly && (plantGroupFilter === "all" || plant.group === plantGroupFilter)) && <Text style={styles.helperText}>No beginner-friendly suggestions in this growth group yet. Choose another group or show all plants.</Text>}
+                  {beginnerPlantsOnly && !freshwaterPlantCatalog.some((plant) => plant.beginnerFriendly && (plantGroupFilter === "all" || plant.group === plantGroupFilter) && (plantPlacementFilter === "all" || plant.placement === plantPlacementFilter)) && <Text style={styles.helperText}>No beginner-friendly suggestions in this growth group yet. Choose another group or show all plants.</Text>}
                   <Text style={styles.helperText}>Starter suggestions for freshwater tanks. Check the exact plant and your tank conditions before adding it.</Text>
                 </>}
                 <Field label={lifeKind === "plant" ? "Plant name" : "Common fish / livestock name"} value={lifeName} onChangeText={setLifeName} placeholder={lifeKind === "plant" ? "e.g. Java fern" : "e.g. Neon tetra"}/>
