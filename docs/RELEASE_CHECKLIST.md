@@ -107,3 +107,7 @@ Tankmate must remain marked **not production-ready** until all applicable sectio
 - [x] Dependency-lockfile verification run 48846431504 passed the full automated test command, TypeScript and Expo public configuration for commit `88eeed3c979ca9751b78d5e1a3ed429336b97e9a`; the asset-dependent Android export remained deferred.
 - [ ] The new high-severity npm audit gate has not yet completed a CI run.
 - [ ] The reproducible lockfile PR #8 remains open for owner review; it has not been merged into this working branch.
+
+## Owner scope decision — 2026-12-11
+
+The project owner has explicitly accepted the original approved branding asset restoration and authenticated Android EAS signing as final-stage tasks. They are deferred while core app engineering, data integrity, privacy/security review, automated QA and release preparation continue. Do not generate substitute branding, configure signing, publish, or distribute a build without the required owner assets/credentials and explicit release approval. Both tasks remain mandatory before a signed production release.
