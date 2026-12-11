@@ -27,6 +27,25 @@ const validBackup = () => ({
 });
 
 assert.equal(validateTankmateBackup(validBackup()).appData.tanks.length, 1);
+const unknownRootField = validBackup();
+unknownRootField.remoteSyncToken = "must-not-be-imported";
+assert.throws(() => validateTankmateBackup(unknownRootField), /not a supported Tankmate backup/i);
+const unknownCollectionField = validBackup();
+unknownCollectionField.appData.untrustedCollection = [];
+assert.throws(() => validateTankmateBackup(unknownCollectionField), /not a supported Tankmate backup/i);
+const unknownTankField = validBackup();
+unknownTankField.appData.tanks[0].adminOverride = true;
+assert.throws(() => validateTankmateBackup(unknownTankField), /invalid or incomplete/i);
+const unknownWaterTestField = validBackup();
+unknownWaterTestField.appData.waterTests[0].rawHtml = "<script>";
+assert.throws(() => validateTankmateBackup(unknownWaterTestField), /invalid or incomplete/i);
+const unknownTaskField = validBackup();
+unknownTaskField.appData.careTasks[0].externalCommand = "unexpected";
+assert.throws(() => validateTankmateBackup(unknownTaskField), /invalid or incomplete/i);
+const unknownInventoryField = validBackup();
+unknownInventoryField.appData.inventory[0].sourceOverride = "untrusted";
+assert.throws(() => validateTankmateBackup(unknownInventoryField), /invalid or incomplete/i);
+
 const marineBackup = validBackup();
 marineBackup.appData.tanks[0].type = "marine";
 marineBackup.appData.waterTests[0].salinityPpt = 35;
