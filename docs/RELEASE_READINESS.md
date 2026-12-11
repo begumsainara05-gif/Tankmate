@@ -23,7 +23,9 @@ This document is the release gate for the current Expo application. A checked it
 - [x] Plant catalog separates source-linked entries from entries needing review.
 - [x] Taxonomy review queue does not automatically import candidates into the production catalog.
 - [x] Catalog coverage report measures uniqueness and source-reference integrity.
-- [x] CI workflows are configured for validation, tests, TypeScript and Expo checks.
+- [x] CI workflows are configured for validation, tests, TypeScript, Expo configuration and catalog integrity reporting.
+- [x] Latest validation commit `f0c4f9f0f1108934ca5698c63f11051b5b363f4f` passed its validation and lockfile checks.
+- [ ] Android export is still unverified: the original approved PNG brand assets are absent, so the workflow intentionally defers Expo Doctor and Android export.
 
 ## Release blockers
 ### Build and device verification
