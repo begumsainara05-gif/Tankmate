@@ -31,11 +31,14 @@ try {
   const invalidCases = [
     ["duplicate source IDs", (doc) => doc.sources.push({ ...doc.sources[0] })],
     ["non-HTTPS source", (doc) => { doc.sources[0].url = "http://example.org/taxonomy"; }],
+    ["malformed HTTPS URL", (doc) => { doc.sources[0].url = "https://"; }],
+    ["taxonomy source with unrelated scope", (doc) => { doc.sources[0].scope = "aquarium decoration photography"; }],
     ["unlicensed source", (doc) => { doc.sources[0].license = "CC-BY-NC-4.0"; }],
     ["unknown taxonomy source", (doc) => { doc.species[0].taxonomySourceId = "missing"; }],
     ["non-accepted taxon", (doc) => { doc.species[0].taxonomyStatus = "synonym"; }],
     ["food source with wrong scope", (doc) => { doc.sources[1].scope = "taxonomy only"; }],
     ["empty food evidence", (doc) => { doc.species[0].foodOptions.sourceIds = []; }],
+    ["food guide with no actual food items", (doc) => { doc.species[0].foodOptions.prepared = []; doc.species[0].foodOptions.frozen = []; }],
     ["duplicate scientific name", (doc) => { doc.species.push({ ...doc.species[0], id: "danio-rerio-duplicate" }); }]
   ];
   for (const [label, mutate] of invalidCases) {
