@@ -13,7 +13,10 @@ export type FishGroup =
   | "Goldfish and coldwater"
   | "Rainbowfish"
   | "Killifish"
-  | "Other freshwater";
+  | "Other freshwater"
+  | "Brackish fish"
+  | "Marine community fish"
+  | "Marine reef fish";
 
 export type FishWaterType = "freshwater" | "brackish" | "marine" | "variable";
 export type FishProfileStatus = "verified" | "partial" | "needs_review";
@@ -185,7 +188,7 @@ const goldfishProfile: FishCareProfile = {
     value: "Adult size, waste output and temperature needs vary by goldfish form. Do not treat all goldfish varieties as identical.",
     sourceIds: ["aqueon-goldfish"]
   },
-  unknownFields: ["exact adult size by variety", "species/form-specific temperature range", "pH range", "GH", "KH", "minimum aquarium volume by variety", "group size"]
+  unknownFields: ["exact adult size by variety", "species/form-specific temperature range", "pH range", "GH", "KH", "minimum aquarium volume by variety", "group size"],
   foodOptions: { value: { prepared: ["Goldfish-specific prepared food"], frozen: [], live: [], notes: ["Exact market food choices and portions still need a dedicated goldfish feeding source; do not use this broad diet note as a shopping prescription."] }, sourceIds: ["aqueon-goldfish"] },
 };
 
@@ -234,7 +237,7 @@ const guppyProfile: FishCareProfile = {
     value: "Use a filter, cover and swimming space; live plants can provide shelter. Maintain stable heated conditions.",
     sourceIds: ["oata-guppy-molly"]
   },
-  unknownFields: ["tank zone", "lifespan range", "specific disease risks", "fine-grained compatibility"]
+  unknownFields: ["tank zone", "lifespan range", "specific disease risks", "fine-grained compatibility"],
   foodOptions: { value: { prepared: ["Quality tropical flakes or small granules with algae content"], frozen: ["Small frozen daphnia", "Small frozen bloodworms", "Frozen tubifex"], live: ["Small live daphnia", "Small live bloodworms", "Live tubifex"], notes: ["Use small food pieces suitable for the fish. Live/frozen foods are additions to the prepared staple, not the only food."] }, sourceIds: ["oata-guppy-molly"] },
 };
 
@@ -255,7 +258,7 @@ const danioProfile: FishCareProfile = {
   khDkh: { value: { min: 3, max: 10 }, sourceIds: ["oata-danios-whitecloud"] },
   socialNeeds: { value: "Keep in a shoal of at least five; larger groups are generally preferable.", sourceIds: ["oata-danios-whitecloud"] },
   aquariumSetup: { value: "Provide swimming space, plant or decor cover, moderate current, secure cover and effective filtration.", sourceIds: ["oata-danios-whitecloud"] },
-  unknownFields: ["species-specific wild habitat", "species-specific tank volume", "exact adult size for this species", "fine-grained compatibility"]
+  unknownFields: ["species-specific wild habitat", "species-specific tank volume", "exact adult size for this species", "fine-grained compatibility"],
   foodOptions: { value: { prepared: ["Quality tropical flakes", "Small granules"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Choose pieces the fish can swallow; live/frozen foods supplement the prepared staple."] }, sourceIds: ["oata-danios-whitecloud"] },
 };
 
@@ -272,7 +275,7 @@ const whiteCloudProfile: FishCareProfile = {
   socialNeeds: { value: "Keep at least five together; too-small groups can become stressed.", sourceIds: ["oata-danios-whitecloud"] },
   aquariumSetup: { value: "Provide open swimming space, cover, moderate current, high oxygenation and a filter. A heater may not be needed if the room remains within the recommended range.", sourceIds: ["oata-danios-whitecloud"] },
   cautions: { value: "Do not house with large goldfish: larger goldfish may eat them.", sourceIds: ["oata-danios-whitecloud"] },
-  unknownFields: ["exact lifespan", "sex-specific differences", "fine-grained compatibility"]
+  unknownFields: ["exact lifespan", "sex-specific differences", "fine-grained compatibility"],
   foodOptions: { value: { prepared: ["Quality flakes", "Small granules"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Use small pieces appropriate to this small species; live/frozen foods supplement the prepared staple."] }, sourceIds: ["oata-danios-whitecloud"] },
 };
 
@@ -288,7 +291,7 @@ const weatherLoachProfile: FishCareProfile = {
   minimumTankLitres: { value: { value: 120, context: "OATA recommendation for weather loaches; they grow large and need a group." }, sourceIds: ["oata-hillstream-weather-loaches"] },
   socialNeeds: { value: "Keep in a small group of at least 3-4.", sourceIds: ["oata-hillstream-weather-loaches"] },
   aquariumSetup: { value: "Provide plants or other cover, a secure lid, and sand or smooth gravel to protect their skin; use a filter.", sourceIds: ["oata-hillstream-weather-loaches"] },
-  unknownFields: ["exact regional habitat detail", "lifespan for all populations", "fine-grained compatibility"]
+  unknownFields: ["exact regional habitat detail", "lifespan for all populations", "fine-grained compatibility"],
   foodOptions: { value: { prepared: ["Sinking catfish pellets"], frozen: ["Daphnia", "Bloodworms", "Tubifex"], live: ["Daphnia", "Bloodworms", "Tubifex"], notes: ["Use sinking foods so bottom-feeding fish can reach them; remove uneaten food to protect water quality."] }, sourceIds: ["oata-hillstream-weather-loaches"] },
 };
 
@@ -304,7 +307,7 @@ const hillstreamLoachProfile: FishCareProfile = {
   socialNeeds: { value: "Keep in a small group of at least 3-4.", sourceIds: ["oata-hillstream-weather-loaches"] },
   aquariumSetup: { value: "Requires a mature specialist aquarium with strong one-directional flow, high oxygenation, large flat smooth stones and established algae/biofilm.", sourceIds: ["oata-hillstream-weather-loaches"] },
   cautions: { value: "Not a general-purpose algae cleaner. Do not pair with goldfish; their preferred flow and habitat needs conflict.", sourceIds: ["oata-hillstream-weather-loaches"] },
-  unknownFields: ["species-specific parameter refinements", "exact diet proportions", "fine-grained compatibility"]
+  unknownFields: ["species-specific parameter refinements", "exact diet proportions", "fine-grained compatibility"],
   foodOptions: { value: { prepared: ["Sinking catfish pellets", "Algae wafers"], frozen: ["Daphnia", "Bloodworms", "Brine shrimp"], live: ["Daphnia", "Bloodworms", "Brine shrimp"], plantFoods: ["Suitable fresh vegetables"], notes: ["This species also needs a mature tank with natural algae/biofilm to graze; do not rely on it as a tank cleaner."] }, sourceIds: ["oata-hillstream-weather-loaches"] },
 };
 
@@ -320,7 +323,7 @@ const platyProfile: FishCareProfile = {
   minimumTankLitres: { value: { value: 45, context: "OATA recommendation for a small group; larger groups require more volume." }, sourceIds: ["oata-platies-swordtails"] },
   socialNeeds: { value: "Keep at least three; a ratio of two females per male is suggested to reduce stress.", sourceIds: ["oata-platies-swordtails"] },
   aquariumSetup: { value: "Use a filter, provide plant or decor cover and swimming space. Platies can tolerate cooler conditions than many tropical fish.", sourceIds: ["oata-platies-swordtails"] },
-  unknownFields: ["wild microhabitat detail", "lifespan", "fine-grained compatibility"]
+  unknownFields: ["wild microhabitat detail", "lifespan", "fine-grained compatibility"],
   foodOptions: { value: { prepared: ["Quality flakes or granules with higher algae content"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Live/frozen foods are additions to the prepared staple."] }, sourceIds: ["oata-platies-swordtails"] },
 };
 
@@ -353,7 +356,7 @@ const tigerBarbProfile: FishCareProfile = {
   socialNeeds: { value: "Keep at least five; larger groups can help reduce fin-nipping behaviour.", sourceIds: ["oata-barbs"] },
   aquariumSetup: { value: "Provide open swimming space, cover, filtration, a lid, water movement and extra aeration.", sourceIds: ["oata-barbs"] },
   cautions: { value: "Avoid slow, timid or long-finned tankmates; check plant compatibility because some barbs may eat plants.", sourceIds: ["oata-barbs"] },
-  unknownFields: ["species-specific habitat", "fine-grained compatibility", "diet proportions"]
+  unknownFields: ["species-specific habitat", "fine-grained compatibility", "diet proportions"],
   foodOptions: { value: { prepared: ["Quality tropical flakes", "Small granules"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Live/frozen foods supplement the prepared staple."] }, sourceIds: ["oata-barbs"] },
 };
 
@@ -370,7 +373,7 @@ const rasboraProfile: FishCareProfile = {
   socialNeeds: { value: "Keep at least five together; larger shoals are preferable.", sourceIds: ["oata-rasboras"] },
   aquariumSetup: { value: "Provide plants or other cover, open swimming space, gentle current for smaller species and filtration.", sourceIds: ["oata-rasboras"] },
   cautions: { value: "Tiny Boraras species must not be housed with fish large enough to eat them; some rasboras need specialist setups.", sourceIds: ["oata-rasboras"] },
-  unknownFields: ["species-specific wild habitat", "exact species-specific parameters", "fine-grained compatibility"]
+  unknownFields: ["species-specific wild habitat", "exact species-specific parameters", "fine-grained compatibility"],
   foodOptions: { value: { prepared: ["Quality flakes", "Small granules"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["For tiny Boraras species, select suitably tiny food particles; live/frozen foods supplement the prepared staple."] }, sourceIds: ["oata-rasboras"] },
 };
 
@@ -383,7 +386,7 @@ const bronzeCoryProfile: FishCareProfile = {
   khDkh: { value: { min: 3, max: 10 }, sourceIds: ["oata-unheated-aquarium"] },
   socialNeeds: { value: "Keep in a group of at least five.", sourceIds: ["oata-unheated-aquarium"] },
   aquariumSetup: { value: "Use sand or fine gravel to protect sensitive barbels; provide a mature, filtered aquarium.", sourceIds: ["oata-unheated-aquarium"] },
-  unknownFields: ["natural habitat", "minimum tank volume for this exact species", "fine-grained compatibility"]
+  unknownFields: ["natural habitat", "minimum tank volume for this exact species", "fine-grained compatibility"],
   foodOptions: { value: { prepared: ["Sinking catfish pellets"], frozen: ["Daphnia", "Bloodworms", "Tubifex"], live: [], notes: ["Provide sinking food rather than assuming leftovers from other fish are enough."] }, sourceIds: ["oata-unheated-aquarium"] },
 };
 
@@ -688,13 +691,39 @@ const fish: FishSpecies[] = [
   { id: "polypterus-senegalus", commonName: "Senegal bichir", scientificName: "Polypterus senegalus", aliases: ["Dinosaur bichir"], group: "Other freshwater", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "polypterus-delhezi", commonName: "Delhezi bichir", scientificName: "Polypterus delhezi", aliases: ["Armoured bichir"], group: "Other freshwater", waterType: "freshwater", profileStatus: "needs_review" },
 
+  // Brackish-water identities are searchable, but remain care-review-only until
+  // species-specific salinity, diet, adult size and habitat facts are sourced.
+  { id: "scatophagus-argus", commonName: "Spotted scat", scientificName: "Scatophagus argus", aliases: ["Argus fish"], group: "Brackish fish", waterType: "brackish", profileStatus: "needs_review" },
+  { id: "monodactylus-argenteus", commonName: "Silver moony", scientificName: "Monodactylus argenteus", aliases: ["Silver moonyfish"], group: "Brackish fish", waterType: "brackish", profileStatus: "needs_review" },
+  { id: "toxotes-jaculatrix", commonName: "Banded archerfish", scientificName: "Toxotes jaculatrix", aliases: ["Archer fish"], group: "Brackish fish", waterType: "brackish", profileStatus: "needs_review" },
+  { id: "brachygobius-xanthozona", commonName: "Bumblebee goby", scientificName: "Brachygobius xanthozona", aliases: ["Golden-banded goby"], group: "Brackish fish", waterType: "brackish", profileStatus: "needs_review" },
+  { id: "stigmatogobius-sadanundio", commonName: "Knight goby", scientificName: "Stigmatogobius sadanundio", aliases: ["Sadanundio goby"], group: "Brackish fish", waterType: "brackish", profileStatus: "needs_review" },
+  { id: "anableps-anableps", commonName: "Four-eyed fish", scientificName: "Anableps anableps", aliases: ["Largescale foureyes"], group: "Brackish fish", waterType: "brackish", profileStatus: "needs_review" },
+  { id: "periophthalmus-barbarus", commonName: "Atlantic mudskipper", scientificName: "Periophthalmus barbarus", aliases: ["Mudskipper"], group: "Brackish fish", waterType: "brackish", profileStatus: "needs_review" },
+  // Marine identities are intentionally not given generic food or reef-safety claims.
+  { id: "amphiprion-ocellaris", commonName: "Ocellaris clownfish", scientificName: "Amphiprion ocellaris", aliases: ["False percula clownfish", "Common clownfish"], group: "Marine community fish", waterType: "marine", profileStatus: "needs_review" },
+  { id: "amphiprion-percula", commonName: "Orange clownfish", scientificName: "Amphiprion percula", aliases: ["True percula clownfish"], group: "Marine community fish", waterType: "marine", profileStatus: "needs_review" },
+  { id: "chromis-viridis", commonName: "Blue-green chromis", scientificName: "Chromis viridis", aliases: ["Blue green damselfish"], group: "Marine community fish", waterType: "marine", profileStatus: "needs_review" },
+  { id: "pterapogon-kauderni", commonName: "Banggai cardinalfish", scientificName: "Pterapogon kauderni", aliases: ["Kaudern's cardinalfish"], group: "Marine community fish", waterType: "marine", profileStatus: "needs_review" },
+  { id: "gramma-loreto", commonName: "Royal gramma", scientificName: "Gramma loreto", aliases: ["Fairy basslet"], group: "Marine community fish", waterType: "marine", profileStatus: "needs_review" },
+  { id: "gobiodon-okinawae", commonName: "Yellow clown goby", scientificName: "Gobiodon okinawae", aliases: ["Yellow coral goby"], group: "Marine reef fish", waterType: "marine", profileStatus: "needs_review" },
+  { id: "nemateleotris-magnifica", commonName: "Firefish goby", scientificName: "Nemateleotris magnifica", aliases: ["Fire dartfish"], group: "Marine community fish", waterType: "marine", profileStatus: "needs_review" },
+  { id: "pseudochromis-fridmani", commonName: "Orchid dottyback", scientificName: "Pseudochromis fridmani", aliases: ["Fridman's dottyback"], group: "Marine community fish", waterType: "marine", profileStatus: "needs_review" },
+  { id: "ecsenius-bicolor", commonName: "Bicolor blenny", scientificName: "Ecsenius bicolor", aliases: ["Two-colour blenny"], group: "Marine reef fish", waterType: "marine", profileStatus: "needs_review" },
+  { id: "zebrasoma-flavescens", commonName: "Yellow tang", scientificName: "Zebrasoma flavescens", aliases: ["Yellow surgeonfish"], group: "Marine reef fish", waterType: "marine", profileStatus: "needs_review" },
+  { id: "paracanthurus-hepatus", commonName: "Blue tang", scientificName: "Paracanthurus hepatus", aliases: ["Palette surgeonfish", "Regal tang"], group: "Marine reef fish", waterType: "marine", profileStatus: "needs_review" },
+  { id: "synchiropus-splendidus", commonName: "Mandarin dragonet", scientificName: "Synchiropus splendidus", aliases: ["Mandarin fish"], group: "Marine reef fish", waterType: "marine", profileStatus: "needs_review" },
+
 ];
 
-export const freshwaterPetFishCatalog: readonly FishSpecies[] = fish;
+export const petFishCatalog: readonly FishSpecies[] = fish;
+/** Backwards-compatible alias; this index now includes freshwater, brackish and marine fish. */
+export const freshwaterPetFishCatalog: readonly FishSpecies[] = petFishCatalog;
+export const FISH_CATALOG_TARGET = 1000;
 
 export function searchFishCatalog(query: string, group?: FishGroup | "all"): FishSpecies[] {
   const normalized = query.trim().toLocaleLowerCase();
-  return freshwaterPetFishCatalog.filter((entry) =>
+  return petFishCatalog.filter((entry) =>
     (group === undefined || group === "all" || entry.group === group) &&
     (!normalized || [
       entry.commonName, entry.scientificName, ...entry.aliases, ...(entry.forms ?? []), entry.group
@@ -703,13 +732,14 @@ export function searchFishCatalog(query: string, group?: FishGroup | "all"): Fis
 }
 
 export function getFishById(speciesId: string): FishSpecies | undefined {
-  return freshwaterPetFishCatalog.find((entry) => entry.id === speciesId);
+  return petFishCatalog.find((entry) => entry.id === speciesId);
 }
 
-/** Current app tank types are freshwater and planted freshwater; do not suggest brackish, marine or variable-water species as routine matches. */
+/** Exact water-type matching is intentionally conservative. Variable-water species require keeper review and are not routine suggestions. */
 export function filterFishForCurrentTankType(
   results: readonly FishSpecies[],
-  tankType: "freshwater" | "planted"
+  tankType: "freshwater" | "planted" | "brackish" | "marine"
 ): FishSpecies[] {
-  return results.filter((entry) => (tankType === "freshwater" || tankType === "planted") && entry.waterType === "freshwater");
+  const target = tankType === "planted" ? "freshwater" : tankType;
+  return results.filter((entry) => entry.waterType === target);
 }
