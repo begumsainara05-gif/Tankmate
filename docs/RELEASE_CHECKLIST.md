@@ -5,8 +5,8 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 ## 1. Reproducible source and CI
 
 - [ ] Review and merge the generated dependency lockfile PR into `branding-eas-setup` after owner approval.
-- [x] Verify a clean `npm ci` install, all four automated test suites, TypeScript, and Expo public configuration validation in GitHub Actions (lockfile workflow run 48723954875).
-- [x] Verify the branding branch validation workflow completed successfully (run 48723954863).
+- [x] Verify dependency installation, all automated test suites, TypeScript, fish import schema checks, Expo public configuration, and catalog source-integrity reporting in GitHub Actions (branding validation run 48827777218; commit `f0c4f9f0f1108934ca5698c63f11051b5b363f4f`).
+- [x] Verify the branding branch validation workflow completed successfully (run 48827777218).
 - [ ] Restore the approved brand assets, then run the asset preflight, Expo Doctor, and Android export gates.
 - [ ] Run/review CodeQL for the release candidate branch or target PR; the existing CodeQL workflow currently targets `main`.
 - [ ] Review Dependabot pull requests manually; coordinate Expo SDK, React Native, and native-module upgrades rather than merging them blindly.
@@ -63,7 +63,7 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 
 ## Current known blockers
 
-- Dependency lockfile exists on the automation PR branch and passed `npm ci`, tests, TypeScript and Expo config checks; PR #8 is still open and has not been merged into the working branch.
+- Latest branding validation run 48827777218 passed dependency installation, automated tests, TypeScript, fish import schema validation, Expo public configuration and the catalog integrity report. The workflow's asset-dependent Expo Doctor and Android export gate is deferred because the original approved PNG assets are absent.
 - Original approved brand PNG assets are not currently present in the repository. Expo Doctor's asset-dependent check and Android export are therefore deferred; no replacement artwork is authorized.
 - EAS account linking and managed Android signing are not configured; no signed APK/AAB/IPA has been produced.
 - No physical-device QA evidence is recorded.
