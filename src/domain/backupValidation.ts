@@ -42,7 +42,7 @@ export function isValidTankRecord(value: unknown): value is Tank {
 
 export function isValidWaterTestRecord(value: unknown): value is WaterTest {
   if (!hasIdAndTank(value)) return false;
-  const numeric = ["ph", "ammoniaMgL", "nitriteMgL", "nitrateMgL", "temperatureC"] as const;
+  const numeric = ["ph", "ammoniaMgL", "nitriteMgL", "nitrateMgL", "temperatureC", "ghDgh", "khDkh", "chlorineMgL"] as const;
   if (!isDate(value.testedAt) || !isDate(value.createdAt) || !isOptionalText(value.notes, 5000)) return false;
   for (const field of numeric) {
     const number = value[field];
