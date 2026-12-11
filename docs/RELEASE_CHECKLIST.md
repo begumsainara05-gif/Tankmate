@@ -8,7 +8,7 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 - [x] Verify dependency installation, all automated test suites, TypeScript, fish import schema checks, Expo public configuration, and catalog source-integrity reporting in GitHub Actions (branding validation run 48827777218; commit `f0c4f9f0f1108934ca5698c63f11051b5b363f4f`).
 - [x] Verify the branding branch validation workflow completed successfully (run 48827777218).
 - [ ] Restore the approved brand assets, then run the asset preflight, Expo Doctor, and Android export gates.
-- [ ] Run/review CodeQL for the release candidate branch or target PR; the existing CodeQL workflow currently targets `main`.
+- [ ] Run/review CodeQL for both `main` and `branding-eas-setup`; the workflow now targets both branches.
 - [ ] Review Dependabot pull requests manually; coordinate Expo SDK, React Native, and native-module upgrades rather than merging them blindly.
 - [ ] Review dependency licenses and known vulnerabilities before each release.
 
@@ -75,3 +75,14 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 ## Release decision
 
 Tankmate must remain marked **not production-ready** until all applicable sections above have evidence, the private beta is complete, and the owner explicitly approves release.
+
+
+## Consolidated readiness evidence — 2026-12-11
+
+- [x] Expanded freshwater plant discovery with 15 additional named entries linked to Tropica catalogue or documented layouts. These are not full care profiles; unknown lighting and husbandry fields remain unspecified.
+- [x] Added catalog-quality and accessibility smoke checks to the automated suite.
+- [x] Expanded CodeQL trigger to the active development branch.
+- [ ] Fish catalog remains below the 1,000 accepted-species target; food/care profile coverage remains incomplete.
+- [ ] Plant list remains a freshwater discovery index, not a complete global plant database. Brackish/marine plants and macroalgae are not included.
+- [ ] Original approved PNG artwork, EAS credentials, signed Android artifact and physical-device evidence remain missing.
+- [ ] Published legal disclosures and real support contact require owner-approved details.
