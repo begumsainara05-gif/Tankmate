@@ -1,4 +1,4 @@
-import { plantReferences } from "./plantSources";
+import { plantReferences } from "./plantSources.ts";
 
 /**
  * General freshwater planted-aquarium guidance, not a species-level prescription.
