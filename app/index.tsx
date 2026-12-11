@@ -20,7 +20,7 @@ import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "@/domain/t
 import { freshwaterPlantCatalog } from "@/domain/plantCatalog";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks";
-type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC";
+type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC" | "ghDgh" | "khDkh" | "chlorineMgL";
 type ModalKind = "tank" | "test" | "task" | "life" | "backup" | null;
 import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "@/domain/dateUtils";
 import { isValidDateOnly } from "@/domain/dateValidation";
@@ -64,6 +64,9 @@ export default function HomeScreen() {
   const [nitrite, setNitrite] = useState("");
   const [nitrate, setNitrate] = useState("");
   const [temperature, setTemperature] = useState("");
+  const [gh, setGh] = useState("");
+  const [kh, setKh] = useState("");
+  const [chlorine, setChlorine] = useState("");
   const [testNotes, setTestNotes] = useState("");
   const [taskTitle, setTaskTitle] = useState("");
   const [taskCategory, setTaskCategory] = useState<MaintenanceTask["category"]>("other");
@@ -148,6 +151,9 @@ export default function HomeScreen() {
     setNitrite(test.nitriteMgL === undefined ? "" : String(test.nitriteMgL));
     setNitrate(test.nitrateMgL === undefined ? "" : String(test.nitrateMgL));
     setTemperature(test.temperatureC === undefined ? "" : String(test.temperatureC));
+    setGh(test.ghDgh === undefined ? "" : String(test.ghDgh));
+    setKh(test.khDkh === undefined ? "" : String(test.khDkh));
+    setChlorine(test.chlorineMgL === undefined ? "" : String(test.chlorineMgL));
     setTestNotes(test.notes ?? "");
     setModal("test");
   };
@@ -182,7 +188,7 @@ export default function HomeScreen() {
     if (kind === "test") {
       setEditingTestId(null);
       setTestDate(localDateKey());
-      setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setTestNotes("");
+      setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setGh(""); setKh(""); setChlorine(""); setTestNotes("");
     }
     if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setPlantGroup(""); setPlantPlacement(""); setPlantLightLevel(""); }
     if (kind === "task") {
@@ -274,9 +280,12 @@ export default function HomeScreen() {
       nitriteMgL: optionalNumber(nitrite),
       nitrateMgL: optionalNumber(nitrate),
       temperatureC: optionalNumber(temperature),
+      ghDgh: optionalNumber(gh),
+      khDkh: optionalNumber(kh),
+      chlorineMgL: optionalNumber(chlorine),
       notes: testNotes.trim() || undefined
     };
-    if ([ph, ammonia, nitrite, nitrate, temperature].some((v) => v.trim() !== "" && !Number.isFinite(Number(v)))) {
+    if ([ph, ammonia, nitrite, nitrate, temperature, gh, kh, chlorine].some((v) => v.trim() !== "" && !Number.isFinite(Number(v)))) {
       Alert.alert("Check your readings", "Each measurement must be a valid number. Leave fields blank if you did not test them.");
       return;
     }
@@ -285,7 +294,7 @@ export default function HomeScreen() {
       Alert.alert("Check your readings", issues[0].message);
       return;
     }
-    if ([ph, ammonia, nitrite, nitrate, temperature].every((v) => v.trim() === "")) {
+    if ([ph, ammonia, nitrite, nitrate, temperature, gh, kh, chlorine].every((v) => v.trim() === "")) {
       Alert.alert("No readings entered", "Add at least one measurement to save this test.");
       return;
     }
@@ -514,7 +523,10 @@ export default function HomeScreen() {
     { key: "ammoniaMgL", label: "Ammonia", unit: "mg/L" },
     { key: "nitriteMgL", label: "Nitrite", unit: "mg/L" },
     { key: "nitrateMgL", label: "Nitrate", unit: "mg/L" },
-    { key: "temperatureC", label: "Temp.", unit: "°C" }
+    { key: "temperatureC", label: "Temp.", unit: "°C" },
+    { key: "ghDgh", label: "GH", unit: "dGH" },
+    { key: "khDkh", label: "KH", unit: "dKH" },
+    { key: "chlorineMgL", label: "Chlorine", unit: "mg/L" }
   ];
   const activeMetric = metricOptions.find((item) => item.key === selectedMetric) ?? metricOptions[0];
   const overdueTaskCount = useMemo(() => tasks.filter((task) => isTaskOverdue(task)).length, [tasks]);
@@ -591,7 +603,10 @@ export default function HomeScreen() {
                     { label: "pH", value: displayValue(latest?.ph), icon: "water-outline" as const },
                     { label: "Ammonia", value: displayValue(latest?.ammoniaMgL, "mg/L"), icon: "flask-outline" as const },
                     { label: "Nitrite", value: displayValue(latest?.nitriteMgL, "mg/L"), icon: "analytics-outline" as const },
-                    { label: "Nitrate", value: displayValue(latest?.nitrateMgL, "mg/L"), icon: "leaf-outline" as const }
+                    { label: "Nitrate", value: displayValue(latest?.nitrateMgL, "mg/L"), icon: "leaf-outline" as const },
+                    { label: "GH", value: displayValue(latest?.ghDgh, "dGH"), icon: "water-outline" as const },
+                    { label: "KH", value: displayValue(latest?.khDkh, "dKH"), icon: "analytics-outline" as const },
+                    { label: "Chlorine", value: displayValue(latest?.chlorineMgL, "mg/L"), icon: "flask-outline" as const }
                   ].map((item) => <View key={item.label} style={styles.metricCard}><View style={styles.metricTop}><View style={styles.metricIcon}><Ionicons name={item.icon} size={16} color={colors.forest}/></View><Text style={styles.metricLabel}>{item.label}</Text></View><Text style={styles.metricValue}>{item.value}</Text><Text style={styles.metricNote}>{latest ? "Latest saved value" : "Not recorded"}</Text></View>)}
                 </View>
 
@@ -617,7 +632,7 @@ export default function HomeScreen() {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.metricPickerHorizontal}><View style={styles.metricPicker}>{metricOptions.map((metric) => <Pressable key={metric.key} onPress={() => setSelectedMetric(metric.key)} accessibilityRole="button" accessibilityLabel={`Show ${metric.label} trend`} accessibilityState={{selected:selectedMetric === metric.key}} style={[styles.metricChip,selectedMetric === metric.key && styles.metricChipActive]}><Text style={[styles.metricChipText,selectedMetric === metric.key && styles.metricChipTextActive]}>{metric.label}</Text></Pressable>)}</View></ScrollView>
               {chartPoints.length >= 2 ? <View style={styles.chartBars}>{chartPoints.map((point) => <View key={point.id} style={styles.chartColumn} accessibilityLabel={`${activeMetric.label}: ${point.value}${activeMetric.unit ? ` ${activeMetric.unit}` : ""}, ${formatDate(point.date)}`}><Text style={styles.chartValue}>{point.value}</Text><View style={styles.chartTrack}><View style={[styles.chartBar,{height: Math.max(5,((point.value ?? 0)/chartMax)*72)}]}/></View><Text style={styles.chartDate}>{new Date(point.date).toLocaleDateString(undefined,{day:"numeric",month:"short"})}</Text></View>)}</View> : <Text style={styles.chartEmpty}>{chartPoints.length === 0 ? `No ${activeMetric.label} readings in this date range.` : `Only one ${activeMetric.label} reading in this date range. Add another to see a trend.`}</Text>}
             </View>}
-            {!activeTank ? <EmptyState icon="book-outline" title="No tank selected" body="Create a tank before recording water tests." action="Create tank" onPress={() => openModal("tank")}/> : tests.length === 0 ? <EmptyState icon="flask-outline" title="Your journal starts here" body="Record the measurements from your test kit. Leave untested fields blank." action="Record a water test" onPress={() => openModal("test")}/> : tests.map((test) => <View key={test.id} style={styles.historyCard}><View style={styles.rowBetween}><View><Text style={styles.historyDate}>{formatDate(test.testedAt)}</Text><Text style={styles.historyMeta}>Water test · {new Date(test.testedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</Text></View><Pressable onPress={() => openTestEditor(test)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel="Edit water test"><Ionicons name="pencil-outline" size={15} color={colors.forest}/></Pressable><Pressable onPress={() => removeWaterTest(test)} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete water test"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View><View style={styles.historyMetrics}>{[["pH",displayValue(test.ph)],["Ammonia",displayValue(test.ammoniaMgL,"mg/L")],["Nitrite",displayValue(test.nitriteMgL,"mg/L")],["Nitrate",displayValue(test.nitrateMgL,"mg/L")],["Temp.",displayValue(test.temperatureC,"°C")]].map(([label,value]) => <View key={label} style={styles.historyMetric}><Text style={styles.historyMetricLabel}>{label}</Text><Text style={styles.historyMetricValue}>{value}</Text></View>)}</View>{!!test.notes && <Text style={styles.historyNotes}>{test.notes}</Text>}</View>)}
+            {!activeTank ? <EmptyState icon="book-outline" title="No tank selected" body="Create a tank before recording water tests." action="Create tank" onPress={() => openModal("tank")}/> : tests.length === 0 ? <EmptyState icon="flask-outline" title="Your journal starts here" body="Record the measurements from your test kit. Leave untested fields blank." action="Record a water test" onPress={() => openModal("test")}/> : tests.map((test) => <View key={test.id} style={styles.historyCard}><View style={styles.rowBetween}><View><Text style={styles.historyDate}>{formatDate(test.testedAt)}</Text><Text style={styles.historyMeta}>Water test · {new Date(test.testedAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</Text></View><Pressable onPress={() => openTestEditor(test)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel="Edit water test"><Ionicons name="pencil-outline" size={15} color={colors.forest}/></Pressable><Pressable onPress={() => removeWaterTest(test)} style={styles.rowDelete} accessibilityRole="button" accessibilityLabel="Delete water test"><Ionicons name="trash-outline" size={15} color={colors.danger}/></Pressable></View><View style={styles.historyMetrics}>{[["pH",displayValue(test.ph)],["Ammonia",displayValue(test.ammoniaMgL,"mg/L")],["Nitrite",displayValue(test.nitriteMgL,"mg/L")],["Nitrate",displayValue(test.nitrateMgL,"mg/L")],["Temp.",displayValue(test.temperatureC,"°C")],["GH",displayValue(test.ghDgh,"dGH")],["KH",displayValue(test.khDkh,"dKH")],["Chlorine",displayValue(test.chlorineMgL,"mg/L")]].map(([label,value]) => <View key={label} style={styles.historyMetric}><Text style={styles.historyMetricLabel}>{label}</Text><Text style={styles.historyMetricValue}>{value}</Text></View>)}</View>{!!test.notes && <Text style={styles.historyNotes}>{test.notes}</Text>}</View>)}
             <Text style={styles.disclaimer}>Measurements are shown as recorded, not graded against one universal aquarium range.</Text>
           </>
         )}
@@ -678,6 +693,9 @@ export default function HomeScreen() {
                 <Field label="Nitrite (mg/L)" value={nitrite} onChangeText={setNitrite} placeholder="Leave blank if not tested" keyboardType="decimal-pad"/>
                 <Field label="Nitrate (mg/L)" value={nitrate} onChangeText={setNitrate} placeholder="Leave blank if not tested" keyboardType="decimal-pad"/>
                 <Field label="Temperature (°C)" value={temperature} onChangeText={setTemperature} placeholder="Optional" keyboardType="decimal-pad"/>
+                <Field label="General hardness (GH - dGH)" value={gh} onChangeText={setGh} placeholder="Optional" keyboardType="decimal-pad"/>
+                <Field label="Carbonate hardness (KH - dKH)" value={kh} onChangeText={setKh} placeholder="Optional" keyboardType="decimal-pad"/>
+                <Field label="Chlorine (mg/L)" value={chlorine} onChangeText={setChlorine} placeholder="Optional" keyboardType="decimal-pad"/>
                 <Field label="Notes (optional)" value={testNotes} onChangeText={setTestNotes} placeholder="Test kit, observations…" multiline/>
                 <PrimaryButton title={editingTestId ? "Save water-test changes" : "Save water test"} loading={saving} onPress={() => void saveTest()}/>
               </>}
