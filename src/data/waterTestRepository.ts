@@ -1,5 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { WaterTest } from "@/domain/types";
+import { tankRepository } from "@/data/tankRepository";
+import { assertTankReferenceExists } from "@/domain/tankReferences";
 import { isValidWaterTestRecord } from "@/domain/backupValidation";
 import { readVersionedCollection, updateVersionedCollection, type VersionedCollection } from "@/data/versionedCollection";
 
@@ -20,12 +22,14 @@ export const waterTestRepository = {
     return collection.items.filter((item) => item.tankId === tankId).sort((a, b) => b.testedAt.localeCompare(a.testedAt));
   },
   async create(test: WaterTest): Promise<void> {
+    assertTankReferenceExists(test.tankId, [await tankRepository.getById(test.tankId)].filter((tank): tank is NonNullable<typeof tank> => tank !== null));
     await updateCollection((collection) => {
       if (collection.items.some((item) => item.id === test.id)) throw new Error("This test entry already exists.");
       return { ...collection, items: [...collection.items, test] };
     });
   },
   async update(test: WaterTest): Promise<void> {
+    assertTankReferenceExists(test.tankId, [await tankRepository.getById(test.tankId)].filter((tank): tank is NonNullable<typeof tank> => tank !== null));
     await updateCollection((collection) => {
       if (!collection.items.some((item) => item.id === test.id)) throw new Error("This test entry could not be found.");
       return { ...collection, items: collection.items.map((item) => item.id === test.id ? test : item) };

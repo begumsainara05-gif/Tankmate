@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { isValidDateOnly, isValidIsoDateTime, isValidDateOrDateTime } from "../src/domain/dateValidation.ts";
 import { validateTankDraft } from "../src/domain/tankValidation.ts";
+import { assertTankReferenceExists } from "../src/domain/tankReferences.ts";
 import { validateWaterTest } from "../src/domain/measurements.ts";
 import { filterPlantCatalog, freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
 import { filterFishForCurrentTankType, freshwaterPetFishCatalog, fishSources, fishCatalogStats, getFishById, searchFishCatalog } from "../src/domain/fishCatalog.ts";
@@ -21,6 +22,8 @@ assert.equal(isValidDateOrDateTime("2026-12-11"), true);
 const tank = { name: "Tank", volumeValue: 60, volumeUnit: "L", type: "planted", setupDate: "2026-02-30" };
 assert.ok(validateTankDraft(tank).some((issue) => issue.field === "setupDate"));
 assert.equal(validateTankDraft({ ...tank, setupDate: "2026-02-28" }).length, 0);
+assert.doesNotThrow(() => assertTankReferenceExists("tank-1", [{ id: "tank-1" }]));
+assert.throws(() => assertTankReferenceExists("missing-tank", [{ id: "tank-1" }]), /aquarium that no longer exists/i);
 for (const type of ["freshwater", "planted", "brackish", "marine"]) assert.equal(validateTankDraft({ ...tank, type, setupDate: "2026-02-28" }).length, 0);
 
 assert.ok(validateWaterTest({ testedAt: "not-a-date", ph: 7 }).some((issue) => issue.field === "testedAt"));
