@@ -56,6 +56,23 @@ const storage = {
 };
 await writeVersionedCollection(storage, "tanks", { version: 1, items: [tank] }, "tank data");
 assert.deepEqual(JSON.parse(saved.get("tanks")), { version: 1, items: [tank] });
+
+const silentNoOpStorage = {
+  setItem: async () => {},
+  getItem: async () => null
+};
+await assert.rejects(
+  () => writeVersionedCollection(silentNoOpStorage, "tanks", { version: 1, items: [tank] }, "tank data"),
+  /could not be saved and verified/i
+);
+const wrongValueStorage = {
+  setItem: async () => {},
+  getItem: async () => JSON.stringify({ version: 1, items: [] })
+};
+await assert.rejects(
+  () => writeVersionedCollection(wrongValueStorage, "tanks", { version: 1, items: [tank] }, "tank data"),
+  /could not be saved and verified/i
+);
 await assert.rejects(
   () => writeVersionedCollection({ setItem: async () => { throw new Error("disk full"); }, getItem: async () => null }, "tanks", { version: 1, items: [tank] }, "tank data"),
   /could not be saved/i
