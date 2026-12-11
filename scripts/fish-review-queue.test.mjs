@@ -42,11 +42,21 @@ try {
   assert.equal(coverage.status, 0, coverage.stderr);
   const report = JSON.parse(coverage.stdout);
   assert.ok(report.fish.indexed > 0);
-  assert.ok(report.fish.uniqueScientificNames <= report.fish.indexed);
-  assert.ok(report.fish.uniqueIds <= report.fish.indexed);
+  assert.equal(report.fish.uniqueScientificNames, report.fish.indexed);
+  assert.equal(report.fish.uniqueIds, report.fish.indexed);
+  assert.deepEqual(report.fish.duplicateScientificNames, []);
+  assert.deepEqual(report.fish.duplicateIds, []);
   assert.equal(report.fish.unresolvedSourceReferences.length, 0);
+  assert.equal(report.releaseReadiness.fishNamesUnique, true);
+  assert.equal(report.releaseReadiness.fishIdsUnique, true);
+  assert.ok(report.fish.remainingToTarget >= 0);
   assert.ok(report.plants.freshwaterEntries >= 20);
   assert.ok(report.plants.sourceLinkedEntries > 0);
+  assert.equal(report.plants.reviewStatuses.source_linked + report.plants.reviewStatuses.needs_review, report.plants.freshwaterEntries);
+  assert.deepEqual(report.plants.duplicateNames, []);
+  assert.equal(report.plants.unresolvedSourceReferences.length, 0);
+  assert.equal(report.releaseReadiness.plantNamesUnique, true);
+  assert.equal(report.releaseReadiness.plantSourceReferencesResolved, true);
   console.log("Fish taxonomy review queue and catalog coverage tests passed.");
 } finally {
   await rm(directory, { recursive: true, force: true });
