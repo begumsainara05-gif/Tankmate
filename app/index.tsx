@@ -52,6 +52,7 @@ export default function HomeScreen() {
   const [inventory, setInventory] = useState<TankLifeEntry[]>([]);
   const [activeTankId, setActiveTankId] = useState<string | null>(null);
   const activeTankIdRef = useRef<string | null>(null);
+  const contentScrollRef = useRef<ScrollView>(null);
   const loadRequestRef = useRef(0);
   activeTankIdRef.current = activeTankId;
   const [loading, setLoading] = useState(true);
@@ -163,6 +164,9 @@ export default function HomeScreen() {
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    contentScrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [tab]);
   useEffect(() => {
     void AsyncStorage.getItem("tankmate:unit-system").then((value) => {
       if (value === "metric" || value === "imperial") setUnitSystem(value);
@@ -661,9 +665,21 @@ export default function HomeScreen() {
         {activeTank && <View style={styles.activeBadge}><View style={styles.activeDot}/><Text style={styles.activeBadgeText}>LOCAL</Text></View>}
       </View>
 
+      {tanks.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} nestedScrollEnabled contentContainerStyle={styles.tankSwitcherContent} style={styles.tankSwitcher}>
+          {tanks.map((tank) => (
+            <Pressable key={tank.id} onPress={() => { if (tank.id !== activeTank?.id) void selectTank(tank); }} accessibilityRole="button" accessibilityState={{ selected: activeTank?.id === tank.id }} accessibilityLabel={`Switch to ${tank.name}`} style={[styles.tankSwitcherChip, activeTank?.id === tank.id && styles.tankSwitcherChipActive]}>
+              <Ionicons name={tank.type === "marine" ? "water-outline" : tank.type === "brackish" ? "fish-outline" : "leaf-outline"} size={13} color={activeTank?.id === tank.id ? colors.forest : colors.muted}/>
+              <Text numberOfLines={1} style={[styles.tankSwitcherText, activeTank?.id === tank.id && styles.tankSwitcherTextActive]}>{tank.name}</Text>
+              {activeTank?.id === tank.id && <View style={styles.tankSwitcherDot}/>}
+            </Pressable>
+          ))}
+        </ScrollView>
+      )}
+
       {!!error && <Pressable onPress={() => void refresh()} style={styles.errorBox}><Ionicons name="alert-circle-outline" size={18} color={colors.danger}/><Text style={styles.errorText}>{error}  Tap to retry.</Text></Pressable>}
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" nestedScrollEnabled removeClippedSubviews={Platform.OS === "android"} overScrollMode="never">
+      <ScrollView ref={contentScrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" nestedScrollEnabled removeClippedSubviews={Platform.OS === "android"} overScrollMode="never">
         {tab === "Overview" && (
           <>
             {activeTank ? (
@@ -778,7 +794,7 @@ export default function HomeScreen() {
       </ScrollView>
 
       <View style={styles.bottomNav}>
-        {tabs.map((item) => <Pressable key={item.label} onPress={() => setTab(item.label)} style={styles.navItem} accessibilityRole="button" accessibilityLabel={`${item.title} tab`} accessibilityHint={`Show the ${item.title.toLowerCase()} screen`} accessibilityState={{selected: tab === item.label}}><View style={[styles.navIconWrap, tab === item.label && styles.navIconActive]}><Ionicons name={item.icon} size={19} color={tab === item.label ? colors.forest : colors.muted}/></View><Text style={[styles.navLabel, tab === item.label && styles.navLabelActive]}>{item.title}</Text></Pressable>)}
+        {tabs.map((item) => <Pressable key={item.label} onPress={() => { if (tab === item.label) contentScrollRef.current?.scrollTo({ y: 0, animated: true }); else setTab(item.label); }} style={styles.navItem} accessibilityRole="button" accessibilityLabel={`${item.title} tab`} accessibilityHint={`Show the ${item.title.toLowerCase()} screen`} accessibilityState={{selected: tab === item.label}}><View style={[styles.navIconWrap, tab === item.label && styles.navIconActive]}><Ionicons name={item.icon} size={19} color={tab === item.label ? colors.forest : colors.muted}/></View><Text style={[styles.navLabel, tab === item.label && styles.navLabelActive]}>{item.title}</Text></Pressable>)}
       </View>
 
       <Modal visible={modal !== null} transparent animationType="slide" onRequestClose={() => setModal(null)}>
@@ -1001,6 +1017,13 @@ const styles = StyleSheet.create({
   pageIntro:{paddingHorizontal:spacing.md,paddingBottom:14,flexDirection:"row",alignItems:"center",gap:8},
   heading:{fontSize:21,fontWeight:"700",letterSpacing:-0.6,color:colors.ink},
   subheading:{fontSize:13,color:colors.muted,marginTop:4},
+  tankSwitcher:{maxHeight:43,marginBottom:8},
+  tankSwitcherContent:{paddingHorizontal:spacing.md,gap:7,alignItems:"center"},
+  tankSwitcherChip:{maxWidth:170,minHeight:36,flexDirection:"row",alignItems:"center",gap:6,paddingHorizontal:11,borderRadius:18,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface},
+  tankSwitcherChipActive:{backgroundColor:colors.sage,borderColor:colors.forest},
+  tankSwitcherText:{fontSize:10,fontWeight:"600",color:colors.muted,maxWidth:112},
+  tankSwitcherTextActive:{color:colors.forest,fontWeight:"800"},
+  tankSwitcherDot:{width:5,height:5,borderRadius:3,backgroundColor:colors.forest},
   activeBadge:{flexDirection:"row",alignItems:"center",gap:5,backgroundColor:colors.sage,paddingHorizontal:9,paddingVertical:6,borderRadius:20},
   activeDot:{width:6,height:6,borderRadius:4,backgroundColor:colors.forest},
   activeBadgeText:{fontSize:9,letterSpacing:1,fontWeight:"800",color:colors.forest},
