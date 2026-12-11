@@ -34,7 +34,7 @@ export function isValidTankRecord(value: unknown): value is Tank {
   return isText(value.id, 160) && isText(value.name, 60) &&
     isPositiveNumber(value.volumeValue) &&
     (value.volumeUnit === "L" || value.volumeUnit === "US_GAL") &&
-    (value.type === "freshwater" || value.type === "planted") &&
+    (["freshwater", "planted", "brackish", "marine"].includes(String(value.type))) &&
     isDate(value.setupDate) && isDate(value.createdAt) && isDate(value.updatedAt) &&
     (value.archivedAt === undefined || isDate(value.archivedAt)) &&
     isOptionalText(value.notes, 5000);
@@ -42,14 +42,16 @@ export function isValidTankRecord(value: unknown): value is Tank {
 
 export function isValidWaterTestRecord(value: unknown): value is WaterTest {
   if (!hasIdAndTank(value)) return false;
-  const numeric = ["ph", "ammoniaMgL", "nitriteMgL", "nitrateMgL", "temperatureC", "ghDgh", "khDkh", "chlorineMgL"] as const;
+  const numeric = ["ph", "ammoniaMgL", "nitriteMgL", "nitrateMgL", "temperatureC", "ghDgh", "khDkh", "chlorineMgL", "salinityPpt", "specificGravity"] as const;
   if (!isDate(value.testedAt) || !isDate(value.createdAt) || !isOptionalText(value.notes, 5000)) return false;
   for (const field of numeric) {
     const number = value[field];
     if (number !== undefined && (typeof number !== "number" || !Number.isFinite(number) || number < 0)) return false;
   }
   return (value.ph === undefined || (typeof value.ph === "number" && value.ph <= 14)) &&
-    (value.temperatureC === undefined || (typeof value.temperatureC === "number" && value.temperatureC >= -5));
+    (value.temperatureC === undefined || (typeof value.temperatureC === "number" && value.temperatureC >= -5)) &&
+    (value.salinityPpt === undefined || (typeof value.salinityPpt === "number" && value.salinityPpt <= 50)) &&
+    (value.specificGravity === undefined || (typeof value.specificGravity === "number" && value.specificGravity >= 0.9 && value.specificGravity <= 1.1));
 }
 
 export function isValidMaintenanceTaskRecord(value: unknown): value is MaintenanceTask {
