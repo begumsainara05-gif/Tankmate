@@ -31,7 +31,7 @@ const formatDate = (value: string) => formatLocalDate(value);
 const displayValue = (value?: number, unit = "") => value === undefined ? "—" : `${value}${unit ? ` ${unit}` : ""}`;
 const isTaskOverdue = (task: MaintenanceTask, todayKey = localDateKey()) => !task.completedAt && dateInputValue(task.dueAt) < todayKey;
 const inventoryDetails = (entry: TankLifeEntry) => (entry.kind === "livestock"
-  ? [entry.species, entry.food ? `Food: ${entry.food}` : undefined, entry.habitat ? `Habitat: ${entry.habitat}` : undefined, entry.feedingFrequency ? `Feeding: ${entry.feedingFrequency}` : undefined]
+  ? [entry.species, entry.food ? `Food: ${entry.food}` : undefined, entry.habitat ? `Habitat: ${entry.habitat}` : undefined, entry.feedingFrequency ? `Feeding: ${entry.feedingFrequency}` : undefined, entry.adultSize ? `Adult size: ${entry.adultSize}` : undefined, entry.temperament ? `Temperament: ${entry.temperament}` : undefined, entry.tankZone ? `Tank zone: ${entry.tankZone}` : undefined, entry.waterTemperature ? `Temperature: ${entry.waterTemperature}` : undefined, entry.phRange ? `pH: ${entry.phRange}` : undefined, entry.minimumTankVolume ? `Minimum tank: ${entry.minimumTankVolume}` : undefined]
   : [entry.plantGroup, entry.placement, entry.lightLevel ? `Light: ${entry.lightLevel}` : undefined]
 ).filter(Boolean).join(" · ");
 
@@ -82,6 +82,12 @@ export default function HomeScreen() {
   const [fishFood, setFishFood] = useState("");
   const [fishHabitat, setFishHabitat] = useState("");
   const [fishFeedingFrequency, setFishFeedingFrequency] = useState("");
+  const [fishAdultSize, setFishAdultSize] = useState("");
+  const [fishTemperament, setFishTemperament] = useState("");
+  const [fishTankZone, setFishTankZone] = useState("");
+  const [fishWaterTemperature, setFishWaterTemperature] = useState("");
+  const [fishPhRange, setFishPhRange] = useState("");
+  const [fishMinimumTankVolume, setFishMinimumTankVolume] = useState("");
   const [plantGroup, setPlantGroup] = useState("");
   const [plantPlacement, setPlantPlacement] = useState("");
   const [plantLightLevel, setPlantLightLevel] = useState("");
@@ -168,6 +174,12 @@ export default function HomeScreen() {
     setFishFood(entry.food ?? "");
     setFishHabitat(entry.habitat ?? "");
     setFishFeedingFrequency(entry.feedingFrequency ?? "");
+    setFishAdultSize(entry.adultSize ?? "");
+    setFishTemperament(entry.temperament ?? "");
+    setFishTankZone(entry.tankZone ?? "");
+    setFishWaterTemperature(entry.waterTemperature ?? "");
+    setFishPhRange(entry.phRange ?? "");
+    setFishMinimumTankVolume(entry.minimumTankVolume ?? "");
     setPlantGroup(entry.plantGroup ?? "");
     setPlantPlacement(entry.placement ?? "");
     setPlantLightLevel(entry.lightLevel ?? "");
@@ -190,7 +202,7 @@ export default function HomeScreen() {
       setTestDate(localDateKey());
       setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setGh(""); setKh(""); setChlorine(""); setTestNotes("");
     }
-    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setPlantGroup(""); setPlantPlacement(""); setPlantLightLevel(""); }
+    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setFishAdultSize(""); setFishTemperament(""); setFishTankZone(""); setFishWaterTemperature(""); setFishPhRange(""); setFishMinimumTankVolume(""); setPlantGroup(""); setPlantPlacement(""); setPlantLightLevel(""); }
     if (kind === "task") {
       setEditingTaskId(null); setTaskTitle(""); setTaskNotes(""); setTaskCategory("other");
       setTaskDueDate(localDateKey(addLocalDays(new Date(), 1)));
@@ -328,7 +340,7 @@ export default function HomeScreen() {
     try {
       const existing = editingLifeId ? inventory.find((item) => item.id === editingLifeId) : undefined;
       const entry: TankLifeEntry = existing
-        ? { ...existing, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, species: lifeKind === "livestock" ? fishSpecies.trim() || undefined : undefined, food: lifeKind === "livestock" ? fishFood.trim() || undefined : undefined, habitat: lifeKind === "livestock" ? fishHabitat.trim() || undefined : undefined, feedingFrequency: lifeKind === "livestock" ? fishFeedingFrequency.trim() || undefined : undefined, plantGroup: lifeKind === "plant" ? plantGroup || undefined : undefined, placement: lifeKind === "plant" ? plantPlacement || undefined : undefined, lightLevel: lifeKind === "plant" ? plantLightLevel || undefined : undefined }
+        ? { ...existing, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, species: lifeKind === "livestock" ? fishSpecies.trim() || undefined : undefined, food: lifeKind === "livestock" ? fishFood.trim() || undefined : undefined, habitat: lifeKind === "livestock" ? fishHabitat.trim() || undefined : undefined, feedingFrequency: lifeKind === "livestock" ? fishFeedingFrequency.trim() || undefined : undefined, adultSize: lifeKind === "livestock" ? fishAdultSize.trim() || undefined : undefined, temperament: lifeKind === "livestock" ? fishTemperament.trim() || undefined : undefined, tankZone: lifeKind === "livestock" ? fishTankZone.trim() || undefined : undefined, waterTemperature: lifeKind === "livestock" ? fishWaterTemperature.trim() || undefined : undefined, phRange: lifeKind === "livestock" ? fishPhRange.trim() || undefined : undefined, minimumTankVolume: lifeKind === "livestock" ? fishMinimumTankVolume.trim() || undefined : undefined, plantGroup: lifeKind === "plant" ? plantGroup || undefined : undefined, placement: lifeKind === "plant" ? plantPlacement || undefined : undefined, lightLevel: lifeKind === "plant" ? plantLightLevel || undefined : undefined }
         : { id: makeId(), tankId: activeTank.id, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, species: lifeKind === "livestock" ? fishSpecies.trim() || undefined : undefined, food: lifeKind === "livestock" ? fishFood.trim() || undefined : undefined, habitat: lifeKind === "livestock" ? fishHabitat.trim() || undefined : undefined, feedingFrequency: lifeKind === "livestock" ? fishFeedingFrequency.trim() || undefined : undefined, plantGroup: lifeKind === "plant" ? plantGroup || undefined : undefined, placement: lifeKind === "plant" ? plantPlacement || undefined : undefined, lightLevel: lifeKind === "plant" ? plantLightLevel || undefined : undefined, createdAt: today() };
       if (existing) await inventoryRepository.update(entry);
       else await inventoryRepository.create(entry);
@@ -741,6 +753,12 @@ export default function HomeScreen() {
                   <Field label="Food and diet (optional)" value={fishFood} onChangeText={setFishFood} placeholder="Species-appropriate foods" multiline/>
                   <Field label="Natural habitat (optional)" value={fishHabitat} onChangeText={setFishHabitat} placeholder="Natural habitat and water flow" multiline/>
                   <Field label="Feeding frequency (optional)" value={fishFeedingFrequency} onChangeText={setFishFeedingFrequency} placeholder="Enter verified care guidance"/>
+                  <Field label="Adult size (optional)" value={fishAdultSize} onChangeText={setFishAdultSize} placeholder="Enter expected adult size"/>
+                  <Field label="Temperament / compatibility notes" value={fishTemperament} onChangeText={setFishTemperament} placeholder="Enter verified compatibility notes" multiline/>
+                  <Field label="Tank zone (optional)" value={fishTankZone} onChangeText={setFishTankZone} placeholder="Top, middle, bottom, etc."/>
+                  <Field label="Temperature range (optional)" value={fishWaterTemperature} onChangeText={setFishWaterTemperature} placeholder="Enter verified species range"/>
+                  <Field label="pH range (optional)" value={fishPhRange} onChangeText={setFishPhRange} placeholder="Enter verified species range"/>
+                  <Field label="Minimum tank volume (optional)" value={fishMinimumTankVolume} onChangeText={setFishMinimumTankVolume} placeholder="Include unit and source"/>
                 </>}
                 <Field label="Notes (optional)" value={lifeNotes} onChangeText={setLifeNotes} placeholder="Variety, added date, observations…" multiline/>
                 <PrimaryButton title={editingLifeId ? "Save entry changes" : "Save to tank"} loading={saving} onPress={() => void saveLifeEntry()}/>
