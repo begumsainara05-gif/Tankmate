@@ -21,7 +21,7 @@
 - [x] Automated backup schema and integrity validation tests.
 - [x] Backup restore round-trip and interrupted-write fault-injection tests.
 - [x] Local persistence helper tests for corrupt JSON, version mismatch, invalid records, duplicate IDs, and failed writes.\n- [x] Serialized local reads, saves, and backup restore operations with concurrent-write regression tests.
-- [x] Manual JSON backup export and validated paste-based restore with explicit replacement confirmation.
+- [x] Manual JSON backup export and validated paste-based restore with explicit replacement confirmation.\n- [x] Consistent locked backup snapshots with validation and export regression tests.
 - [ ] Broader repository integration and device persistence tests.
 - [ ] Verify signed Android/iOS builds and resolve all runtime issues.
 
