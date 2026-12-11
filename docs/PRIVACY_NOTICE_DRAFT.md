@@ -20,6 +20,8 @@ When a user chooses to open an aquarium reference link, the app hands that URL t
 
 A user-created backup file may contain the aquarium records listed above. The user is responsible for where that file is saved, copied, or shared. Restoring a backup replaces the corresponding local Tankmate collections after validation. The in-app delete action removes the four documented Tankmate data collections from local application storage and verifies that they are absent.
 
+**Android device backup is currently explicitly enabled** in the Expo app configuration (android.allowBackup: true). Depending on the Android version, device settings, and Google account backup configuration, Android may include eligible app data in device backup and restore it during device setup or migration. Tankmate does not operate or control that OS-level backup service. This behavior must be confirmed against the generated release manifest and tested on a physical device before publication. The owner must decide whether the convenience of OS backup/transfer is appropriate for this local-first app; changing this setting later requires a new native build.
+
 Uninstalling the app, operating-system backups, device migration, screenshots, exported files, and third-party file providers may have separate data-retention behavior outside Tankmate's control.
 
 ## Children's privacy
@@ -45,6 +47,8 @@ This notice must be updated if Tankmate adds accounts, cloud sync, analytics, cr
 - [ ] Review the complete production dependency tree and transitive SDKs.
 - [ ] Inspect the final Android manifest and network/security configuration.
 - [ ] Confirm whether Expo/EAS, crash reporting, store services, or distribution channels collect diagnostics.
+- [ ] Verify the Android allowBackup value in the generated manifest and test backup/restore behavior on a physical device.
+- [ ] Decide whether Android OS backup/transfer should remain enabled for the release.
 - [ ] Decide the supported countries/regions and intended age range.
 - [ ] Add a monitored privacy/support contact.
 - [ ] Have the final notice reviewed for applicable privacy and child-safety requirements.
