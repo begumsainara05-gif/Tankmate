@@ -1,4 +1,4 @@
-export type OpenDataLicense = "CC-BY-4.0" | "CC-BY-NC-4.0" | "item-level" | "unknown";
+export type OpenDataLicense = "CC0-1.0" | "CC-BY-4.0" | "CC-BY-NC-4.0" | "item-level" | "unknown";
 
 export type OpenDataSource = {
   id: string;
@@ -22,7 +22,7 @@ export const openDataSources: readonly OpenDataSource[] = [
     license: "CC-BY-4.0",
     commercialReuseAllowed: true,
     permittedScope: "Taxonomic names, identifiers and classification for identity matching and duplicate detection, subject to attribution.",
-    restrictions: "Does not establish aquarium suitability, captive care, compatibility, adult aquarium size or water parameters.",
+    restrictions: "Legacy checklist last updated in 2023; reconcile names against a current checklist before release. Does not establish aquarium suitability, captive care, compatibility, adult aquarium size or water parameters.",
     attribution: "GBIF Secretariat. GBIF Backbone Taxonomy."
   },
   {
@@ -50,5 +50,5 @@ export const openDataSources: readonly OpenDataSource[] = [
 ] as const;
 
 export function isCommerciallyUsableOpenDataSource(source: OpenDataSource): boolean {
-  return source.commercialReuseAllowed === true && source.license === "CC-BY-4.0";
+  return source.commercialReuseAllowed === true && (source.license === "CC0-1.0" || source.license === "CC-BY-4.0");
 }
