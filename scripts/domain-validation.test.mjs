@@ -44,13 +44,16 @@ assert.equal(dateInputValue(addLocalDays(fixedDate, 1)), "2026-12-12");
 
 assert.ok(freshwaterPlantCatalog.length >= 10);
 assert.equal(plantReferences[0].id, "tropica-plant-catalog");
-assert.ok(freshwaterPlantCatalog.every((plant) => Array.isArray(plant.sourceIds) && ["source_linked", "needs_review"].includes(plant.reviewStatus)));
+assert.ok(freshwaterPlantCatalog.length >= 20);
+assert.ok(freshwaterPlantCatalog.every((plant) => Array.isArray(plant.sourceIds) && Array.isArray(plant.sourceLinkedFields) && ["source_linked", "needs_review"].includes(plant.reviewStatus)));
+assert.ok(freshwaterPlantCatalog.filter((plant) => plant.reviewStatus === "source_linked").every((plant) => plant.sourceIds.length > 0 && plant.sourceLinkedFields.length > 0));
+assert.ok(freshwaterPlantCatalog.filter((plant) => plant.reviewStatus === "needs_review").every((plant) => plant.sourceIds.length === 0 && plant.sourceLinkedFields.length === 0));
 assert.ok(freshwaterPlantCatalog.filter((plant) => plant.reviewStatus === "source_linked").every((plant) => plant.sourceIds.every((id) => plantReferences.some((source) => source.id === id))));
 assert.ok(freshwaterPlantCatalog.some((plant) => plant.reviewStatus === "needs_review"));
 assert.ok(freshwaterPlantCatalog.every((plant) => plant.name && plant.group && plant.placement && plant.lightLevel && plant.waterType === "freshwater"));
 assert.ok(freshwaterPlantCatalog.some((plant) => plant.beginnerFriendly));
 assert.deepEqual(new Set(freshwaterPlantCatalog.map((plant) => plant.group)), new Set(["Rhizome", "Rosette", "Stem", "Moss", "Carpet"]));
-assert.ok(freshwaterPlantCatalog.every((plant) => ["Low", "Low–medium", "Medium", "Medium–high"].includes(plant.lightLevel)));
+assert.ok(freshwaterPlantCatalog.every((plant) => ["Low", "Low–medium", "Medium", "Medium–high", "Not specified"].includes(plant.lightLevel)));
 assert.ok(freshwaterPlantCatalog.some((plant) => plant.placement === "Floating"));
 assert.ok(filterPlantCatalog(freshwaterPlantCatalog, { placement: "Floating" }).every((plant) => plant.placement === "Floating"));
 assert.ok(filterPlantCatalog(freshwaterPlantCatalog, { group: "Rhizome" }).every((plant) => plant.group === "Rhizome"));
