@@ -24,7 +24,8 @@ export const waterTestRepository = {
   },
   async create(test: WaterTest): Promise<void> {
     const tank = await tankRepository.getById(test.tankId);
-    assertTankReferenceExists(test.tankId, tank ? [tank] : []);
+    if (!tank) throw new Error("This record needs an active aquarium. The selected aquarium may be archived or no longer exist.");
+    assertTankReferenceExists(test.tankId, [tank]);
     const measurementIssues = validateWaterTestForTank(test, tank.type);
     if (measurementIssues.length) throw new Error(measurementIssues[0].message);
     await updateCollection((collection) => {
@@ -33,7 +34,11 @@ export const waterTestRepository = {
     });
   },
   async update(test: WaterTest): Promise<void> {
-    assertTankReferenceExists(test.tankId, [await tankRepository.getById(test.tankId)].filter((tank): tank is NonNullable<typeof tank> => tank !== null));
+    const tank = await tankRepository.getById(test.tankId);
+    if (!tank) throw new Error("This record needs an active aquarium. The selected aquarium may be archived or no longer exist.");
+    assertTankReferenceExists(test.tankId, [tank]);
+    const measurementIssues = validateWaterTestForTank(test, tank.type);
+    if (measurementIssues.length) throw new Error(measurementIssues[0].message);
     await updateCollection((collection) => {
       if (!collection.items.some((item) => item.id === test.id)) throw new Error("This test entry could not be found.");
       return { ...collection, items: collection.items.map((item) => item.id === test.id ? test : item) };
