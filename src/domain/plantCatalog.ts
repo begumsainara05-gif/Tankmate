@@ -1,4 +1,4 @@
-export type PlantLightLevel = "Low" | "Low–medium" | "Medium" | "Medium–high";
+export type PlantLightLevel = "Low" | "Low–medium" | "Medium" | "Medium–high" | "Not specified";
 export type PlantPlacement = "Foreground" | "Midground" | "Background" | "Floating" | "Attach to hardscape";
 
 export type PlantGroup = "Rhizome" | "Rosette" | "Stem" | "Moss" | "Carpet";
@@ -13,22 +13,32 @@ export type AquariumPlant = {
   waterType: PlantWaterType;
   sourceIds: readonly string[];
   reviewStatus: "source_linked" | "needs_review";
+  sourceLinkedFields: readonly string[];
 };
 
 /** Broad starter suggestions for freshwater aquariums, not species-specific guarantees. */
 export const freshwaterPlantCatalog: readonly AquariumPlant[] = [
-  { name: "Anubias nana", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Low", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked" },
-  { name: "Java fern", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Low–medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked" },
-  { name: "Java moss", group: "Moss", placement: "Attach to hardscape", lightLevel: "Low–medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked" },
-  { name: "Bucephalandra", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Low–medium", beginnerFriendly: false, waterType: "freshwater", sourceIds: [], reviewStatus: "needs_review" },
-  { name: "Cryptocoryne wendtii", group: "Rosette", placement: "Midground", lightLevel: "Low–medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked" },
-  { name: "Amazon sword", group: "Rosette", placement: "Background", lightLevel: "Medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: [], reviewStatus: "needs_review" },
-  { name: "Vallisneria", group: "Rosette", placement: "Background", lightLevel: "Medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked" },
-  { name: "Dwarf sagittaria", group: "Carpet", placement: "Foreground", lightLevel: "Medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked" },
-  { name: "Hornwort", group: "Stem", placement: "Floating", lightLevel: "Low–medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: [], reviewStatus: "needs_review" },
-  { name: "Water sprite", group: "Stem", placement: "Background", lightLevel: "Medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: [], reviewStatus: "needs_review" },
-  { name: "Rotala rotundifolia", group: "Stem", placement: "Background", lightLevel: "Medium–high", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked" },
-  { name: "Ludwigia repens", group: "Stem", placement: "Background", lightLevel: "Medium", beginnerFriendly: false, waterType: "freshwater", sourceIds: [], reviewStatus: "needs_review" }
+  { name: "Anubias nana", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Low", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement or difficulty where stated"] },
+  { name: "Java fern", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Low–medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement or difficulty where stated"] },
+  { name: "Java moss", group: "Moss", placement: "Attach to hardscape", lightLevel: "Low–medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement or difficulty where stated"] },
+  { name: "Bucephalandra", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Low–medium", beginnerFriendly: false, waterType: "freshwater", sourceIds: [], reviewStatus: "needs_review", sourceLinkedFields: [] },
+  { name: "Cryptocoryne wendtii", group: "Rosette", placement: "Midground", lightLevel: "Low–medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement or difficulty where stated"] },
+  { name: "Amazon sword", group: "Rosette", placement: "Background", lightLevel: "Medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: [], reviewStatus: "needs_review", sourceLinkedFields: [] },
+  { name: "Vallisneria", group: "Rosette", placement: "Background", lightLevel: "Medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement or difficulty where stated"] },
+  { name: "Dwarf sagittaria", group: "Carpet", placement: "Foreground", lightLevel: "Medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement or difficulty where stated"] },
+  { name: "Hornwort", group: "Stem", placement: "Floating", lightLevel: "Low–medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: [], reviewStatus: "needs_review", sourceLinkedFields: [] },
+  { name: "Water sprite", group: "Stem", placement: "Background", lightLevel: "Medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: [], reviewStatus: "needs_review", sourceLinkedFields: [] },
+  { name: "Rotala rotundifolia", group: "Stem", placement: "Background", lightLevel: "Medium–high", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement or difficulty where stated"] },
+  { name: "Ludwigia repens", group: "Stem", placement: "Background", lightLevel: "Medium", beginnerFriendly: false, waterType: "freshwater", sourceIds: [], reviewStatus: "needs_review", sourceLinkedFields: [] },
+  { name: "Anubias barteri nana", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rhizome growth form", "beginner difficulty", "attachment to wood or rock"] },
+  { name: "Anubias barteri 'Petite'", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rhizome growth form", "beginner difficulty", "attachment to wood or rock"] },
+  { name: "Cryptocoryne wendtii 'Green'", group: "Rosette", placement: "Midground", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rosette growth form", "beginner difficulty", "shade tolerance"] },
+  { name: "Cryptocoryne wendtii 'Tropica'", group: "Rosette", placement: "Midground", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rosette growth form", "beginner difficulty", "shade tolerance"] },
+  { name: "Sagittaria subulata", group: "Carpet", placement: "Foreground", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "foreground placement", "beginner difficulty"] },
+  { name: "Taxiphyllum barbieri (Java moss)", group: "Moss", placement: "Attach to hardscape", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "moss growth form", "beginner difficulty", "attachment to wood or rock"] },
+  { name: "Bucephalandra pygmaea 'Bukit Kelam'", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rhizome growth form", "attachment to hardscape"] },
+  { name: "Staurogyne repens", group: "Stem", placement: "Foreground", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "compact growth", "foreground use"] },
+  { name: "Taxiphyllum sp. 'Spiky Moss'", group: "Moss", placement: "Attach to hardscape", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "moss growth form", "low-light tolerance"] }
 ];
 
 /** Filter the starter catalog by growth form, placement and experience level. */
