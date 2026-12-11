@@ -26,7 +26,7 @@ jobs:
       - name: Generate lockfile from declared package versions
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Verify clean installation from generated lockfile
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Verify app checks against locked dependency tree
         run: |
           npm test
