@@ -961,12 +961,43 @@ const fish: FishSpecies[] = [
 // Apply only explicitly group-level source-backed profiles where the catalog has no
 // profile yet. Each populated fact carries a note so the UI/review workflow can
 // distinguish group guidance from species-specific husbandry.
+const addGroupLevelNotes = (
+  profile: FishCareProfile,
+  groupName: string,
+  omitFields: readonly string[] = []
+): FishCareProfile => {
+  const facts = Object.fromEntries(
+    Object.entries(profile)
+      .filter(([key]) => key !== "unknownFields" && !omitFields.includes(key))
+      .map(([key, rawFact]) => {
+        const fact = rawFact as SourcedFact<unknown>;
+        return [key, {
+          ...fact,
+          note: [fact.note, `Group-level ${groupName} guidance; do not treat this as a species-specific value.`]
+            .filter(Boolean)
+            .join(" ")
+        }];
+      })
+  );
+  return {
+    ...facts,
+    unknownFields: [
+      ...profile.unknownFields,
+      ...omitFields.map((field) => `species-specific ${field} not supplied by group-level source`)
+    ]
+  } as FishCareProfile;
+};
+
 const fishWithGroupCareProfiles: readonly FishSpecies[] = fish.map((entry) => {
   if (entry.profile) return entry;
-  const groupProfile =
-    entry.group === "Tetras" ? tetraGroupProfile :
-    entry.group === "Barbs" ? barbGroupProfile :
-    undefined;
+  let groupProfile: FishCareProfile | undefined;
+  if (entry.group === "Tetras") groupProfile = tetraGroupProfile;
+  else if (entry.group === "Barbs") groupProfile = barbGroupProfile;
+  else if (entry.group === "Rasboras") groupProfile = addGroupLevelNotes(rasboraProfile, "rasbora", ["adultSizeCm", "minimumTankLitres"]);
+  else if (entry.group === "Danios") groupProfile = addGroupLevelNotes(danioProfile, "danio", ["adultSizeCm"]);
+  else if (entry.group === "Gouramis") groupProfile = addGroupLevelNotes(gouramiFoodProfile, "gourami");
+  else if (entry.group === "Rainbowfish") groupProfile = addGroupLevelNotes(rainbowfishFoodProfile, "rainbowfish");
+  else if (entry.group === "Killifish") groupProfile = addGroupLevelNotes(killifishFoodProfile, "killifish");
   if (!groupProfile) return entry;
   return {
     ...entry,
