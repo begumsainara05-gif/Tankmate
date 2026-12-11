@@ -16,10 +16,10 @@ export async function exportTankmateBackupFromStorage(
     const [tanksRaw, testsRaw, tasksRaw, inventoryRaw] = await Promise.all(
       BACKUP_STORAGE_KEYS.map((key) => storage.getItem(key))
     );
-    const tanks = parseVersionedCollection(tanksRaw, 1, isValidTankRecord, "tank data").items;
-    const waterTests = parseVersionedCollection(testsRaw, 1, isValidWaterTestRecord, "water journal").items;
-    const careTasks = parseVersionedCollection(tasksRaw, 1, isValidMaintenanceTaskRecord, "care schedule").items;
-    const inventory = parseVersionedCollection(inventoryRaw, 1, isValidInventoryRecord, "livestock and plant records").items;
+    const tanks = parseVersionedCollection(tanksRaw, 1, isValidTankRecord, "tank data", 500).items;
+    const waterTests = parseVersionedCollection(testsRaw, 1, isValidWaterTestRecord, "water journal", 20_000).items;
+    const careTasks = parseVersionedCollection(tasksRaw, 1, isValidMaintenanceTaskRecord, "care schedule", 10_000).items;
+    const inventory = parseVersionedCollection(inventoryRaw, 1, isValidInventoryRecord, "livestock and plant records", 10_000).items;
     const payload = JSON.stringify({
       format: "tankmate-local-backup",
       schemaVersion: 1,
