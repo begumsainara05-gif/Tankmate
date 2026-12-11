@@ -11,10 +11,13 @@
 - Per-parameter trends based only on saved readings, with 7-day/30-day/all ranges and sparse-data messaging.
 - Care tasks with categories, due dates, notes, completion, edit/delete, and All/Open/Overdue/Completed filters.
 - Basic livestock and plant inventory with create/edit/delete.
-- User-initiated JSON backup export and validated paste-based restore.\n- Backup export now reads all four collections as one serialized snapshot, validates cross-record tank references, and refuses to export corrupt or inconsistent local data.
+- User-initiated JSON backup export and validated paste-based restore.
+- Backup export now reads all four collections as one serialized snapshot, validates cross-record tank references, and refuses to export corrupt or inconsistent local data.
 - Backup schema validation with record limits, duplicate-ID checks, date/numeric validation, and tank-reference integrity.
 - Backup restore orchestration with pre-write snapshots and best-effort rollback.
-- Shared versioned-collection parsing and record-level validation for all four local repositories.\n- A single in-runtime storage operation queue serializes collection reads, read-modify-write saves, and multi-collection backup restores to prevent lost updates and partial-restore reads.\n- Concurrent-write and queued-read regression tests verify saves are not lost and failed operations do not block later writes.
+- Shared versioned-collection parsing and record-level validation for all four local repositories.
+- A single in-runtime storage operation queue serializes collection reads, read-modify-write saves, and multi-collection backup restores to prevent lost updates and partial-restore reads.
+- Concurrent-write and queued-read regression tests verify saves are not lost and failed operations do not block later writes.
 - Shared strict date validation; impossible dates such as February 30 are rejected.
 - Local calendar date utilities prevent UTC timezone shifts in date inputs, due-date overdue checks, and date-only display.
 - Automated tests for backup validation, restore fault injection, domain validation, and local collection integrity.
@@ -22,7 +25,7 @@
 - Expo SDK 54 peer dependencies for expo-constants, expo-linking, and expo-font are explicitly installed.
 
 ## Latest automated verification
-GitHub Actions run **48653708649** completed successfully on commit 51fd9ab70707421361a0e2368d3809851aa1951f:
+Latest storage-serialization and backup-snapshot changes are awaiting GitHub Actions verification. The last fully successful run was **48653708649** on commit 51fd9ab70707421361a0e2368d3809851aa1951f:
 - npm test — passed (backup/restore, domain/date, and local collection tests).
 - npm run typecheck — passed.
 - npx expo-doctor — passed.
