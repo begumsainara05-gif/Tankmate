@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
+import { Platform } from "react-native";
 import type { MaintenanceTask, Tank } from "@/domain/types";
 import { buildCareReminderPlan } from "@/domain/careReminders";
 
@@ -19,7 +20,7 @@ export async function areCareNotificationsEnabled(): Promise<boolean> {
 }
 
 export async function enableCareNotifications(): Promise<boolean> {
-  if (process.env.EXPO_OS === "android") {
+  if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("care-reminders", {
       name: "Care reminders",
       importance: Notifications.AndroidImportance.DEFAULT,
