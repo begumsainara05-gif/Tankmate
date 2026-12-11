@@ -688,5 +688,5 @@ export function filterFishForCurrentTankType(
   results: readonly FishSpecies[],
   tankType: "freshwater" | "planted"
 ): FishSpecies[] {
-  return results.filter((entry) => entry.waterType === "freshwater");
+  return results.filter((entry) => (tankType === "freshwater" || tankType === "planted") && entry.waterType === "freshwater");
 }
