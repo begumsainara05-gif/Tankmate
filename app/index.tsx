@@ -1,7 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, u<View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Care notifications</Text><Text style={styles.sectionHint}>Optional on-device reminders for upcoming care tasks.</Text></View></View>
-            <View style={styles.formInfo}><Ionicons name="notifications-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Reminders are scheduled locally on this device for 9:00 AM on the task due date. Tankmate does not send your aquarium data to a notification server.</Text></View>
-            <Pressable onPress={() => void toggleCareNotifications()} style={[styles.secondarySmall,{justifyContent:"center",marginTop:10,marginBottom:20}]} accessibilityRole="button" accessibilityLabel={careNotificationsEnabled ? "Disable care notifications" : "Enable care notifications"} accessibilityState={{selected:careNotificationsEnabled}}><Ionicons name={careNotificationsEnabled ? "notifications-off-outline" : "notifications-outline"} size={16} color={colors.forest}/><Text style={styles.secondarySmallText}>{careNotificationsEnabled ? "Disable care reminders" : "Enable care reminders"}</Text></Pressable>
-            seState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Platform,
@@ -841,6 +838,9 @@ export default function HomeScreen() {
         )}
         {tab === "Settings" && (
           <>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Care notifications</Text><Text style={styles.sectionHint}>Optional on-device reminders for upcoming care tasks.</Text></View></View>
+            <View style={styles.formInfo}><Ionicons name="notifications-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Reminders are scheduled locally on this device for 9:00 AM on the task due date. Tankmate does not send your aquarium data to a notification server.</Text></View>
+            <Pressable onPress={() => void toggleCareNotifications()} style={[styles.secondarySmall,{justifyContent:"center",marginTop:10,marginBottom:20}]} accessibilityRole="button" accessibilityLabel={careNotificationsEnabled ? "Disable care notifications" : "Enable care notifications"} accessibilityState={{selected:careNotificationsEnabled}}><Ionicons name={careNotificationsEnabled ? "notifications-off-outline" : "notifications-outline"} size={16} color={colors.forest}/><Text style={styles.secondarySmallText}>{careNotificationsEnabled ? "Disable care reminders" : "Enable care reminders"}</Text></Pressable>
             <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Display units</Text><Text style={styles.sectionHint}>Change how measurements are shown. Saved water readings stay unchanged.</Text></View></View>
             <View style={styles.formInfo}><Ionicons name="globe-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Metric uses litres and Celsius. Imperial uses US gallons and Fahrenheit.</Text></View>
             <View style={[styles.choiceRow,{marginBottom:18,marginTop:10}]}><Choice label="Metric · L / °C" active={unitSystem === "metric"} onPress={() => void saveUnitSystem("metric")}/><Choice label="Imperial · US gal / °F" active={unitSystem === "imperial"} onPress={() => void saveUnitSystem("imperial")}/></View>
