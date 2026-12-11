@@ -26,7 +26,7 @@ Brand PNGs belong in `assets/icons/` and `assets/splash/`. See the supplied Tank
 Tank profiles; water parameter journal and trends; care tasks; livestock and plant inventory; validated JSON backup export/restore; explicit local-data deletion.
 
 ## Technology
-React Native, Expo SDK 54, TypeScript, Expo Router and AsyncStorage. GitHub Actions runs automated tests, TypeScript, Expo configuration checks and catalog integrity reporting. Expo Doctor and Android export run only when the original approved PNG brand pack is present; a green validation run with those assets missing is not an Android build result.
+React Native 0.88, Expo SDK 58, React 19.3, TypeScript, Expo Router and AsyncStorage. The project requires Node.js 22.13 or newer. GitHub Actions runs automated tests, TypeScript, Expo configuration checks and catalog integrity reporting. Expo Doctor and Android export run only when the original approved PNG brand pack is present; a green validation run with those assets missing is not an Android build result.
 
 ## Run locally
 Requires Node.js 22 and npm.
