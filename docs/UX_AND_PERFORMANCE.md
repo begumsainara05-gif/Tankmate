@@ -11,7 +11,7 @@ Tankmate should feel calm, precise, and dependable—like premium marine hardwar
 - Confirm destructive actions and prefer archive over permanent deletion.
 - Keep touch targets comfortable and maintain readable contrast.
 - Avoid decorative status indicators that imply fish health or water safety.
-- Use cyan for interaction and focus, gold sparingly for premium or informational emphasis, and semantic status colours only when a validated rule exists.
+- Use the approved deep-teal/lagoon/seafoam palette; reserve amber clay for restrained emphasis. Use semantic status colours only when a validated, scoped rule exists.
 
 ## Speed and responsiveness
 - Render a useful local screen before any optional network work.
@@ -37,18 +37,16 @@ Tankmate should feel calm, precise, and dependable—like premium marine hardwar
 - Screen-reader labels and font scaling are supported.
 - A failed save can be retried without retyping the entire form.
 
-## Visual system — Abyssal Slate & Bioluminescence
-The app is dark-mode-first and uses centralized semantic tokens in `src/theme.ts`:
-- Abyssal Obsidian canvas: `#071117`.
-- Deep Trench elevated cards, sheets, and modals: `#0F202A`.
-- Subtle dividers: `rgba(237,246,249,0.08)`.
-- Bioluminescent Cyan interaction accent: `#2CE6D8`; filled primary actions use Abyssal Obsidian text for contrast.
-- Champagne Gold premium emphasis: `#DFBE7A`; reserve it for occasional highlights.
-- Seafoam Mist primary text: `#EDF6F9`.
-- Slate Current secondary labels: `#7E9AA8`.
-- Semantic status tokens: optimal `#22C55E`, warning `#F59E0B`, critical `#EF4444`. Status backgrounds use approximately 15% opacity.
+## Approved visual system — Premium Natural Marine
+The app uses centralized semantic tokens in `src/theme.ts` and the approved Tankmate brand palette:
+- Deep teal primary canvas: `#0B3C49`.
+- Lagoon surfaces and primary interaction colour: `#1F6F78`.
+- Seafoam secondary accent: `#7FB7A8`.
+- Sand text/highlight tone: `#E8E3D3`.
+- Amber clay emphasis: `#C9864A`.
+- Dark splash background: `#071F27`.
 
-Use clean system/geometric sans-serif typography, tabular numerals for parameter readouts, generous 16–24 point card padding, and a consistent 16-point card radius. Avoid generic bright-blue surfaces and cartoonish decorative graphics. Cyan glow/borders may identify future assistant entry points, but no assistant action should appear functional until a secure backend and consent flow exist.
+Keep the interface cohesive with generous spacing, readable system typography, tabular numerals for parameter readouts, consistent rounded cards, and strong contrast. Do not introduce a competing palette or replace the approved icon/splash artwork with approximations. Cyan-glow assistant styling is not part of the current approved visual system and no assistant feature should appear functional until a future scope explicitly authorizes it.
 
 Never infer aquarium safety from colour alone. The app currently records and displays readings; it does not apply universal safe/unsafe classifications or diagnose fish health. Only show a semantic status pill when the threshold is species/setup-aware, sourced, and clearly explained. Until then, show the recorded value and date without a status judgement.
 
