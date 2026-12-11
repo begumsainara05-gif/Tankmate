@@ -44,10 +44,10 @@ This verifies automated tests, static checks, and JavaScript bundle export. It d
 - AsyncStorage has no multi-key transaction. Failed restores trigger best-effort rollback; the implementation verifies the rollback by reading the stored values back, but a process termination or storage failure can still prevent recovery.
 - Local AsyncStorage data is not encrypted by this app. Exported JSON may contain private tank notes; users should share it only with a trusted destination.
 - Recurring schedules, local notifications, species reference content, and advanced charting are not implemented.
-- No committed dependency lockfile exists yet; CI currently uses `npm install`, not reproducible `npm ci`.
+- No committed dependency lockfile exists yet; the main CI workflow still uses `npm install`. A manual workflow now generates a lockfile on GitHub Actions, verifies it with a clean `npm ci` plus the full app checks, and opens a review-only pull request. It does not merge automatically.
 
 ## Production blockers
-- Generate and review a committed dependency lockfile, then switch CI to `npm ci`.
+- Run the manual lockfile-preparation workflow, review the generated dependency tree in its pull request, merge only after review, then switch main CI to `npm ci`.
 - Confirm stable Android application ID and iOS bundle identifier with the owner; add final app icon, splash artwork, and store metadata.
 - Produce signed Android and iOS builds and test installation/upgrades on physical devices.
 - Complete accessibility review (screen readers, text scaling, contrast, touch targets) on devices.
