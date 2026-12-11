@@ -48,6 +48,7 @@ assert.throws(() => parseVersionedCollection(JSON.stringify({ version: 2, items:
 assert.throws(() => parseVersionedCollection(JSON.stringify({ version: 1, items: [{ ...tank, volumeValue: -1 }] }), 1, isValidTankRecord, "tank"), /invalid or duplicate records/i);
 assert.throws(() => parseVersionedCollection(JSON.stringify({ version: 1, items: [tank, tank] }), 1, isValidTankRecord, "tank"), /invalid or duplicate records/i);
 assert.throws(() => parseVersionedCollection(JSON.stringify({ version: 1, items: "not-an-array" }), 1, isValidTankRecord, "tank"), /unsupported format/i);
+assert.throws(() => parseVersionedCollection(JSON.stringify({ version: 1, items: [tank], hiddenMetadata: "not-supported" }), 1, isValidTankRecord, "tank"), /unsupported format/i);
 
 const saved = new Map();
 const storage = {
