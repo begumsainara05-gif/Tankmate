@@ -3,7 +3,7 @@ import { petFishCatalog, fishSources } from "../src/domain/fishCatalog.ts";
 import { freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
 import { plantReferences } from "../src/domain/plantSources.ts";
 
-const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+const validDate = (value) => {\n  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;\n  const parsed = new Date(`${value}T00:00:00.000Z`);\n  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;\n};
 const sourceMap = (sources, label) => {
   const ids = new Set();
   for (const source of sources) {
