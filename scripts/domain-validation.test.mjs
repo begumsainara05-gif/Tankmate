@@ -39,7 +39,8 @@ assert.equal(dateInputValue(addLocalDays(fixedDate, 1)), "2026-12-12");
 assert.ok(freshwaterPlantCatalog.length >= 10);
 assert.ok(freshwaterPlantCatalog.every((plant) => plant.name && plant.group && plant.placement && plant.lightLevel));
 assert.ok(freshwaterPlantCatalog.some((plant) => plant.beginnerFriendly));
-assert.deepEqual(new Set(freshwaterPlantCatalog.map((plant) => plant.group)), new Set(["Rhizome", "Rosette", "Stem", "Moss", "Floating", "Carpet"]));
+assert.deepEqual(new Set(freshwaterPlantCatalog.map((plant) => plant.group)), new Set(["Rhizome", "Rosette", "Stem", "Moss", "Carpet"]));
 assert.ok(freshwaterPlantCatalog.every((plant) => ["Low", "Low–medium", "Medium", "Medium–high"].includes(plant.lightLevel)));
+assert.ok(freshwaterPlantCatalog.some((plant) => plant.placement === "Floating"));
 
 console.log("Domain validation tests passed.");
