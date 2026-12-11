@@ -128,3 +128,15 @@ The project owner has explicitly accepted the original approved branding asset r
 - [x] Added the 400 KB npm package lockfile to this working branch from the existing lockfile PR's exact source file; no PR merge was performed.
 - [ ] Dedicated reproducible-install workflow run 48848759861 is still pending; wait for `npm ci` verification before declaring lockfile verification complete.
 - [ ] The original approved artwork, EAS owner signing, physical-device QA, source reuse permissions and owner-approved privacy/legal review remain release gates.
+
+## Verification checkpoint — 12 December 2026
+
+This checkpoint supersedes the older pending lockfile/audit notes above.
+
+- [x] Branding branch validation passed on commit `68c446566f9bf91acf576b71edbaf017436e661d` (run 48849910185).
+- [x] Dedicated reproducible-install workflow passed on the same commit (run 48849910267): lockfile refresh step, `npm ci`, automated tests, TypeScript and Expo public configuration all completed successfully. The original approved artwork was absent, so the asset-dependent Expo Doctor/Android export gate remained deferred.
+- [x] CodeQL passed on the same commit (run 48849910258).
+- [x] The workflow synchronized `package-lock.json` back to the branch in commit `267655529f3deb064e6a483c653b47e2aa76ae3e`.
+- [x] Preliminary licensing review expanded to distinguish GBIF taxonomy/occurrence records from husbandry facts and individual image licences; no new third-party content has been imported or marked cleared.
+- [ ] Re-run validation on the post-lockfile commit before treating that exact commit as the final release candidate.
+- [ ] Original approved assets, authenticated EAS signing, physical-device QA, owner-approved privacy/legal details, and commercial source permissions remain open release blockers.
