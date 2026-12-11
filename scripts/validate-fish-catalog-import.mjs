@@ -29,11 +29,16 @@ for (const source of sources) {
   if (!source || typeof source.id !== "string" || !source.id.trim() ||
       typeof source.publisher !== "string" || !source.publisher.trim() ||
       typeof source.title !== "string" || !source.title.trim() ||
-      typeof source.url !== "string" || !source.url.startsWith("https://") ||
+      typeof source.url !== "string" || !/^https:\/\//.test(source.url) ||
       !allowedLicenses.has(source.license) ||
       typeof source.scope !== "string" || !source.scope.trim()) {
     fail("Every source needs an ID, publisher, title, HTTPS URL, scope and a reuse-permitting CC0-1.0 or CC-BY-4.0 license.");
     continue;
+  }
+  let parsedUrl;
+  try { parsedUrl = new URL(source.url); } catch { fail("Source URL is not a valid absolute URL: " + source.id); }
+  if (parsedUrl && (parsedUrl.protocol !== "https:" || !parsedUrl.hostname || parsedUrl.username || parsedUrl.password)) {
+    fail("Source URL must be HTTPS, have a hostname and contain no embedded credentials: " + source.id);
   }
   if (sourceById.has(source.id)) fail("Duplicate source ID: " + source.id);
   sourceById.set(source.id, source);
@@ -67,8 +72,11 @@ for (const fish of species) {
   if (fish.taxonomyStatus !== "accepted") {
     fail("Only accepted scientific names can be imported: " + fish.scientificName);
   }
-  if (!sourceById.has(fish.taxonomySourceId)) {
+  const taxonomySource = sourceById.get(fish.taxonomySourceId);
+  if (!taxonomySource) {
     fail("Missing taxonomy source " + fish.taxonomySourceId + " for " + fish.scientificName);
+  } else if (!/taxonomy|accepted scientific names|nomenclature|checklist/i.test(taxonomySource.scope)) {
+    fail("Taxonomy source scope must explicitly cover taxonomy or accepted scientific names: " + fish.scientificName);
   }
 
   if (fish.foodOptions) {
@@ -78,10 +86,12 @@ for (const fish of species) {
         (!Array.isArray(foods[key]) || foods[key].some((item) => typeof item !== "string" || !item.trim())))) {
       fail("Food options must use arrays of clear, non-empty food names/notes: " + fish.scientificName);
     }
+    const hasFoodItems = ["prepared", "frozen", "live", "plantFoods"].some((key) => Array.isArray(foods[key]) && foods[key].length > 0);
+    if (!hasFoodItems) fail("Food guidance must include at least one actual food category: " + fish.scientificName);
     if (!Array.isArray(foods.sourceIds) || foods.sourceIds.length === 0 ||
         foods.sourceIds.some((id) => !sourceById.has(id) || !/food|diet|feeding/i.test(sourceById.get(id).scope))) {
       fail("Every food guide needs at least one source whose declared scope explicitly covers food, diet or feeding: " + fish.scientificName);
-    } else {
+    } else if (hasFoodItems) {
       foodGuides++;
     }
   } else if (releaseReady) {
