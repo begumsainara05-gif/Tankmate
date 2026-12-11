@@ -2,8 +2,9 @@ import { petFishCatalog, fishSources, FISH_CATALOG_TARGET } from "../src/domain/
 import { freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
 import { plantReferences } from "../src/domain/plantSources.ts";
 
-const fishNames = petFishCatalog.map((fish) => fish.scientificName.trim().toLowerCase());
+const normalizedFishNames = petFishCatalog.map((fish) => fish.scientificName.trim().toLowerCase());
 const fishIds = petFishCatalog.map((fish) => fish.id);
+const duplicateValues = (values) => [...new Set(values.filter((value, index) => values.indexOf(value) !== index))];
 const careKeys = ["naturalHabitat", "diet", "foodOptions", "adultSizeCm", "temperament", "tankZone", "temperatureC", "ph", "ghDgh", "khDkh", "minimumTankLitres", "socialNeeds", "aquariumSetup", "cautions"];
 const fishCareCoverage = Object.fromEntries(careKeys.map((key) => [key, petFishCatalog.filter((fish) => !!fish.profile?.[key]).length]));
 const unresolvedFishSources = [];
@@ -15,16 +16,30 @@ for (const fish of petFishCatalog) {
     }
   }
 }
-const plantSourceLinked = freshwaterPlantCatalog.filter((plant) => plant.reviewStatus === "source_linked").length;
+const unresolvedPlantSources = [];
+for (const plant of freshwaterPlantCatalog) {
+  for (const sourceId of plant.sourceIds) {
+    if (!plantReferences.some((source) => source.id === sourceId)) unresolvedPlantSources.push({ plant: plant.name, sourceId });
+  }
+}
+const plantsByReviewStatus = Object.fromEntries(["source_linked", "needs_review"].map((status) => [status, freshwaterPlantCatalog.filter((plant) => plant.reviewStatus === status).length]));
+const plantFieldCoverage = Object.fromEntries(["identity", "growth form", "placement", "beginner difficulty", "shade tolerance", "lighting"].map((field) => [field, freshwaterPlantCatalog.filter((plant) => plant.sourceLinkedFields.some((item) => item.toLowerCase().includes(field))).length]));
+const duplicateFishNames = duplicateValues(normalizedFishNames);
+const duplicateFishIds = duplicateValues(fishIds);
+const duplicatePlantNames = duplicateValues(freshwaterPlantCatalog.map((plant) => plant.name.trim().toLowerCase()));
 const report = {
   generatedAt: new Date().toISOString(),
   fish: {
     target: FISH_CATALOG_TARGET,
     indexed: petFishCatalog.length,
+    remainingToTarget: Math.max(0, FISH_CATALOG_TARGET - petFishCatalog.length),
     progressPercent: Number((petFishCatalog.length / FISH_CATALOG_TARGET * 100).toFixed(1)),
-    uniqueScientificNames: new Set(fishNames).size,
+    uniqueScientificNames: new Set(normalizedFishNames).size,
     uniqueIds: new Set(fishIds).size,
+    duplicateScientificNames: duplicateFishNames,
+    duplicateIds: duplicateFishIds,
     waterTypes: Object.fromEntries(["freshwater", "brackish", "marine", "variable"].map((type) => [type, petFishCatalog.filter((fish) => fish.waterType === type).length])),
+    profileStatuses: Object.fromEntries(["verified", "partial", "needs_review"].map((status) => [status, petFishCatalog.filter((fish) => fish.profileStatus === status).length])),
     profiles: petFishCatalog.filter((fish) => !!fish.profile).length,
     foodGuides: petFishCatalog.filter((fish) => !!fish.profile?.foodOptions).length,
     careFieldCoverage: fishCareCoverage,
@@ -33,17 +48,22 @@ const report = {
   },
   plants: {
     freshwaterEntries: freshwaterPlantCatalog.length,
-    sourceLinkedEntries: plantSourceLinked,
-    needsReviewEntries: freshwaterPlantCatalog.length - plantSourceLinked,
+    reviewStatuses: plantsByReviewStatus,
+    sourceLinkedEntries: plantsByReviewStatus.source_linked,
+    needsReviewEntries: plantsByReviewStatus.needs_review,
     sourceReferences: plantReferences.length,
-    entriesByFieldStatus: Object.fromEntries(["identity", "growth form", "placement", "beginner difficulty", "shade tolerance"].map((field) => [field, freshwaterPlantCatalog.filter((plant) => plant.sourceLinkedFields.some((item) => item.toLowerCase().includes(field))).length]))
+    fieldEvidenceCoverage: plantFieldCoverage,
+    duplicateNames: duplicatePlantNames,
+    unresolvedSourceReferences: unresolvedPlantSources
   },
   releaseReadiness: {
     fishTargetReached: petFishCatalog.length >= FISH_CATALOG_TARGET,
-    fishNamesUnique: new Set(fishNames).size === petFishCatalog.length,
-    fishIdsUnique: new Set(fishIds).size === petFishCatalog.length,
+    fishNamesUnique: duplicateFishNames.length === 0,
+    fishIdsUnique: duplicateFishIds.length === 0,
     fishSourceReferencesResolved: unresolvedFishSources.length === 0,
-    warning: "This report measures catalog coverage. It does not replace source-license review, taxonomic acceptance checks, or husbandry review."
+    plantNamesUnique: duplicatePlantNames.length === 0,
+    plantSourceReferencesResolved: unresolvedPlantSources.length === 0,
+    warning: "Coverage counts do not prove that every fact is correct. Release still requires taxonomic acceptance, commercial license review, field-level source review, and husbandry validation."
   }
 };
 console.log(JSON.stringify(report, null, 2));
