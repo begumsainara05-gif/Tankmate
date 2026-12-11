@@ -140,3 +140,20 @@ This checkpoint supersedes the older pending lockfile/audit notes above.
 - [x] Preliminary licensing review expanded to distinguish GBIF taxonomy/occurrence records from husbandry facts and individual image licences; no new third-party content has been imported or marked cleared.
 - [ ] Re-run validation on the post-lockfile commit before treating that exact commit as the final release candidate.
 - [ ] Original approved assets, authenticated EAS signing, physical-device QA, owner-approved privacy/legal details, and commercial source permissions remain open release blockers.
+
+
+## Integration and main-branch verification — 12 December 2026
+
+- [x] Integrated the app foundation, data review documentation, Android safe-area/navigation corrections, CI asset gating, and privacy backup clarification through PR #9.
+- [x] PR #9 merged into `main`; merge commit: `bd6a74f1078c9f5ebc2cc8f0506dd2f68944df8c`.
+- [x] Full automated test suite and TypeScript passed on the integration commit.
+- [x] CodeQL passed on the integration commit after changing source URL tests to compare parsed hostnames.
+- [x] Main-branch CI passed on the merge commit (run 48870068264).
+- [x] Main-branch CodeQL passed on the merge commit (run 48870068306).
+- [x] CI now explicitly defers Expo Doctor's asset check and Android export when approved artwork is absent; a passing CI run is not represented as a successful Android build.
+- [ ] Six original approved brand PNG assets are still absent; Android export and signed APK/AAB remain unverified.
+- [ ] EAS project owner linking and authenticated signing remain unconfigured.
+- [ ] Physical Android device verification of the safe-area, navigation, collection filters, accessibility and data persistence remains outstanding.
+- [ ] Owner-approved privacy notice, terms, support contact and child/teen distribution review remain outstanding.
+- [ ] Fish and plant commercial reuse rights and species-level care-data review remain incomplete.
+- [ ] No store submission or public release has been made.
