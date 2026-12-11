@@ -23,6 +23,8 @@ for (const plant of freshwaterPlantCatalog) {
   }
 }
 const plantsByReviewStatus = Object.fromEntries(["source_linked", "needs_review"].map((status) => [status, freshwaterPlantCatalog.filter((plant) => plant.reviewStatus === status).length]));
+const fishSourcesByReuseStatus = Object.fromEntries(["confirmed", "review_required"].map((status) => [status, fishSources.filter((source) => source.commercialReuseStatus === status).length]));
+const plantSourcesByReuseStatus = Object.fromEntries(["confirmed", "review_required"].map((status) => [status, plantReferences.filter((source) => source.commercialReuseStatus === status).length]));
 const plantFieldCoverage = Object.fromEntries(["identity", "growth form", "placement", "beginner difficulty", "lighting"].map((field) => [field, freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, field)).length]));
 const duplicateFishNames = duplicateValues(normalizedFishNames);
 const duplicateFishIds = duplicateValues(fishIds);
@@ -44,6 +46,7 @@ const report = {
     foodGuides: petFishCatalog.filter((fish) => !!fish.profile?.foodOptions).length,
     careFieldCoverage: fishCareCoverage,
     sourceRecords: fishSources.length,
+    sourceReuseStatus: fishSourcesByReuseStatus,
     unresolvedSourceReferences: unresolvedFishSources
   },
   plants: {
@@ -52,6 +55,7 @@ const report = {
     sourceLinkedEntries: plantsByReviewStatus.source_linked,
     needsReviewEntries: plantsByReviewStatus.needs_review,
     sourceReferences: plantReferences.length,
+    sourceReuseStatus: plantSourcesByReuseStatus,
     fieldEvidenceCoverage: plantFieldCoverage,
     duplicateNames: duplicatePlantNames,
     unresolvedSourceReferences: unresolvedPlantSources
@@ -63,6 +67,8 @@ const report = {
     fishSourceReferencesResolved: unresolvedFishSources.length === 0,
     plantNamesUnique: duplicatePlantNames.length === 0,
     plantSourceReferencesResolved: unresolvedPlantSources.length === 0,
+    allFishSourceRightsConfirmed: fishSourcesByReuseStatus.review_required === 0,
+    allPlantSourceRightsConfirmed: plantSourcesByReuseStatus.review_required === 0,
     warning: "Coverage counts do not prove that every fact is correct. Release still requires taxonomic acceptance, commercial license review, field-level source review, and husbandry validation."
   }
 };
