@@ -54,3 +54,13 @@ The latest code checkpoint `35096ebf88ae2e512b36eb432f11600db468a3fe` passed all
 - Fish care status: 0 verified, 46 partial, 139 needs review; 46 food guides are present, but coverage does not imply every field is complete or independently reviewed.
 - Commercial reuse: all 17 fish sources and all 4 plant references remain `review_required`; no source rights are claimed as confirmed.
 - Added `docs/PRIVACY_NOTICE_DRAFT.md`; it is not approved or ready to publish and still needs owner contact, regional/age scope, final data-flow review and qualified review.
+
+## Engineering hardening update — 2026-12-11
+
+- [x] Backup and inventory validation now rejects cross-kind metadata contamination.
+- [x] Local collection envelopes reject unknown keys; repository mutation callbacks are validated before persistence.
+- [x] Local collection limits align with backup limits (500 tanks, 20,000 water tests, 10,000 care tasks and 10,000 inventory records).
+- [x] Regression tests cover invalid mutations, duplicate IDs, unknown envelope fields, cross-kind inventory metadata and oversized collections.
+- [x] Dependency-lockfile verification run 48846431504 passed all automated tests, TypeScript and Expo public configuration for commit `88eeed3c979ca9751b78d5e1a3ed429336b97e9a`.
+- [ ] A new npm audit gate for high-severity dependency vulnerabilities awaits its first CI result.
+- [ ] Lockfile PR #8 remains open and unmerged pending owner review.
