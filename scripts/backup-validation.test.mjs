@@ -13,7 +13,7 @@ const validBackup = () => ({
     }],
     waterTests: [{
       id: "test-1", tankId: "tank-1", testedAt: "2026-12-10T10:00:00.000Z",
-      ph: 7, ammoniaMgL: 0, createdAt: "2026-12-10T10:00:00.000Z"
+      ph: 7, ammoniaMgL: 0, ghDgh: 8, khDkh: 4, chlorineMgL: 0, createdAt: "2026-12-10T10:00:00.000Z"
     }],
     careTasks: [{
       id: "task-1", tankId: "tank-1", title: "Check filter", category: "filter",
@@ -28,6 +28,17 @@ const validBackup = () => ({
 
 assert.equal(validateTankmateBackup(validBackup()).appData.tanks.length, 1);
 assert.equal(parseTankmateBackup(JSON.stringify(validBackup())).appData.inventory.length, 1);
+const fishProfile = validBackup();
+fishProfile.appData.inventory[0] = {
+  id: "fish-1", tankId: "tank-1", kind: "livestock", name: "Neon tetra", quantity: 6,
+  species: "Paracheirodon innesi", food: "Species-appropriate prepared and frozen foods",
+  habitat: "Soft, planted freshwater habitat", feedingFrequency: "Keeper-verified schedule",
+  adultSize: "Keeper-entered adult size", temperament: "Peaceful shoaling fish",
+  tankZone: "Middle", waterTemperature: "Keeper-verified range", phRange: "Keeper-verified range",
+  minimumTankVolume: "See cited care source", createdAt: "2026-12-01T10:00:00.000Z"
+};
+fishProfile.appData.careTasks[0].category = "livestock_check";
+assert.equal(validateTankmateBackup(fishProfile).appData.inventory[0].food, "Species-appropriate prepared and frozen foods");
 
 const duplicate = validBackup();
 duplicate.appData.tanks.push({ ...duplicate.appData.tanks[0] });
