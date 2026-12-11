@@ -1,6 +1,7 @@
 import { petFishCatalog, fishSources, FISH_CATALOG_TARGET } from "../src/domain/fishCatalog.ts";
 import { freshwaterPlantCatalog, isPlantFieldSourceLinked } from "../src/domain/plantCatalog.ts";
 import { plantReferences } from "../src/domain/plantSources.ts";
+import { openDataSources, isCommerciallyUsableOpenDataSource } from "../src/domain/openDataSources.ts";
 
 const normalizedFishNames = petFishCatalog.map((fish) => fish.scientificName.trim().toLowerCase());
 const fishIds = petFishCatalog.map((fish) => fish.id);
@@ -45,6 +46,9 @@ for (const plant of freshwaterPlantCatalog) {
 const plantsByReviewStatus = Object.fromEntries(["source_linked", "needs_review"].map((status) => [status, freshwaterPlantCatalog.filter((plant) => plant.reviewStatus === status).length]));
 const fishSourcesByReuseStatus = Object.fromEntries(["confirmed", "review_required"].map((status) => [status, fishSources.filter((source) => source.commercialReuseStatus === status).length]));
 const plantSourcesByReuseStatus = Object.fromEntries(["confirmed", "review_required"].map((status) => [status, plantReferences.filter((source) => source.commercialReuseStatus === status).length]));
+const openDataSourcesByLicense = Object.fromEntries([...new Set(openDataSources.map((source) => source.license))].map((license) => [license, openDataSources.filter((source) => source.license === license).length]));
+const openDataSourcesCommerciallyUsable = openDataSources.filter(isCommerciallyUsableOpenDataSource).map((source) => source.id);
+const openDataSourcesBlockedOrConditional = openDataSources.filter((source) => !isCommerciallyUsableOpenDataSource(source)).map((source) => ({ id: source.id, license: source.license, commercialReuseAllowed: source.commercialReuseAllowed }));
 const plantFieldCoverage = Object.fromEntries(["identity", "growth form", "placement", "beginner difficulty", "lighting"].map((field) => [field, freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, field)).length]));
 const duplicateFishNames = duplicateValues(normalizedFishNames);
 const duplicateFishIds = duplicateValues(fishIds);
@@ -77,7 +81,7 @@ const report = {
     sourceReuseStatus: fishSourcesByReuseStatus,
     unresolvedSourceReferences: unresolvedFishSources
   },
-  plants: {
+  openDataGovernance: {\n    registeredSources: openDataSources.length,\n    licenses: openDataSourcesByLicense,\n    commerciallyUsableSourceIds: openDataSourcesCommerciallyUsable,\n    blockedOrConditionalSources: openDataSourcesBlockedOrConditional\n  },\n  plants: {
     freshwaterEntries: freshwaterPlantCatalog.length,
     reviewStatuses: plantsByReviewStatus,
     sourceLinkedEntries: plantsByReviewStatus.source_linked,
