@@ -1,4 +1,4 @@
-import { withStorageLock } from "../domain/storageLock";
+import { withStorageLock } from "../domain/storageLock.ts";
 
 export type VersionedCollection<T> = {
   version: number;
