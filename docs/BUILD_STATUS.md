@@ -3,8 +3,8 @@
 **Updated:** 2026-12-11  
 **Version:** 1.0.0 · branded local-first MVP  
 **Working branch:** `branding-eas-setup`  
-**Current branch head:** `6a1ebb8cf1cc1ed6b6014eaa6428236da7f65b94`  
-**Branch comparison:** 14 commits ahead of `main`, 0 behind.
+**Current code checkpoint:** `0de9b3b4b4fe1c253f7c64c1350559f3c75e1d17`  
+**Branch comparison:** 215 commits ahead of `main`, 2 behind; branches are diverged and must not be merged or synchronized blindly.
 
 ## Completed and verified
 - Dedicated branding-branch CI workflow is in place.
@@ -44,4 +44,4 @@ Tank profiles; water-test journal and trends; care tasks; livestock and plant in
 Data is local AsyncStorage only, not encrypted by this app, and has no account/cloud sync. Backup is user-initiated. Restore rollback is best-effort and not atomic. Tankmate does not diagnose fish illness or classify water as universally safe/unsafe.
 
 ## Verification status
-The latest GitHub Actions code-validation runs completed successfully: dependency lockfile verification and branding branch validation. This does not yet constitute a complete native Android build or device-release test. No signed build has been produced. Tankmate remains **not production-ready** until all applicable release gates are evidenced and the owner explicitly approves release.
+The latest fully completed code-validation checkpoint was run 48840712197, which passed fish-import validation, automated tests, TypeScript, catalog reporting and Expo configuration. Subsequent source-evidence and commercial-reuse tracking changes have newer CI runs queued/in progress and must pass before being treated as verified. The branch is 215 commits ahead and 2 behind main; it remains unmerged. This does not constitute a complete native Android build or device-release test. No signed build has been produced. Tankmate remains **not production-ready** until all applicable release gates are evidenced and the owner explicitly approves release.
