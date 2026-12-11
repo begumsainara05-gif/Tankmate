@@ -49,6 +49,8 @@ const accessibilityChecks = [
   ["choice selected state", app.includes("accessibilityLabel={label} accessibilityState={{selected:active}}")],
   ["primary button busy state", app.includes("accessibilityState={{disabled:loading,busy:loading}}")],
   ["care task checkbox state", app.includes('accessibilityRole="checkbox" accessibilityState={{checked: !!task.completedAt}}')],
+  ["salinity fields restricted to brackish and marine tanks", app.includes('(activeTank?.type === "brackish" || activeTank?.type === "marine") && <>')],
+  ["salinity chart metrics hidden for freshwater tanks", app.includes("const visibleMetricOptions = metricOptions.filter") && app.includes("{visibleMetricOptions.map((metric) =>")],
   ["fish search result accessible label", app.includes('accessibilityLabel={"Select " + fish.commonName}')],
   ["plant filter accessible label", app.includes('accessibilityLabel="Filter beginner-friendly plants"')],
   ["error announcement", app.includes('style={styles.errorText} accessibilityRole="alert"')]
