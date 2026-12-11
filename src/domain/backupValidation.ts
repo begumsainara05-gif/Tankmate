@@ -63,7 +63,9 @@ export function isValidInventoryRecord(value: unknown): value is TankLifeEntry {
   return hasIdAndTank(value) && (value.kind === "livestock" || value.kind === "plant") &&
     isText(value.name, 120) && Number.isInteger(value.quantity) &&
     typeof value.quantity === "number" && value.quantity > 0 &&
-    isDate(value.createdAt) && isOptionalText(value.notes, 5000);
+    isDate(value.createdAt) && isOptionalText(value.notes, 5000) &&
+    isOptionalText(value.species, 160) && isOptionalText(value.food, 1000) &&
+    isOptionalText(value.habitat, 1000) && isOptionalText(value.feedingFrequency, 300);
 }
 
 /**
