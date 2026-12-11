@@ -1,0 +1,80 @@
+# Tankmate Release Readiness
+
+This document is the release gate for the current Expo application. A checked item must have evidence in CI, a reproducible test, or a recorded device/reviewer result. A feature existing in the UI is not proof that it is production-ready.
+
+## Release principles
+- Do not publish or distribute a public release without explicit project-owner approval.
+- Keep aquarium records local-first until a separately reviewed sync and privacy design exists.
+- Do not claim that one water reading certifies a tank as safe or diagnoses an animal.
+- Never turn unreviewed taxonomy or generic group advice into species-specific husbandry instructions.
+- Do not ship data whose license does not permit the intended commercial use.
+- Do not gate essential animal-care information behind a subscription.
+
+## Current implementation baseline
+- [x] Expo Router application and branded theme exist.
+- [x] Local repositories exist for tanks, water tests, maintenance and livestock/plants.
+- [x] Local backup export and validated restore flow exist.
+- [x] Backup restore validates all collections before writing and attempts verified rollback on failure.
+- [x] Local data deletion flow exists.
+- [x] Water test history includes freshwater and salinity-specific measurements.
+- [x] Metric/Imperial preference and display/input conversions exist.
+- [x] Manual livestock records support keeper-entered food, habitat and care notes.
+- [x] Fish catalog supports freshwater, brackish and marine discovery, with review status and source attribution.
+- [x] Plant catalog separates source-linked entries from entries needing review.
+- [x] Taxonomy review queue does not automatically import candidates into the production catalog.
+- [x] Catalog coverage report measures uniqueness and source-reference integrity.
+- [x] CI workflows are configured for validation, tests, TypeScript and Expo checks.
+
+## Release blockers
+### Build and device verification
+- [ ] Latest branding-eas-setup CI run is green for every required job.
+- [ ] Android production export/build completes from a clean checkout.
+- [ ] Install and launch on a physical Android device.
+- [ ] Verify narrow-screen layouts, horizontal scroll controls, keyboard behavior, safe areas and modal scrolling.
+- [ ] Verify app resume/restart while records are being saved.
+- [ ] Verify low-storage and interrupted-write behavior.
+- [ ] Verify the app handles empty, large and malformed local datasets without crashing.
+- [ ] Test accessibility: text scaling, contrast, touch targets, labels and screen-reader navigation.
+- [ ] Verify app icon, splash screen, package identifier, versioning and Android permissions.
+
+### Data and animal-care quality
+- [ ] Reach the 1,000 unique accepted fish-species identity target with documented taxonomy provenance.
+- [ ] Review every imported taxon for accepted status, synonym handling and fish classification.
+- [ ] Verify commercial reuse rights for each dataset/source and preserve required attribution.
+- [ ] Source each species-level care fact independently; never infer a full profile from a group-level sheet.
+- [ ] Review food, natural habitat, adult size, temperature, pH, hardness, salinity, tank footprint, social needs and compatibility separately where relevant.
+- [ ] Mark unknown values explicitly; do not fill gaps with plausible guesses.
+- [ ] Expand plant husbandry evidence beyond identity/placement and independently review lighting, CO2, substrate, chemistry, growth and livestock interactions.
+- [ ] Add separately sourced brackish and marine plant/macroalgae records before making those suggestions.
+- [ ] Have experienced aquarists review high-impact care and compatibility guidance.
+- [ ] Keep care-source URLs and review dates visible to users.
+
+### Reliability, privacy and security
+- [ ] Test export/restore round trips with large realistic datasets.
+- [ ] Test interrupted backup restore and verify rollback behavior.
+- [ ] Test deleting all local records and verify no orphaned collections remain.
+- [ ] Document exactly what data stays on-device and whether any telemetry/network requests occur.
+- [ ] Review dependencies, permissions and build configuration for unnecessary access.
+- [ ] Add a clear privacy notice and support/contact route before public distribution.
+- [ ] Define a data migration policy before changing stored record schemas.
+- [ ] Review app behavior when device date/time or timezone changes.
+
+### Product and operations
+- [ ] Confirm onboarding, empty states, validation messages and destructive-action confirmations.
+- [ ] Add a feedback/report-an-issue route and a process for responding.
+- [ ] Prepare store listing, screenshots, icon, privacy declarations and support information if distributing through an app store.
+- [ ] Validate subscription value and regional pricing before implementing billing; no billing is currently part of the MVP.
+- [ ] Keep core animal-care and tank-record features available without a subscription.
+- [ ] Complete a release candidate review and record the exact commit SHA.
+
+## Current known limitations
+- Fish catalog coverage is below the 1,000-species target; catalog count alone does not establish care-profile completeness.
+- Many fish identities intentionally have needs_review profiles.
+- Plant catalog is freshwater-only; a source-linked plant record may still have unverified care fields.
+- Brackish/marine flora and macroalgae are not yet supported as recommendation catalogs.
+- No cloud sync, account system, subscription billing or AI care assistant is implemented.
+- A physical Android device test has not yet been recorded.
+- A passing CI run does not prove store readiness or real-device usability.
+
+## Definition of production-ready
+Tankmate is production-ready only when all release blockers above are either completed or explicitly scoped out with a documented risk decision, the final candidate passes all CI gates, the Android build installs and behaves correctly on supported physical devices, data rights and animal-care claims are reviewed, and the project owner approves release.
