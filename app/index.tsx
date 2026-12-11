@@ -9,7 +9,7 @@ import { tankRepository } from "@/data/tankRepository";
 import { waterTestRepository } from "@/data/waterTestRepository";
 import { maintenanceRepository } from "@/data/maintenanceRepository";
 import { inventoryRepository } from "@/data/inventoryRepository";
-import { restoreTankmateBackup } from "@/data/backupRepository";
+import { exportTankmateBackup, restoreTankmateBackup } from "@/data/backupRepository";
 import { parseTankmateBackup } from "@/domain/backupValidation";
 import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
@@ -344,25 +344,7 @@ export default function HomeScreen() {
 
   const exportLocalBackup = async () => {
     try {
-      const [active, archived] = await Promise.all([tankRepository.list(), tankRepository.listArchived()]);
-      const allTanks = [...active, ...archived];
-      const [allTests, allTasks, allInventory] = await Promise.all([
-        Promise.all(allTanks.map((tank) => waterTestRepository.listForTank(tank.id))),
-        Promise.all(allTanks.map((tank) => maintenanceRepository.listForTank(tank.id))),
-        Promise.all(allTanks.map((tank) => inventoryRepository.listForTank(tank.id)))
-      ]);
-      const backup = {
-        format: "tankmate-local-backup",
-        schemaVersion: 1,
-        exportedAt: new Date().toISOString(),
-        appData: {
-          tanks: allTanks,
-          waterTests: allTests.flat(),
-          careTasks: allTasks.flat(),
-          inventory: allInventory.flat()
-        }
-      };
-      const payload = JSON.stringify(backup, null, 2);
+      const payload = await exportTankmateBackup();
       await Share.share({
         title: "Tankmate local backup",
         message: payload
