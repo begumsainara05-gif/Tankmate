@@ -253,7 +253,7 @@ export default function HomeScreen() {
     if (kind === "tank") {
       setEditingTankId(null);
       setTankName("");
-      setVolume("60");
+      setVolume(unitSystem === "metric" ? "60" : "15.9");
       setVolumeUnit(preferredTankVolumeUnit);
       setTankType("planted");
       setSetupDate(localDateKey());
@@ -850,10 +850,10 @@ export default function HomeScreen() {
                   <Field label="Food and diet (optional)" value={fishFood} onChangeText={setFishFood} placeholder="Species-appropriate foods" multiline/>
                   <Field label="Natural habitat (optional)" value={fishHabitat} onChangeText={setFishHabitat} placeholder="Natural habitat and water flow" multiline/>
                   <Field label="Feeding frequency (optional)" value={fishFeedingFrequency} onChangeText={setFishFeedingFrequency} placeholder="Enter verified care guidance"/>
-                  <Field label="Adult size (optional)" value={fishAdultSize} onChangeText={setFishAdultSize} placeholder="Enter expected adult size"/>
+                  <Field label={"Adult size (" + (unitSystem === "metric" ? "cm" : "in") + ", optional)"} value={fishAdultSize} onChangeText={setFishAdultSize} placeholder="Enter expected adult size"/>
                   <Field label="Temperament / compatibility notes" value={fishTemperament} onChangeText={setFishTemperament} placeholder="Enter verified compatibility notes" multiline/>
                   <Field label="Tank zone (optional)" value={fishTankZone} onChangeText={setFishTankZone} placeholder="Top, middle, bottom, etc."/>
-                  <Field label="Temperature range (optional)" value={fishWaterTemperature} onChangeText={setFishWaterTemperature} placeholder="Enter verified species range"/>
+                  <Field label={"Temperature range (°" + temperatureUnit + ", optional)"} value={fishWaterTemperature} onChangeText={setFishWaterTemperature} placeholder="Enter verified species range"/>
                   <Field label="pH range (optional)" value={fishPhRange} onChangeText={setFishPhRange} placeholder="Enter verified species range"/>
                   <Field label="Minimum tank volume (optional)" value={fishMinimumTankVolume} onChangeText={setFishMinimumTankVolume} placeholder="Include unit and source"/>
                 </>}
@@ -941,7 +941,7 @@ function fishProfileSummary(fish: FishSpecies, unitSystem: UnitSystem): string[]
   if (profile.minimumTankLitres) {
     const unit = preferredVolumeUnit(unitSystem);
     const volume = convertVolume(profile.minimumTankLitres.value.value, "L", unit);
-    rows.push("Minimum tank guidance: " + Number(volume.toFixed(1)) + (unit === "L" ? " L" : " US gal") + " (" + profile.minimumTankLitres.value.context + ") · " + fishFactSourceLabel(profile.minimumTankLitres));
+    rows.push("Minimum tank guidance: " + Number(volume.toFixed(1)) + (unit === "L" ? " L" : " US gal") + " (source context in original units: " + profile.minimumTankLitres.value.context + ") · " + fishFactSourceLabel(profile.minimumTankLitres));
   }
   if (profile.socialNeeds) add("Social needs", profile.socialNeeds);
   if (profile.aquariumSetup) add("Aquarium setup", profile.aquariumSetup);
