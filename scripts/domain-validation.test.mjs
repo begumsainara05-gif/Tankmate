@@ -5,6 +5,8 @@ import { validateWaterTest } from "../src/domain/measurements.ts";
 import { filterPlantCatalog, freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
 import { filterFishForCurrentTankType, freshwaterPetFishCatalog, fishSources, fishCatalogStats, getFishById, searchFishCatalog } from "../src/domain/fishCatalog.ts";
 import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "../src/domain/dateUtils.ts";
+import { celsiusToFahrenheit, fahrenheitToCelsius, litresToUsGallons, usGallonsToLitres, convertTemperature, convertVolume } from "../src/domain/unitConversion.ts";
+import { plantReferences } from "../src/domain/plantSources.ts";
 
 assert.equal(isValidDateOnly("2026-02-28"), true);
 assert.equal(isValidDateOnly("2026-02-30"), false);
@@ -41,6 +43,10 @@ assert.equal(parseLocalDateOnly("2024-02-29")?.getDate(), 29);
 assert.equal(dateInputValue(addLocalDays(fixedDate, 1)), "2026-12-12");
 
 assert.ok(freshwaterPlantCatalog.length >= 10);
+assert.equal(plantReferences[0].id, "tropica-plant-catalog");
+assert.ok(freshwaterPlantCatalog.every((plant) => Array.isArray(plant.sourceIds) && ["source_linked", "needs_review"].includes(plant.reviewStatus)));
+assert.ok(freshwaterPlantCatalog.filter((plant) => plant.reviewStatus === "source_linked").every((plant) => plant.sourceIds.every((id) => plantReferences.some((source) => source.id === id))));
+assert.ok(freshwaterPlantCatalog.some((plant) => plant.reviewStatus === "needs_review"));
 assert.ok(freshwaterPlantCatalog.every((plant) => plant.name && plant.group && plant.placement && plant.lightLevel && plant.waterType === "freshwater"));
 assert.ok(freshwaterPlantCatalog.some((plant) => plant.beginnerFriendly));
 assert.deepEqual(new Set(freshwaterPlantCatalog.map((plant) => plant.group)), new Set(["Rhizome", "Rosette", "Stem", "Moss", "Carpet"]));
@@ -108,4 +114,10 @@ assert.equal(getFishById("sewellia-lineolata")?.profile?.cautions?.sourceIds[0],
 assert.ok(fishSources.some((source) => source.id === "oata-platies-swordtails"));
 assert.ok(fishSources.some((source) => source.id === "oata-rasboras"));
 
+assert.equal(Number(celsiusToFahrenheit(25).toFixed(2)), 77);
+assert.equal(Number(fahrenheitToCelsius(77).toFixed(2)), 25);
+assert.equal(Number(litresToUsGallons(100).toFixed(2)), 26.42);
+assert.equal(Number(usGallonsToLitres(26.42).toFixed(1)), 100.0);
+assert.equal(Number(convertTemperature(25, "C", "F").toFixed(1)), 77);
+assert.equal(Number(convertVolume(100, "L", "US_GAL").toFixed(2)), 26.42);
 console.log("Domain validation tests passed.");
