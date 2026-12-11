@@ -102,7 +102,7 @@ export function updateVersionedCollection<T extends { id: string }>(
       await storage.getItem(key), expectedVersion, isValidItem, label, maxItems
     );
     const nextCollection = update(collection);
-    if (!nextCollection || nextCollection.version !== expectedVersion || !Array.isArray(nextCollection.items) || nextCollection.items.length > maxItems) {
+    if (!nextCollection || nextCollection.version !== expectedVersion || !Array.isArray(nextCollection.items) || nextCollection.items.length > maxItems || Object.keys(nextCollection).some((field) => field !== "version" && field !== "items")) {
       throw new Error(`Your ${label} update produced an unsupported collection format.`);
     }
     const ids = nextCollection.items.map((item) =>
