@@ -17,7 +17,8 @@
     "test:localdata": "node --experimental-strip-types scripts/local-data-deletion.test.mjs",
     "validate:fish-import": "node scripts/validate-fish-catalog-import.mjs",
     "build:fish-review-queue": "node scripts/build-fish-review-queue.mjs",
-    "test:taxonomy": "node scripts/fish-review-queue.test.mjs"
+    "test:taxonomy": "node scripts/fish-review-queue.test.mjs",
+    "report:catalog-coverage": "node --experimental-strip-types scripts/report-catalog-coverage.mjs"
   },
   "dependencies": {
     "expo": "~54.0.0",
