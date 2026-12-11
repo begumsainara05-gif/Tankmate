@@ -865,6 +865,7 @@ function fishProfileSummary(fish: FishSpecies): string[] {
     if (foods.live.length) rows.push("Market foods — live: " + foods.live.join(", "));
     if (foods.plantFoods?.length) rows.push("Market foods — plant-based: " + foods.plantFoods.join(", "));
     foods.notes.forEach((note) => rows.push("Feeding note: " + note));
+    if (profile.foodOptions.note) rows.push("Food guidance scope: " + profile.foodOptions.note);
   }
   if (profile.adultSizeCm) rows.push("Adult size: " + JSON.stringify(profile.adultSizeCm.value) + " cm");
   if (profile.temperament) rows.push("Temperament: " + profile.temperament.value);
