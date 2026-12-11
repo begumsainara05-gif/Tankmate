@@ -180,3 +180,13 @@ The owner has accepted original approved branding assets and authenticated Andro
 - [ ] Dedicated `npm ci` lockfile verification remains pending (run 48848759861); do not mark reproducible installs complete until it succeeds.
 - [ ] Original approved brand assets and authenticated Android signing remain intentionally deferred to the final stage.
 - [ ] Commercial data permissions, physical-device testing and owner-approved privacy/legal review remain open; these cannot be replaced by source-level tests.
+
+## Verification checkpoint — 12 December 2026
+
+- [x] Branding validation passed on commit `68c446566f9bf91acf576b71edbaf017436e661d` (run 48849910185).
+- [x] Reproducible install passed on the same commit (run 48849910267), including lockfile refresh, `npm ci`, automated tests, TypeScript and Expo public configuration.
+- [x] CodeQL passed on the same commit (run 48849910258).
+- [x] The dependency workflow synchronized the lockfile in follow-up commit `267655529f3deb064e6a483c653b47e2aa76ae3e`.
+- [ ] The exact post-lockfile commit still requires a fresh CI result before release-candidate designation.
+- [ ] Approved artwork, EAS owner credentials/signing, physical-device verification, owner-approved privacy/legal content, and commercially permitted/reviewed aquarium-care data remain incomplete.
+- [ ] GBIF may support licensed taxonomy/provenance data, and Wikimedia Commons may support individually licensed imagery; neither source is a substitute for independently evidenced aquarium husbandry facts. See `docs/DATA_SOURCE_RIGHTS_REVIEW.md`.
