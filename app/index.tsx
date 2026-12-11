@@ -11,6 +11,7 @@ import { maintenanceRepository } from "@/data/maintenanceRepository";
 import { inventoryRepository } from "@/data/inventoryRepository";
 import { exportTankmateBackup, restoreTankmateBackup } from "@/data/backupRepository";
 import { parseTankmateBackup } from "@/domain/backupValidation";
+import { deleteTankmateLocalData } from "@/domain/localDataDeletion";
 import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "@/domain/types";
@@ -355,6 +356,35 @@ export default function HomeScreen() {
   };
 
 
+  const deleteAllLocalData = () => {
+    Alert.alert(
+      "Delete all Tankmate data?",
+      "This permanently removes every tank profile, water test, care task, and livestock/plant entry stored by Tankmate on this device. Export a backup first if you may want these records later. This cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Delete all data", style: "destructive", onPress: async () => {
+          setSaving(true);
+          try {
+            await deleteTankmateLocalData(AsyncStorage);
+            setActiveTankId(null);
+            setTanks([]);
+            setArchivedTanks([]);
+            setTests([]);
+            setTasks([]);
+            setInventory([]);
+            setTab("My tanks");
+            Alert.alert("Local data deleted", "All Tankmate collections were removed from this device.");
+          } catch (e) {
+            Alert.alert("Deletion could not be verified", e instanceof Error ? e.message : "Some local records may remain. Please retry.");
+            await refresh();
+          } finally {
+            setSaving(false);
+          }
+        }}
+      ]
+    );
+  };
+
   const importLocalBackup = () => {
     try {
       const backup = parseTankmateBackup(backupJson);
@@ -585,6 +615,10 @@ export default function HomeScreen() {
             {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} accessibilityRole="button" accessibilityLabel={`Select tank ${tank.name}`} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"} · {tank.type === "planted" ? "Planted" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel={`Edit ${tank.name}`}><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
             {archivedTanks.length > 0 && <View style={{marginTop:22}}><View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Archived aquariums</Text><Text style={styles.sectionHint}>Their records are kept until you restore them.</Text></View></View>{archivedTanks.map((tank) => <View key={tank.id} style={styles.tankListCard}><View style={styles.tankListIcon}><Ionicons name="archive-outline" size={19} color={colors.muted}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>Archived · {tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"}</Text></View><Pressable onPress={() => void restoreTank(tank)} accessibilityRole="button" accessibilityLabel={`Restore ${tank.name}`} style={styles.restoreButton}><Text style={styles.restoreButtonText}>Restore</Text></Pressable></View>)}</View>}
             <View style={styles.trustNote}><Ionicons name="lock-closed-outline" size={17} color={colors.gold}/><Text style={styles.trustText}>Your tank records are stored locally on this device in this MVP. They are not synced to an account or cloud.</Text></View>
+            <Pressable onPress={deleteAllLocalData} disabled={saving} style={styles.archiveButton} accessibilityRole="button" accessibilityLabel="Permanently delete all Tankmate data">
+              <Text style={styles.archiveButtonText}>Permanently delete all local data</Text>
+            </Pressable>
+            <Text style={styles.disclaimer}>This removes Tankmate's saved records from this device. Export a backup before deleting if you may need them again.</Text>
           </>
         )}
       </ScrollView>
