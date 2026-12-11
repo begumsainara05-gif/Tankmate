@@ -860,8 +860,8 @@ function fishProfileSources(fish: FishSpecies): string[] {
   if (!fish.profile) return [];
   const ids = new Set<string>();
   for (const value of Object.values(fish.profile)) {
-    if (value && typeof value === "object" && "sourceIds" in value) {
-      for (const id of value.sourceIds) ids.add(id);
+    if (value && typeof value === "object" && "sourceIds" in value && Array.isArray(value.sourceIds)) {
+      for (const id of value.sourceIds) if (typeof id === "string") ids.add(id);
     }
   }
   return [...ids].map((id) => fishSources.find((source) => source.id === id))
