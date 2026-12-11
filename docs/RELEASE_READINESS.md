@@ -165,3 +165,9 @@ Tankmate is production-ready only when all release blockers above are either com
 ## Owner scope decision — 2026-12-11
 
 The owner has accepted original approved branding assets and authenticated Android signing as final-stage tasks. Continue all other engineering and QA work without waiting for those two items. They remain release gates: a production build cannot be signed, installed as a release candidate or distributed until the original approved assets and owner-authenticated signing are supplied and verified.
+
+## Dependency audit remediation — 2026-12-11
+
+- [x] Added npm overrides for patched `decode-uri-component`, `image-size`, `postcss` and `tar` versions based on the advisories detected by CI.
+- [ ] Re-run CI to verify the resolved dependency tree, full tests and TypeScript. Do not treat the audit as clean until the workflow reports success.
+- [ ] Moderate-severity `glob` and `minimatch` findings remain under review; avoid broad major-version overrides without compatibility tests.
