@@ -49,7 +49,8 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 - [ ] Publish terms of use and a working support contact.
 - [ ] Complete store privacy/data-safety declarations based on the final dependency and data-flow audit.
 - [ ] Verify no credentials, personal backups, debug exports, or signing files are present in Git history or release artifacts.
-- [ ] Review Android backup behavior and device-level backup implications for AsyncStorage.
+- [x] Make Android OS backup behavior explicit in app configuration (`android.allowBackup: true`) and disclose the current behavior in the privacy draft.
+- [ ] Verify the generated Android manifest and test OS backup/restore behavior on a physical device; owner must decide whether OS backup/transfer remains enabled for release.
 - [ ] Document the limits of local storage protection; do not imply app-level encryption where none exists.
 - [ ] Review all aquarium guidance for scope, evidence, and non-diagnostic wording.
 
@@ -69,7 +70,7 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 - No physical-device QA evidence is recorded.
 - Local-data deletion is implemented and automated tests cover success, partial removal, incomplete verification, and queue recovery; physical-device verification remains open.
 - Backup restore rollback is best-effort rather than atomic. Failed writes trigger a rollback attempt and read-back verification; real-device interruption testing remains required.
-- No published privacy policy, terms, or support contact.
+- No published privacy policy, terms, or support contact. The privacy draft now explicitly discloses that Android OS backup is enabled; generated-manifest and physical-device verification, plus the owner's final backup-policy decision, remain open.
 - The storage layer is local AsyncStorage, not an encrypted transactional database.
 
 ## Release decision
