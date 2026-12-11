@@ -3,7 +3,7 @@ import { isValidDateOnly, isValidIsoDateTime, isValidDateOrDateTime } from "../s
 import { validateTankDraft } from "../src/domain/tankValidation.ts";
 import { validateWaterTest } from "../src/domain/measurements.ts";
 import { filterPlantCatalog, freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
-import { filterFishForCurrentTankType, freshwaterPetFishCatalog, fishSources, getFishById, searchFishCatalog } from "../src/domain/fishCatalog.ts";
+import { filterFishForCurrentTankType, freshwaterPetFishCatalog, fishSources, fishCatalogStats, getFishById, searchFishCatalog } from "../src/domain/fishCatalog.ts";
 import { addLocalDays, dateInputValue, formatLocalDate, localDateKey, parseLocalDateOnly } from "../src/domain/dateUtils.ts";
 
 assert.equal(isValidDateOnly("2026-02-28"), true);
@@ -19,6 +19,7 @@ assert.equal(isValidDateOrDateTime("2026-12-11"), true);
 const tank = { name: "Tank", volumeValue: 60, volumeUnit: "L", type: "planted", setupDate: "2026-02-30" };
 assert.ok(validateTankDraft(tank).some((issue) => issue.field === "setupDate"));
 assert.equal(validateTankDraft({ ...tank, setupDate: "2026-02-28" }).length, 0);
+for (const type of ["freshwater", "planted", "brackish", "marine"]) assert.equal(validateTankDraft({ ...tank, type, setupDate: "2026-02-28" }).length, 0);
 
 assert.ok(validateWaterTest({ testedAt: "not-a-date", ph: 7 }).some((issue) => issue.field === "testedAt"));
 assert.ok(validateWaterTest({ testedAt: "2026-12-11T10:00:00.000Z", ph: 15 }).some((issue) => issue.field === "ph"));
@@ -53,7 +54,10 @@ assert.deepEqual(filterPlantCatalog(freshwaterPlantCatalog, { group: "Carpet", p
 assert.equal(filterPlantCatalog(freshwaterPlantCatalog, { beginnerFriendlyOnly: true }).length > 0, true);
 
 
-assert.ok(freshwaterPetFishCatalog.length >= 175);
+assert.ok(freshwaterPetFishCatalog.length >= 180);
+assert.equal(fishCatalogStats.total, freshwaterPetFishCatalog.length);
+assert.ok(fishCatalogStats.withFoodGuidance >= 8);
+assert.ok(fishCatalogStats.brackish > 0 && fishCatalogStats.marine > 0);
 assert.equal(new Set(freshwaterPetFishCatalog.map((fish) => fish.id)).size, freshwaterPetFishCatalog.length);
 assert.equal(new Set(freshwaterPetFishCatalog.map((fish) => fish.scientificName.toLowerCase())).size, freshwaterPetFishCatalog.length);
 assert.ok(freshwaterPetFishCatalog.every((fish) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fish.id)));
