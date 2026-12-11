@@ -610,7 +610,7 @@ export default function HomeScreen() {
 
       {!!error && <Pressable onPress={() => void refresh()} style={styles.errorBox}><Ionicons name="alert-circle-outline" size={18} color={colors.danger}/><Text style={styles.errorText}>{error}  Tap to retry.</Text></Pressable>}
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" nestedScrollEnabled removeClippedSubviews={Platform.OS === "android"} overScrollMode="never">
         {tab === "Overview" && (
           <>
             {activeTank ? (
@@ -715,7 +715,7 @@ export default function HomeScreen() {
           <View style={styles.modalSheet}>
             <View style={styles.sheetHandle}/>
             <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? editingTankId ? "Edit aquarium" : "Add an aquarium" : modal === "test" ? (editingTestId ? "Edit water test" : "Record water test") : modal === "life" ? (editingLifeId ? "Edit tank inventory" : "Add life to your tank") : modal === "backup" ? "Restore a backup" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to keep your records accurate." : modal === "test" ? "Enter only the values you actually tested." : modal === "life" ? "Keep a simple record of fish or plants." : modal === "backup" ? "Paste the JSON text from a Tankmate backup export." : (editingTaskId ? "Update the reminder and its due date." : "Choose a reminder that matters to your tank.")}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close form"><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:20}}>
+            <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:20}} nestedScrollEnabled overScrollMode="never">
               {modal === "tank" && <>
                 <Field label="Tank name" value={tankName} onChangeText={setTankName} placeholder="e.g. Living room aquascape"/>
                 <Field label="Tank volume" value={volume} onChangeText={setVolume} placeholder="60" keyboardType="decimal-pad"/>
