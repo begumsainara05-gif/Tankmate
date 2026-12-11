@@ -3,13 +3,13 @@
 ## Current implementation
 - Tank profiles, water tests, care tasks, and livestock/plant inventory are stored locally on the device using AsyncStorage.
 - A user can explicitly export these records as JSON through the native share sheet and can restore a validated Tankmate backup.
-- There is no configured account system, remote database, cloud sync, analytics service, or automatic off-device backup.
+- There is no configured Tankmate account system, remote database, cloud sync, or analytics service. However, Android OS backup is enabled in the current app configuration (`android.allowBackup: true`); depending on device settings and Android behavior, eligible app data may be included in platform-managed backup/restore. Tankmate does not operate or control that platform service. This must be verified from the generated manifest and on a physical device before release.
 - Local AsyncStorage records are not encrypted by this app. A device-level compromise or someone with access to an unlocked device may expose them.
 - Exported JSON can include tank names, dates, and keeper-written notes. The user chooses the share destination; the app cannot control how that destination stores or forwards the file.
 
 ## Requirements before public release
 - Publish a plain-language privacy policy, terms, support contact, and accurate store privacy disclosures.
-- Explain that records are local-only and that uninstalling or losing the device may make records unrecoverable unless the user exported a backup.
+- Explain that records are stored in local app collections, but Android OS backup is enabled in the current configuration and may include eligible data. Verify the final manifest and physical-device behavior, and obtain the owner's decision on whether to retain OS backup before release.
 - Explain backup export and restore clearly; warn that restore replaces all four local collections and that rollback after a storage interruption is best-effort.
 - Provide a clear way to permanently delete local records and verify deletion behavior.
 - Collect only data needed for requested features.
@@ -42,7 +42,7 @@ The Settings notice is not a substitute for a published privacy policy. Before d
 
 The public notice must state:
 - Tank names, livestock/plant entries, water tests, care tasks and keeper notes are stored in local AsyncStorage collections.
-- No account sign-in, cloud sync, analytics integration or automatic server backup is configured in the current app.
+- No Tankmate account sign-in, cloud sync, analytics integration or server-operated backup is configured in the current app. Android OS backup is enabled in the current configuration and may back up eligible app data subject to platform/device settings.
 - Backup export creates a JSON file that the keeper may share using the device share sheet; the chosen destination may retain its copy under its own terms.
 - Restore replaces current local collections after validation; recovery is best-effort if storage writes are interrupted.
 - Uninstalling, losing the device, clearing app storage or device failure can remove local records. Users should keep their own backup.
