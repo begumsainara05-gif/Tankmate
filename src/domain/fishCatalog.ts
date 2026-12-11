@@ -449,6 +449,120 @@ const bronzeCoryProfile: FishCareProfile = {
   foodOptions: { value: { prepared: ["Sinking catfish pellets"], frozen: ["Daphnia", "Bloodworms", "Tubifex"], live: [], notes: ["Provide sinking food rather than assuming leftovers from other fish are enough."] }, sourceIds: ["oata-unheated-aquarium"] },
 };
 
+const tetraGroupProfile: FishCareProfile = {
+  naturalHabitat: {
+    value: "Tetras occur naturally in South America and Africa; pencilfish, which are included in this care group, occur mainly in South America.",
+    sourceIds: ["oata-tetra-pencilfish"],
+    note: "Broad family/group-level distribution only. This is not a species-specific locality or habitat description."
+  },
+  diet: {
+    value: "Omnivorous; most members of this care group accept quality prepared foods and appropriately sized small animal foods.",
+    sourceIds: ["oata-tetra-pencilfish"],
+    note: "Group-level OATA guidance. Confirm exact diet and particle size for each species."
+  },
+  foodOptions: {
+    value: {
+      prepared: ["Quality tropical flakes", "Small granules"],
+      frozen: ["Daphnia", "Small bloodworms", "Tubifex"],
+      live: ["Daphnia", "Small bloodworms", "Tubifex"],
+      notes: ["Use food particles that fit the fish's mouth. Feed only what is eaten within a few minutes and remove leftovers."]
+    },
+    sourceIds: ["oata-tetra-pencilfish"],
+    note: "Group-level care-sheet options, not a species-specific feeding prescription."
+  },
+  temperatureC: {
+    value: { min: 22, max: 27, context: "General captive-bred tetra and pencilfish guidance; wild-caught and specialist species may differ." },
+    sourceIds: ["oata-tetra-pencilfish"],
+    note: "Group-level range only; verify the exact species before stocking."
+  },
+  ph: {
+    value: { min: 6.5, max: 8 },
+    sourceIds: ["oata-tetra-pencilfish"],
+    note: "Group-level range only; verify the exact species and source population."
+  },
+  ghDgh: {
+    value: { min: 4, max: 12 },
+    sourceIds: ["oata-tetra-pencilfish"],
+    note: "Group-level soft-to-medium hardness guidance."
+  },
+  khDkh: {
+    value: { min: 3, max: 10 },
+    sourceIds: ["oata-tetra-pencilfish"],
+    note: "Group-level soft-to-medium hardness guidance."
+  },
+  socialNeeds: {
+    value: "Shoaling fish in this care group should generally be kept in groups of at least five; larger groups are often preferable.",
+    sourceIds: ["oata-tetra-pencilfish"],
+    note: "General group guidance; confirm exact species behaviour and tank size."
+  },
+  aquariumSetup: {
+    value: "Provide a filtered aquarium, cover from plants or decor, open swimming space and gentle current for smaller species. Maintain stable, tested water quality.",
+    sourceIds: ["oata-tetra-pencilfish"],
+    note: "Group-level setup guidance; current and layout should suit the exact species."
+  },
+  cautions: {
+    value: "Some larger or more boisterous species may nip fins, while very small species can be eaten by larger tankmates. Compatibility must be checked species by species.",
+    sourceIds: ["oata-tetra-pencilfish"],
+    note: "Group-level compatibility warning; not a definitive compatibility list."
+  },
+  unknownFields: ["species-specific natural microhabitat", "species-specific adult size", "minimum tank volume for this exact species", "exact species-specific temperature and hardness", "species-specific compatibility", "breeding details"]
+};
+
+const barbGroupProfile: FishCareProfile = {
+  naturalHabitat: {
+    value: "Barbs in the OATA care group originate mainly from Asia.",
+    sourceIds: ["oata-barbs"],
+    note: "Group-level geographic summary; not the exact native range or habitat of an individual barb species."
+  },
+  diet: {
+    value: "Many barbs are omnivorous, but diet varies: some species are predominantly vegetarian and require substantial plant matter.",
+    sourceIds: ["oata-barbs"],
+    note: "Group-level summary. Confirm the exact species' dietary ecology."
+  },
+  foodOptions: {
+    value: {
+      prepared: ["Quality tropical flakes", "Granules"],
+      frozen: ["Daphnia", "Small bloodworms", "Tubifex", "Artemia for larger species", "Appropriately sized chopped cockle or mussel for larger species"],
+      live: ["Daphnia", "Small bloodworms", "Tubifex", "Artemia for larger species"],
+      plantFoods: ["Suitable vegetable or plant-based foods for species with predominantly vegetarian diets"],
+      notes: ["Match food size to adult fish size. Some barb species need a predominantly plant-based diet; do not assume one menu fits the whole group."]
+    },
+    sourceIds: ["oata-barbs"],
+    note: "Group-level OATA feeding options; species-specific diet and portion guidance still require review."
+  },
+  temperatureC: {
+    value: { min: 20, max: 27, context: "General barb guidance; some species tolerate cooler conditions." },
+    sourceIds: ["oata-barbs"],
+    note: "Group-level range only; verify exact species."
+  },
+  ph: {
+    value: { min: 6, max: 7.5 },
+    sourceIds: ["oata-barbs"],
+    note: "Group-level range only; verify exact species."
+  },
+  ghDgh: {
+    value: { min: 4, max: 12 },
+    sourceIds: ["oata-barbs"],
+    note: "Group-level soft-to-medium hardness guidance."
+  },
+  khDkh: {
+    value: { min: 3, max: 10 },
+    sourceIds: ["oata-barbs"],
+    note: "Group-level soft-to-medium hardness guidance."
+  },
+  aquariumSetup: {
+    value: "Provide open swimming space, cover, effective filtration, a secure lid and suitable water movement with good aeration.",
+    sourceIds: ["oata-barbs"],
+    note: "Group-level setup guidance; flow and layout depend on species."
+  },
+  cautions: {
+    value: "Some barbs can be aggressive or nip fins. Avoid assuming all barbs are peaceful community fish; check plant-eating behaviour and tankmate suitability for the exact species.",
+    sourceIds: ["oata-barbs"],
+    note: "Group-level warning; individual species differ substantially."
+  },
+  unknownFields: ["species-specific native habitat", "species-specific adult size", "minimum tank volume for this exact species", "species-specific social group size", "exact species-specific diet proportions", "fine-grained compatibility", "breeding details"]
+};
+
 const gouramiFoodProfile: FishCareProfile = {
   diet: { value: "Omnivorous; the source gives group-level guidance for gouramis and paradise fish.", sourceIds: ["oata-gouramis"] },
   foodOptions: { value: { prepared: ["Quality tropical flakes", "Granules", "Pellets"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Offer only what the fish can eat within a few minutes; remove uneaten food."] }, sourceIds: ["oata-gouramis"], note: "Group-level OATA guidance. Species vary in adult size, temperament and feeding behaviour; check the exact gourami." },
@@ -844,7 +958,27 @@ const fish: FishSpecies[] = [
 
 ];
 
-export const petFishCatalog: readonly FishSpecies[] = fish;
+// Apply only explicitly group-level source-backed profiles where the catalog has no
+// profile yet. Each populated fact carries a note so the UI/review workflow can
+// distinguish group guidance from species-specific husbandry.
+const fishWithGroupCareProfiles: readonly FishSpecies[] = fish.map((entry) => {
+  if (entry.profile) return entry;
+  const groupProfile =
+    entry.group === "Tetras" ? tetraGroupProfile :
+    entry.group === "Barbs" ? barbGroupProfile :
+    undefined;
+  if (!groupProfile) return entry;
+  return {
+    ...entry,
+    profileStatus: "partial" as const,
+    profile: {
+      ...groupProfile,
+      unknownFields: [...groupProfile.unknownFields]
+    }
+  };
+});
+
+export const petFishCatalog: readonly FishSpecies[] = fishWithGroupCareProfiles;
 /** Backwards-compatible alias; this index now includes freshwater, brackish and marine fish. */
 export const freshwaterPetFishCatalog: readonly FishSpecies[] = petFishCatalog;
 export const FISH_CATALOG_TARGET = 1000;
