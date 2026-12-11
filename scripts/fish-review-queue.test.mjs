@@ -38,7 +38,16 @@ try {
   assert.equal(guppy.reviewStatus, "license_review_required");
   assert.equal(guppy.foodGuide, null);
   assert.match(queue.policy, /NOT production catalog entries/);
-  console.log("Fish taxonomy review queue tests passed.");
+  const coverage = spawnSync(process.execPath, ["--experimental-strip-types", "scripts/report-catalog-coverage.mjs"], { encoding: "utf8" });
+  assert.equal(coverage.status, 0, coverage.stderr);
+  const report = JSON.parse(coverage.stdout);
+  assert.ok(report.fish.indexed > 0);
+  assert.ok(report.fish.uniqueScientificNames <= report.fish.indexed);
+  assert.ok(report.fish.uniqueIds <= report.fish.indexed);
+  assert.equal(report.fish.unresolvedSourceReferences.length, 0);
+  assert.ok(report.plants.freshwaterEntries >= 20);
+  assert.ok(report.plants.sourceLinkedEntries > 0);
+  console.log("Fish taxonomy review queue and catalog coverage tests passed.");
 } finally {
   await rm(directory, { recursive: true, force: true });
 }
