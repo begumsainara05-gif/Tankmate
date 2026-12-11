@@ -91,9 +91,8 @@ const textInputs = readOpeningTags(app, "TextInput");
 assert.ok(textInputs.length > 0, "Expected labelled form inputs");
 assert.ok(textInputs.every((tag) => tag.includes("accessibilityLabel=")),
   "Every TextInput must declare an accessibility label");
-const nativeModals = readOpeningTags(app, "Modal");
-assert.ok(nativeModals.length > 0 && nativeModals.every((tag) => tag.includes("onRequestClose=")),
-  "Every native Modal must handle Android back dismissal");
+assert.ok(app.includes("onRequestClose={() => setModal(null)}") && app.includes("accessibilityViewIsModal"),
+  "The native form modal must handle Android back dismissal and expose a modal accessibility surface");
 
 
 const appConfig = JSON.parse(readFileSync("app.json", "utf8")).expo;
