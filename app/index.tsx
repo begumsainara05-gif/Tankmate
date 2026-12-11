@@ -843,6 +843,14 @@ function fishProfileSummary(fish: FishSpecies): string[] {
   const rows: string[] = [];
   if (profile.naturalHabitat) rows.push("Natural habitat: " + profile.naturalHabitat.value);
   if (profile.diet) rows.push("Diet: " + profile.diet.value);
+  if (profile.foodOptions) {
+    const foods = profile.foodOptions.value;
+    if (foods.prepared.length) rows.push("Market foods — prepared: " + foods.prepared.join(", "));
+    if (foods.frozen.length) rows.push("Market foods — frozen: " + foods.frozen.join(", "));
+    if (foods.live.length) rows.push("Market foods — live: " + foods.live.join(", "));
+    if (foods.plantFoods?.length) rows.push("Market foods — plant-based: " + foods.plantFoods.join(", "));
+    foods.notes.forEach((note) => rows.push("Feeding note: " + note));
+  }
   if (profile.adultSizeCm) rows.push("Adult size: " + JSON.stringify(profile.adultSizeCm.value) + " cm");
   if (profile.temperament) rows.push("Temperament: " + profile.temperament.value);
   if (profile.tankZone) rows.push("Tank zone: " + profile.tankZone.value);
