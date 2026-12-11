@@ -1,58 +1,70 @@
 # Tankmate
 
-**Your aquarium companion.**
+**Know your water. Grow your tank.**
 
-Tankmate is a freshwater and planted-aquarium care journal designed around calm, clear record-keeping. The goal is not to diagnose fish or promise that a tank is safe; it is to help keepers build a dependable history of their own aquarium.
+Tankmate is a freshwater and planted-aquarium care journal designed around calm, clear record-keeping. It helps keepers build a dependable history of their aquarium; it does not diagnose fish or promise that a tank is safe.
+
+## Brand
+- Deep teal: `#0B3C49`
+- Lagoon: `#1F6F78`
+- Seafoam: `#7FB7A8`
+- Sand: `#E8E3D3`
+- Amber clay: `#C9864A`
+- Dark splash: `#071F27`
+
+Brand PNGs belong in `assets/icons/` and `assets/splash/`. See the supplied Tankmate brand asset ZIP; add its files at those paths before running Expo or EAS builds.
 
 ## Product principles
-- **Fish-first trust:** never turn incomplete readings into a misleading health score.
-- **Context over generic thresholds:** aquarium interpretation depends on species, life stage, tank maturity, pH, temperature, test method and other conditions.
-- **Honest freshness:** show when information was recorded; never imply old readings describe current water.
-- **Fast, calm UX:** direct actions, clear empty states, responsive feedback, and no unnecessary setup.
-- **Private by default:** current MVP data stays on the device; no account or cloud sync is configured.
-- **No dark patterns:** no commission-driven rankings, forced subscriptions, or manipulative reminders.
+- Fish-first trust; never turn incomplete readings into a misleading health score.
+- Aquarium context matters; do not imply one universal safe range.
+- Show when information was recorded.
+- Calm UX, direct actions and clear empty states.
+- Private by default: local-only data, no account or cloud sync.
+- No commission-driven rankings, forced subscriptions or manipulative reminders.
 
-## Current MVP functionality
-- Create, edit, archive, restore, and switch between freshwater / planted tank profiles.
-- Record pH, ammonia, nitrite, nitrate, temperature, notes, and test dates.
-- Browse a tank-specific chronological water journal.
-- View per-parameter trends from saved readings with 7-day, 30-day, and all-recent-record ranges.
-- Create, edit, complete, delete, and filter personal care tasks.
-- Track basic livestock and plant inventory per tank.
-- Export a user-initiated JSON backup of tanks, journal entries, care tasks, and inventory through the native share sheet.
-- Validate and restore a pasted Tankmate JSON backup, with explicit replacement confirmation and best-effort, read-back-verified rollback when a storage write fails.
-- Permanently delete all four Tankmate-owned local collections after explicit destructive confirmation, with post-delete verification.
+## MVP
+Tank profiles; water parameter journal and trends; care tasks; livestock and plant inventory; validated JSON backup export/restore; explicit local-data deletion.
 
 ## Technology
-- React Native + Expo SDK 54
-- TypeScript + Expo Router
-- AsyncStorage for local MVP persistence
-- GitHub Actions for backup, domain, storage, and local-data deletion tests, TypeScript checks, Expo diagnostics, and Android bundle export.
-- CodeQL static analysis and Dependabot update proposals for npm packages and GitHub Actions.
+React Native, Expo SDK 54, TypeScript, Expo Router and AsyncStorage. GitHub Actions runs automated tests, TypeScript, Expo diagnostics and Android bundle export.
 
 ## Run locally
-Requirements: Node.js LTS and npm.
-
+Requires Node.js 22 and npm.
 ```bash
-npm install
+npm ci
 npx expo start
-```
-
-Use Expo Go on a compatible phone to preview the app. To run the automated validation suite and static TypeScript check:
-
-```bash
 npm test
 npm run typecheck
+npx expo-doctor
 ```
 
-## Current limitations
-This is an early interactive MVP, not a production release. Automated backup, domain, storage-integrity, concurrency, restore-failure, and local-data deletion tests are included in CI. A signed Android install package, iOS build, and physical-device runtime test are not yet verified. Local data is not synced to an account or cloud; backups are user-managed. Recurring reminders and local notifications are not implemented. Restore replaces all four local collections after explicit confirmation. AsyncStorage does not provide a multi-key transaction, so rollback is best-effort; the app now verifies restored values by reading them back, but this is not equivalent to an atomic database transaction. AsyncStorage data is not encrypted by this app.
+## EAS builds
+One-time account setup:
+```bash
+npx eas-cli login
+npx eas-cli project:init
+```
+Internal Android APK:
+```bash
+npx eas-cli build --platform android --profile preview
+```
+Play Store Android AAB:
+```bash
+npx eas-cli build --platform android --profile production
+```
+App Store iOS IPA:
+```bash
+npx eas-cli build --platform ios --profile production
+```
+Development client APK:
+```bash
+npx eas-cli build --platform android --profile development
+```
 
-## Aquarium safety
-Tankmate is an organisational and educational tool, not a fish-health diagnosis or veterinary service. It does not apply one universal safe range to every aquarium. Users should follow the instructions for their test kit and consult qualified aquatic professionals or experienced, reputable specialists when they have concerns about fish health.
+EAS will guide Android signing setup; use EAS-managed credentials. iOS distribution requires an eligible Apple Developer account and Apple signing/provisioning. Never commit passwords, tokens, keystores, certificates, provisioning profiles or `.env` files. Build creation is separate from store submission and release.
 
-## Privacy and secrets
-Do not commit credentials, signing keys, private user data, or production exports. No backend secrets are required by the current app.
+## Limitations and safety
+This is an early local-first MVP, not a production release. Data uses AsyncStorage, is not encrypted by this app, and has no cloud sync. Backups are user-managed. Restore rollback is best-effort, not an atomic transaction. Tankmate is not a fish-health diagnostic or veterinary service.
 
 ## License
-No license has been selected. Until one is added, all rights are reserved by the repository owner.
+No license has been selected; all rights are reserved by the repository owner.

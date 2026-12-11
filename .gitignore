@@ -1,5 +1,6 @@
 node_modules/
 .expo/
+.eas/
 dist/
 web-build/
 coverage/
@@ -12,4 +13,9 @@ coverage/
 *.jks
 *.p8
 *.p12
+*.pem
+*.cer
 *.mobileprovision
+*.provisionprofile
+credentials.json
+credentials/

@@ -3,11 +3,32 @@
     "name": "Tankmate",
     "slug": "tankmate",
     "scheme": "tankmate",
-    "version": "0.4.0",
+    "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "plugins": ["expo-router"],
-    "experiments": { "typedRoutes": true }
+    "icon": "./assets/icons/icon.png",
+    "splash": {
+      "image": "./assets/splash/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B3C49",
+      "dark": {"image": "./assets/splash/splash-dark.png", "backgroundColor": "#071F27"}
+    },
+    "ios": {"bundleIdentifier": "app.tankmate.mobile", "buildNumber": "1"},
+    "android": {
+      "package": "app.tankmate.mobile",
+      "versionCode": 1,
+      "adaptiveIcon": {"foregroundImage": "./assets/icons/adaptive-foreground.png", "backgroundColor": "#0B3C49"}
+    },
+    "plugins": [
+      "expo-router",
+      ["expo-splash-screen", {
+        "image": "./assets/splash/splash-mark.png",
+        "imageWidth": 250,
+        "backgroundColor": "#0B3C49",
+        "dark": {"image": "./assets/splash/splash-mark-dark.png", "backgroundColor": "#071F27"}
+      }]
+    ],
+    "experiments": {"typedRoutes": true}
   }
 }
