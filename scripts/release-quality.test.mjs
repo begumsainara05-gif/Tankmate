@@ -53,7 +53,7 @@ const accessibilityChecks = [
   ["salinity chart metrics hidden for freshwater tanks", app.includes("const visibleMetricOptions = metricOptions.filter") && app.includes("{visibleMetricOptions.map((metric) =>")],
   ["fish search result accessible label", app.includes('accessibilityLabel={"Select " + fish.commonName}')],
   ["plant filter accessible label", app.includes('accessibilityLabel="Filter beginner-friendly plants"')],
-  ["error announcement", app.includes('style={styles.errorText} accessibilityRole="alert"')]
+  ["error announcement", app.includes('style={styles.errorText} accessibilityRole="alert"')],
   ["care notification opt-in control", app.includes("Enable care reminders") && app.includes("Disable care reminders") && app.includes("toggleCareNotifications")],
   ["care notification permission and sync service", app.includes("enableCareNotifications") && app.includes("syncCareNotifications")]
 ];
