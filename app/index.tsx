@@ -517,6 +517,22 @@ export default function HomeScreen() {
   };
 
   const latest = tests[0];
+  const waterCheck = useMemo(() => {
+    if (!latest) return { status: "missing" as const, title: "No water test recorded", detail: "Log your test-kit results to start a water-quality record." };
+    const detected = [
+      latest.ammoniaMgL !== undefined && latest.ammoniaMgL > 0 ? "ammonia" : "",
+      latest.nitriteMgL !== undefined && latest.nitriteMgL > 0 ? "nitrite" : "",
+      latest.chlorineMgL !== undefined && latest.chlorineMgL > 0 ? "chlorine" : ""
+    ].filter(Boolean);
+    const missing = [
+      latest.ammoniaMgL === undefined ? "ammonia" : "",
+      latest.nitriteMgL === undefined ? "nitrite" : "",
+      latest.chlorineMgL === undefined ? "chlorine" : ""
+    ].filter(Boolean);
+    if (detected.length) return { status: "review" as const, title: "Readings need review", detail: "Your latest log contains a value above zero for " + detected.join(", ") + ". Recheck the test and seek species-specific guidance." };
+    if (missing.length) return { status: "incomplete" as const, title: "Water check incomplete", detail: "No value above zero was recorded, but " + missing.join(", ") + " still need to be tested." };
+    return { status: "logged" as const, title: "Key readings logged as zero", detail: "No ammonia, nitrite or chlorine was recorded above zero in the latest test. This is a record, not a guarantee that the tank is safe." };
+  }, [latest]);
   const pendingTasks = useMemo(() => tasks.filter((task) => !task.completedAt), [tasks]);
   const metricOptions: { key: MetricKey; label: string; unit: string }[] = [
     { key: "ph", label: "pH", unit: "" },
@@ -610,6 +626,11 @@ export default function HomeScreen() {
                   ].map((item) => <View key={item.label} style={styles.metricCard}><View style={styles.metricTop}><View style={styles.metricIcon}><Ionicons name={item.icon} size={16} color={colors.forest}/></View><Text style={styles.metricLabel}>{item.label}</Text></View><Text style={styles.metricValue}>{item.value}</Text><Text style={styles.metricNote}>{latest ? "Latest saved value" : "Not recorded"}</Text></View>)}
                 </View>
 
+                <View style={styles.healthCard}>
+                  <View style={[styles.healthIcon, waterCheck.status === "review" && styles.healthIconWarning]}><Ionicons name={waterCheck.status === "review" ? "alert-circle-outline" : waterCheck.status === "missing" || waterCheck.status === "incomplete" ? "time-outline" : "shield-checkmark-outline"} size={19} color={waterCheck.status === "review" ? colors.warning : colors.forest}/></View>
+                  <View style={{flex:1}}><Text style={styles.healthTitle}>{waterCheck.title}</Text><Text style={styles.healthDetail}>{waterCheck.detail}</Text></View>
+                  <Pressable onPress={() => openModal("test")} accessibilityRole="button" accessibilityLabel="Record water test"><Ionicons name="add-circle-outline" size={22} color={colors.forest}/></Pressable>
+                </View>
                 <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>On your care list</Text><Text style={styles.sectionHint}>A gentle nudge, not a rigid rule</Text></View><Pressable onPress={() => setTab("Care")}><Text style={styles.textLink}>See all <Ionicons name="arrow-forward" size={11}/></Text></Pressable></View>
                 {pendingTasks.slice(0,2).map((task) => <TaskRow key={task.id} task={task} onToggle={() => void toggleTask(task)} onEdit={() => openTaskEditor(task)} onDelete={() => removeTask(task)}/>)}
                 {pendingTasks.length === 0 && <View style={styles.emptyInline}><Ionicons name="checkmark-circle-outline" size={20} color={colors.forest}/><Text style={styles.emptyInlineText}>No pending tasks. Add a routine when you're ready.</Text></View>}
@@ -797,6 +818,11 @@ const styles = StyleSheet.create({
   sectionHint:{fontSize:11,color:colors.muted,marginTop:4},
   textLink:{fontSize:11,fontWeight:"700",color:colors.forest},
   readingGrid:{flexDirection:"row",flexWrap:"wrap",gap:9,marginBottom:24},
+  healthCard:{flexDirection:"row",alignItems:"center",gap:10,padding:12,borderRadius:radius.lg,backgroundColor:colors.surface,borderWidth:1,borderColor:colors.border,marginBottom:22},
+  healthIcon:{width:34,height:34,borderRadius:11,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
+  healthIconWarning:{backgroundColor:colors.dangerSurface},
+  healthTitle:{fontSize:12,fontWeight:"700",color:colors.ink},
+  healthDetail:{fontSize:10,lineHeight:15,color:colors.muted,marginTop:3},
   metricCard:{width:"47%",flexGrow:1,minWidth:0,minHeight:104,backgroundColor:colors.surface,borderRadius:radius.lg,borderWidth:1,borderColor:colors.border,padding:13},
   metricTop:{flexDirection:"row",alignItems:"center",gap:7},
   metricIcon:{width:27,height:27,borderRadius:9,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
