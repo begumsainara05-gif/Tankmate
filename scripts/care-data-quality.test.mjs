@@ -96,7 +96,13 @@ for (const plant of freshwaterPlantCatalog) {
   }
 }
 
+const sourcedGrowthForms = freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "growth form")).length;
+const sourcedPlacements = freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "placement")).length;
 const sourcedLighting = freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "lighting")).length;
 const sourcedBeginnerDifficulty = freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "beginner difficulty")).length;
-console.log(`Plant evidence audit: ${freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "identity")).length} identities, ${freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "growth form")).length} growth forms, ${freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "placement")).length} placements, ${sourcedLighting} lighting facts, ${sourcedBeginnerDifficulty} beginner-difficulty facts have explicit field evidence.`);
+assert.ok(sourcedGrowthForms > 0, "Explicit growth-form evidence should be counted");
+assert.ok(sourcedPlacements > 0, "Explicit placement evidence should be counted");
+assert.ok(sourcedLighting > 0, "Explicit light/shade evidence should be counted");
+assert.ok(sourcedBeginnerDifficulty > 0, "Explicit beginner-difficulty evidence should be counted");
+console.log(`Plant evidence audit: ${freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "identity")).length} identities, ${sourcedGrowthForms} growth forms, ${sourcedPlacements} placements, ${sourcedLighting} lighting facts, ${sourcedBeginnerDifficulty} beginner-difficulty facts have explicit field evidence.`);
 console.log(`Care-data quality checks passed: ${petFishCatalog.length} fish identities, ${freshwaterPlantCatalog.length} freshwater plant entries, ${fishSources.length + plantReferences.length} source records.`);
