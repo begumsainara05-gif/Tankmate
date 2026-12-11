@@ -89,6 +89,12 @@ assert.ok(getFishById("betta-splendens")?.profile?.foodOptions?.value.prepared.i
 assert.ok(getFishById("poecilia-reticulata")?.profile?.foodOptions?.value.frozen.includes("Small frozen bloodworms"));
 assert.ok(getFishById("sewellia-lineolata")?.profile?.foodOptions?.value.plantFoods?.includes("Suitable fresh vegetables"));
 assert.ok(getFishById("corydoras-aeneus")?.profile?.foodOptions?.value.prepared.includes("Sinking catfish pellets"));
+assert.ok(getFishById("trichogaster-chuna")?.profile?.foodOptions?.value.frozen.includes("Small bloodworms"));
+assert.ok(getFishById("melanotaenia-boesemani")?.profile?.foodOptions?.value.prepared.includes("Quality flakes"));
+assert.ok(getFishById("epiplatys-annulatus")?.profile?.foodOptions?.value.frozen.includes("Brine shrimp"));
+assert.ok(getFishById("apistogramma-cacatuoides")?.profile?.foodOptions?.value.live.includes("Daphnia"));
+assert.ok(getFishById("pterophyllum-scalare")?.profile?.foodOptions?.value.prepared.includes("Specialised cichlid pellets"));
+assert.ok(getFishById("pterophyllum-scalare")?.profile?.foodOptions?.note?.includes("American cichlids"));
 assert.ok(freshwaterPetFishCatalog.filter((fish) => fish.profile?.foodOptions).every((fish) =>
   fish.profile?.foodOptions?.sourceIds.every((sourceId) => fishSources.some((source) => source.id === sourceId))
 ));
