@@ -16,6 +16,7 @@ import { parseTankmateBackup } from "@/domain/backupValidation";
 import { deleteTankmateLocalData } from "@/domain/localDataDeletion";
 import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
+import { convertTemperature, convertVolume, preferredTemperatureUnit, preferredVolumeUnit, type UnitSystem } from "@/domain/unitConversion";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest, TankType } from "@/domain/types";
 import { filterPlantCatalog, freshwaterPlantCatalog, type PlantGroup, type PlantPlacement } from "@/domain/plantCatalog";
 import { filterFishForCurrentTankType, getFishById, searchFishCatalog, fishSources, petFishCatalog, FISH_CATALOG_TARGET, fishCatalogStats, type FishSpecies } from "@/domain/fishCatalog";
@@ -59,6 +60,19 @@ export default function HomeScreen() {
   const [tankName, setTankName] = useState("");
   const [volume, setVolume] = useState("60");
   const [volumeUnit, setVolumeUnit] = useState<"L" | "US_GAL">("L");
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>("metric");
+  const temperatureUnit = preferredTemperatureUnit(unitSystem);
+  const preferredTankVolumeUnit = preferredVolumeUnit(unitSystem);
+  const formatTemperature = (value?: number) => value === undefined ? "—" : (Number(convertTemperature(value, "C", temperatureUnit).toFixed(1)) + " °" + temperatureUnit);
+  const formatTankVolume = (tank: Tank) => {
+    const value = convertVolume(tank.volumeValue, tank.volumeUnit, preferredTankVolumeUnit);
+    return Number(value.toFixed(1)) + (preferredTankVolumeUnit === "L" ? " L" : " US gal");
+  };
+  const saveUnitSystem = async (next: UnitSystem) => {
+    setUnitSystem(next);
+    try { await AsyncStorage.setItem("tankmate:unit-system", next); }
+    catch { Alert.alert("Preference not saved", "Your unit choice will apply for this session, but could not be saved on this device."); }
+  };
   const [tankType, setTankType] = useState<TankType>("planted");
   const [setupDate, setSetupDate] = useState(localDateKey());
   const [testDate, setTestDate] = useState(localDateKey());
@@ -148,6 +162,11 @@ export default function HomeScreen() {
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    void AsyncStorage.getItem("tankmate:unit-system").then((value) => {
+      if (value === "metric" || value === "imperial") setUnitSystem(value);
+    }).catch(() => undefined);
+  }, []);
 
   const selectTank = async (tank: Tank) => {
     const requestId = ++loadRequestRef.current;
@@ -175,7 +194,7 @@ export default function HomeScreen() {
     setAmmonia(test.ammoniaMgL === undefined ? "" : String(test.ammoniaMgL));
     setNitrite(test.nitriteMgL === undefined ? "" : String(test.nitriteMgL));
     setNitrate(test.nitrateMgL === undefined ? "" : String(test.nitrateMgL));
-    setTemperature(test.temperatureC === undefined ? "" : String(test.temperatureC));
+    setTemperature(test.temperatureC === undefined ? "" : String(convertTemperature(test.temperatureC, "C", temperatureUnit)));
     setGh(test.ghDgh === undefined ? "" : String(test.ghDgh));
     setKh(test.khDkh === undefined ? "" : String(test.khDkh));
     setChlorine(test.chlorineMgL === undefined ? "" : String(test.chlorineMgL));
@@ -234,7 +253,7 @@ export default function HomeScreen() {
       setEditingTankId(null);
       setTankName("");
       setVolume("60");
-      setVolumeUnit("L");
+      setVolumeUnit(preferredTankVolumeUnit);
       setTankType("planted");
       setSetupDate(localDateKey());
     }
@@ -244,8 +263,8 @@ export default function HomeScreen() {
   const openTankEditor = (tank: Tank) => {
     setEditingTankId(tank.id);
     setTankName(tank.name);
-    setVolume(String(tank.volumeValue));
-    setVolumeUnit(tank.volumeUnit);
+    setVolume(String(convertVolume(tank.volumeValue, tank.volumeUnit, preferredTankVolumeUnit)));
+    setVolumeUnit(preferredTankVolumeUnit);
     setTankType(tank.type);
     setSetupDate(tank.setupDate);
     setModal("tank");
@@ -314,7 +333,7 @@ export default function HomeScreen() {
       ammoniaMgL: optionalNumber(ammonia),
       nitriteMgL: optionalNumber(nitrite),
       nitrateMgL: optionalNumber(nitrate),
-      temperatureC: optionalNumber(temperature),
+      temperatureC: optionalNumber(temperature) === undefined ? undefined : convertTemperature(optionalNumber(temperature)!, temperatureUnit, "C"),
       ghDgh: optionalNumber(gh),
       khDkh: optionalNumber(kh),
       chlorineMgL: optionalNumber(chlorine),
@@ -585,7 +604,7 @@ export default function HomeScreen() {
     { key: "ammoniaMgL", label: "Ammonia", unit: "mg/L" },
     { key: "nitriteMgL", label: "Nitrite", unit: "mg/L" },
     { key: "nitrateMgL", label: "Nitrate", unit: "mg/L" },
-    { key: "temperatureC", label: "Temp.", unit: "°C" },
+    { key: "temperatureC", label: "Temp.", unit: "°" + temperatureUnit },
     { key: "ghDgh", label: "GH", unit: "dGH" },
     { key: "khDkh", label: "KH", unit: "dKH" },
     { key: "chlorineMgL", label: "Chlorine", unit: "mg/L" },
@@ -650,7 +669,7 @@ export default function HomeScreen() {
                   </View>
                   <View style={styles.heroDetails}>
                     <View style={styles.rowBetween}>
-                      <View style={{ flex: 1 }}><Text style={styles.tankName}>{activeTank.name}</Text><Text style={styles.tankMeta}>{activeTank.volumeValue} {activeTank.volumeUnit === "L" ? "litres" : "US gallons"} · Since {formatDate(activeTank.setupDate)}</Text></View>
+                      <View style={{ flex: 1 }}><Text style={styles.tankName}>{activeTank.name}</Text><Text style={styles.tankMeta}>{formatTankVolume(activeTank)} · Since {formatDate(activeTank.setupDate)}</Text></View>
                       <Pressable onPress={() => openTankEditor(activeTank)} style={styles.roundAction} accessibilityRole="button" accessibilityLabel={`Edit ${activeTank.name}`}><Ionicons name="pencil-outline" size={17} color={colors.ink}/></Pressable>
                     </View>
                     <View style={styles.heroDivider}/>
@@ -668,7 +687,7 @@ export default function HomeScreen() {
                     { label: "Ammonia", value: displayValue(latest?.ammoniaMgL, "mg/L"), icon: "flask-outline" as const },
                     { label: "Nitrite", value: displayValue(latest?.nitriteMgL, "mg/L"), icon: "analytics-outline" as const },
                     { label: "Nitrate", value: displayValue(latest?.nitrateMgL, "mg/L"), icon: "leaf-outline" as const },
-                    { label: "Temperature", value: displayValue(latest?.temperatureC, "°C"), icon: "thermometer-outline" as const },
+                    { label: "Temperature", value: formatTemperature(latest?.temperatureC), icon: "thermometer-outline" as const },
                     { label: "GH", value: displayValue(latest?.ghDgh, "dGH"), icon: "water-outline" as const },
                     { label: "KH", value: displayValue(latest?.khDkh, "dKH"), icon: "analytics-outline" as const },
                     { label: "Chlorine", value: displayValue(latest?.chlorineMgL, "mg/L"), icon: "flask-outline" as const },
@@ -729,6 +748,9 @@ export default function HomeScreen() {
 
         {tab === "My tanks" && (
           <>
+            <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Display units</Text><Text style={styles.sectionHint}>Change how measurements are shown. Saved water readings stay unchanged.</Text></View></View>
+            <View style={styles.formInfo}><Ionicons name="globe-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Metric uses litres and Celsius. Imperial uses US gallons and Fahrenheit.</Text></View>
+            <View style={[styles.choiceRow,{marginBottom:18,marginTop:10}]}><Choice label="Metric · L / °C" active={unitSystem === "metric"} onPress={() => void saveUnitSystem("metric")}/><Choice label="Imperial · US gal / °F" active={unitSystem === "imperial"} onPress={() => void saveUnitSystem("imperial")}/></View>
             <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{maxWidth:"58%",flexGrow:0}} contentContainerStyle={styles.collectionActions}><Pressable onPress={() => void exportLocalBackup()} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Export local backup"><Ionicons name="download-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Export</Text></Pressable><Pressable onPress={() => { setBackupJson(""); setModal("backup"); }} style={styles.secondarySmall} accessibilityRole="button" accessibilityLabel="Import local backup"><Ionicons name="refresh-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Import</Text></Pressable><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></ScrollView></View>
             {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} accessibilityRole="button" accessibilityLabel={`Select tank ${tank.name}`} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"} · {tank.type === "planted" ? "Planted freshwater" : tank.type === "brackish" ? "Brackish" : tank.type === "marine" ? "Marine" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel={`Edit ${tank.name}`}><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
             {archivedTanks.length > 0 && <View style={{marginTop:22}}><View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Archived aquariums</Text><Text style={styles.sectionHint}>Their records are kept until you restore them.</Text></View></View>{archivedTanks.map((tank) => <View key={tank.id} style={styles.tankListCard}><View style={styles.tankListIcon}><Ionicons name="archive-outline" size={19} color={colors.muted}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>Archived · {tank.volumeValue} {tank.volumeUnit === "L" ? "L" : "US gal"}</Text></View><Pressable onPress={() => void restoreTank(tank)} accessibilityRole="button" accessibilityLabel={`Restore ${tank.name}`} style={styles.restoreButton}><Text style={styles.restoreButtonText}>Restore</Text></Pressable></View>)}</View>}
@@ -769,7 +791,7 @@ export default function HomeScreen() {
                 <Field label="Ammonia (mg/L)" value={ammonia} onChangeText={setAmmonia} placeholder="Leave blank if not tested" keyboardType="decimal-pad"/>
                 <Field label="Nitrite (mg/L)" value={nitrite} onChangeText={setNitrite} placeholder="Leave blank if not tested" keyboardType="decimal-pad"/>
                 <Field label="Nitrate (mg/L)" value={nitrate} onChangeText={setNitrate} placeholder="Leave blank if not tested" keyboardType="decimal-pad"/>
-                <Field label="Temperature (°C)" value={temperature} onChangeText={setTemperature} placeholder="Optional" keyboardType="decimal-pad"/>
+                <Field label={"Temperature (°" + temperatureUnit + ")"} value={temperature} onChangeText={setTemperature} placeholder="Optional" keyboardType="decimal-pad"/>
                 <Field label="General hardness (GH - dGH)" value={gh} onChangeText={setGh} placeholder="Optional" keyboardType="decimal-pad"/>
                 <Field label="Carbonate hardness (KH - dKH)" value={kh} onChangeText={setKh} placeholder="Optional" keyboardType="decimal-pad"/>
                 <Field label="Chlorine (mg/L)" value={chlorine} onChangeText={setChlorine} placeholder="Optional" keyboardType="decimal-pad"/>
@@ -817,7 +839,7 @@ export default function HomeScreen() {
                     <View style={styles.rowBetween}><View style={{flex:1}}><Text style={styles.fishResultName}>{selectedFish.commonName}</Text><Text style={styles.fishResultMeta}>{selectedFish.scientificName} · {selectedFish.group} · {selectedFish.waterType}</Text></View><Pressable onPress={() => { setSelectedFishId(null); setFishSearchQuery(""); setFishSpecies(""); }}><Text style={styles.textLink}>Change</Text></Pressable></View>
                     <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>{selectedFish.profileStatus === "verified" ? "Reviewed species profile." : selectedFish.profileStatus === "partial" ? "Partial sourced profile. Missing fields are intentionally not guessed." : "Species identity is in the catalog; care details are awaiting source review."}</Text></View>
                     <Text style={styles.fishSourceText}>{fishProfileCoverageLabel(selectedFish)}</Text>
-                    {fishProfileSummary(selectedFish).map((line) => <Text key={line} style={styles.fishProfileText}>{line}</Text>)}
+                    {fishProfileSummary(selectedFish, unitSystem).map((line) => <Text key={line} style={styles.fishProfileText}>{line}</Text>)}
                     {fishProfileSources(selectedFish).map((source) => <View key={source.id} style={{marginTop:7}}><Pressable onPress={() => { void Linking.openURL(source.url).catch(() => Alert.alert("Could not open source", "Check your connection and try again.")); }} accessibilityRole="link" accessibilityLabel={"Open source: " + source.publisher + " — " + source.title} style={{flexDirection:"row",alignItems:"center",gap:5}}><Ionicons name="open-outline" size={13} color={colors.forest}/><Text style={[styles.fishSourceText,{color:colors.forest,fontWeight:"700",flex:1}]}>Source: {source.publisher} — {source.title}</Text></Pressable><Text style={styles.fishSourceText}>{source.scope} · Accessed {source.accessedOn}</Text></View>)}
                     {!!selectedFish.profile?.unknownFields.length && <Text style={styles.fishSourceText}>Not yet verified: {selectedFish.profile.unknownFields.join(", ")}.</Text>}
                   </View>}
@@ -876,7 +898,7 @@ function fishFactSourceLabel(fact: { sourceIds: string[] }): string {
   return labels.length ? "Source: " + [...new Set(labels)].join("; ") : "Source review required";
 }
 
-function fishProfileSummary(fish: FishSpecies): string[] {
+function fishProfileSummary(fish: FishSpecies, unitSystem: UnitSystem): string[] {
   const profile = fish.profile;
   if (!profile) return [];
   const rows: string[] = [];
@@ -898,11 +920,20 @@ function fishProfileSummary(fish: FishSpecies): string[] {
   if (profile.adultSizeCm) rows.push("Adult size: " + JSON.stringify(profile.adultSizeCm.value) + " cm · " + fishFactSourceLabel(profile.adultSizeCm));
   if (profile.temperament) add("Temperament", profile.temperament);
   if (profile.tankZone) add("Tank zone", profile.tankZone);
-  if (profile.temperatureC) rows.push("Temperature: " + profile.temperatureC.value.min + "–" + profile.temperatureC.value.max + " °C · " + fishFactSourceLabel(profile.temperatureC));
+  if (profile.temperatureC) {
+    const unit = preferredTemperatureUnit(unitSystem);
+    const min = convertTemperature(profile.temperatureC.value.min, "C", unit);
+    const max = convertTemperature(profile.temperatureC.value.max, "C", unit);
+    rows.push("Temperature: " + Number(min.toFixed(1)) + "–" + Number(max.toFixed(1)) + " °" + unit + " · " + fishFactSourceLabel(profile.temperatureC));
+  }
   if (profile.ph) rows.push("pH: " + profile.ph.value.min + "–" + profile.ph.value.max + " · " + fishFactSourceLabel(profile.ph));
   if (profile.ghDgh) rows.push("GH: " + profile.ghDgh.value.min + "–" + profile.ghDgh.value.max + " dGH · " + fishFactSourceLabel(profile.ghDgh));
   if (profile.khDkh) rows.push("KH: " + profile.khDkh.value.min + "–" + profile.khDkh.value.max + " dKH · " + fishFactSourceLabel(profile.khDkh));
-  if (profile.minimumTankLitres) rows.push("Minimum tank guidance: " + profile.minimumTankLitres.value.value + " L (" + profile.minimumTankLitres.value.context + ") · " + fishFactSourceLabel(profile.minimumTankLitres));
+  if (profile.minimumTankLitres) {
+    const unit = preferredVolumeUnit(unitSystem);
+    const volume = convertVolume(profile.minimumTankLitres.value.value, "L", unit);
+    rows.push("Minimum tank guidance: " + Number(volume.toFixed(1)) + (unit === "L" ? " L" : " US gal") + " (" + profile.minimumTankLitres.value.context + ") · " + fishFactSourceLabel(profile.minimumTankLitres));
+  }
   if (profile.socialNeeds) add("Social needs", profile.socialNeeds);
   if (profile.aquariumSetup) add("Aquarium setup", profile.aquariumSetup);
   if (profile.cautions) add("Cautions", profile.cautions);
