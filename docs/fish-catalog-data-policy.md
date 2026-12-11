@@ -43,3 +43,8 @@ The importer rejects duplicate slugs, duplicate scientific names, non-accepted t
 ## Safety boundary
 
 Tankmate must not recommend a fish for a tank until its water-type match is clear. Variable-water species stay out of routine recommendations until their actual salinity requirements and lifecycle are reviewed. Compatibility is not inferred from a shared water type alone.
+
+
+## Current source-rights state
+
+Every bundled fish source record currently carries an explicit `commercialReuseStatus`. Existing source records are marked `review_required`; this is intentional and does not mean the source has granted commercial redistribution rights. The catalog coverage report exposes this count and will not mark fish source rights complete until each record is individually reviewed and changed to `confirmed` with documented evidence.
