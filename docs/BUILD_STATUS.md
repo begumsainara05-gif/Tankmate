@@ -64,3 +64,7 @@ The latest code checkpoint `35096ebf88ae2e512b36eb432f11600db468a3fe` passed all
 - [x] Dependency-lockfile verification run 48846431504 passed all automated tests, TypeScript and Expo public configuration for commit `88eeed3c979ca9751b78d5e1a3ed429336b97e9a`.
 - [ ] A new npm audit gate for high-severity dependency vulnerabilities awaits its first CI result.
 - [ ] Lockfile PR #8 remains open and unmerged pending owner review.
+
+## Owner scope decision — 2026-12-11
+
+The owner has accepted restoration of the original approved brand pack and authenticated Android EAS signing as final-stage work. They are intentionally deferred and do not block ongoing core engineering. No substitute artwork, signing credentials, Android artifact, publication or release has been created. The approved assets and owner-authenticated EAS access remain required before the final signed release.
