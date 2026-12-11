@@ -238,10 +238,11 @@ assert.equal(emptyOverview.latestTest, null);
 assert.equal(emptyOverview.latestTestAgeDays, null);
 assert.equal(emptyOverview.recordedMeasurements, 0);
 
-const sevenDayTrend = buildWaterTrendPoints(insightTests, "ph", 7, insightsNow, 10);
+const tankATests = insightTests.filter((test) => test.tankId === "tank-a");
+const sevenDayTrend = buildWaterTrendPoints(tankATests, "ph", 7, insightsNow, 10);
 assert.deepEqual(sevenDayTrend.map((point) => point.id), ["w-new"]);
-const allTrend = buildWaterTrendPoints(insightTests, "ph", null, insightsNow, 10);
+const allTrend = buildWaterTrendPoints(tankATests, "ph", null, insightsNow, 10);
 assert.deepEqual(allTrend.map((point) => point.id), ["w-old", "w-new"]);
-assert.deepEqual(buildWaterTrendPoints(insightTests, "nitrateMgL", null, insightsNow).map((point) => point.value), [10]);
-assert.deepEqual(buildWaterTrendPoints(insightTests, "ph", null, insightsNow, 1, (value) => value * 2).map((point) => point.value), [14]);
-assert.deepEqual(buildWaterTrendPoints(insightTests, "salinityPpt", null, insightsNow), []);
+assert.deepEqual(buildWaterTrendPoints(tankATests, "nitrateMgL", null, insightsNow).map((point) => point.value), [10]);
+assert.deepEqual(buildWaterTrendPoints(tankATests, "ph", null, insightsNow, 1, (value) => value * 2).map((point) => point.value), [14.2]);
+assert.deepEqual(buildWaterTrendPoints(tankATests, "salinityPpt", null, insightsNow), []);
