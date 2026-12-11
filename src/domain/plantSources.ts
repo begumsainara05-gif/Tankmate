@@ -1,5 +1,7 @@
 export type PlantReference = {
   id: string;
+  /** Rights for commercial reuse have not been approved unless explicitly confirmed. */
+  commercialReuseStatus: "review_required" | "confirmed";
   publisher: string;
   title: string;
   url: string;
@@ -10,6 +12,7 @@ export type PlantReference = {
 export const plantReferences: readonly PlantReference[] = [
   {
     id: "tropica-plant-catalog",
+    commercialReuseStatus: "review_required",
     publisher: "Tropica Aquarium Plants",
     title: "The right plants — plant catalogue",
     url: "https://tropica.com/en/plants",
