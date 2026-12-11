@@ -48,5 +48,14 @@ export type TankLifeEntry = {
   name: string;
   quantity: number;
   notes?: string;
+  /** Keeper-entered livestock details; these are notes, not verified care advice. */
+  species?: string;
+  food?: string;
+  habitat?: string;
+  feedingFrequency?: string;
+  /** Optional plant classification entered by the keeper. */
+  plantGroup?: string;
+  placement?: string;
+  lightLevel?: string;
   createdAt: string;
 };
