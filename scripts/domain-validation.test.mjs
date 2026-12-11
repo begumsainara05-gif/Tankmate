@@ -161,8 +161,8 @@ assert.ok(cherryBarbProfile?.foodOptions?.value.plantFoods?.length);
 assert.ok(cherryBarbProfile?.foodOptions?.note?.includes("Group-level"));
 assert.ok(cherryBarbProfile?.cautions?.value.includes("nip fins"));
 assert.ok(cherryBarbProfile?.unknownFields.includes("species-specific native habitat"));
-assert.ok(fishSources.find((source) => source.id === "oata-tetra-pencilfish")?.url.includes("ornamentalfish.org"));
-assert.ok(fishSources.find((source) => source.id === "oata-barbs")?.url.includes("ornamentalfish.org"));
+assert.equal(new URL(fishSources.find((source) => source.id === "oata-tetra-pencilfish").url).hostname, "ornamentalfish.org");
+assert.equal(new URL(fishSources.find((source) => source.id === "oata-barbs").url).hostname, "ornamentalfish.org");
 
 assert.ok(getFishById("trigonostigma-espei")?.profile?.foodOptions?.note?.includes("Group-level"));
 assert.ok(getFishById("devario-aequipinnatus")?.profile?.foodOptions?.note?.includes("Group-level"));
