@@ -3,8 +3,8 @@
 **Updated:** 2026-12-11  
 **Version:** 1.0.0 · branded local-first MVP  
 **Working branch:** `branding-eas-setup`  
-**Current code checkpoint:** `0de9b3b4b4fe1c253f7c64c1350559f3c75e1d17`  
-**Branch comparison:** 215 commits ahead of `main`, 2 behind; branches are diverged and must not be merged or synchronized blindly.
+**Current code checkpoint:** `ba30218354eb143e32bcdb74a3c523db3a3d07d1`  
+**Branch comparison:** 220 commits ahead of `main`, 2 behind; branches are diverged and must not be merged or synchronized blindly.
 
 ## Completed and verified
 - Dedicated branding-branch CI workflow is in place.
@@ -44,4 +44,13 @@ Tank profiles; water-test journal and trends; care tasks; livestock and plant in
 Data is local AsyncStorage only, not encrypted by this app, and has no account/cloud sync. Backup is user-initiated. Restore rollback is best-effort and not atomic. Tankmate does not diagnose fish illness or classify water as universally safe/unsafe.
 
 ## Verification status
-The latest fully completed code-validation checkpoint was run 48840712197, which passed fish-import validation, automated tests, TypeScript, catalog reporting and Expo configuration. Subsequent source-evidence and commercial-reuse tracking changes have newer CI runs queued/in progress and must pass before being treated as verified. The branch is 215 commits ahead and 2 behind main; it remains unmerged. This does not constitute a complete native Android build or device-release test. No signed build has been produced. Tankmate remains **not production-ready** until all applicable release gates are evidenced and the owner explicitly approves release.
+The latest code checkpoint `ba30218354eb143e32bcdb74a3c523db3a3d07d1` passed all three GitHub Actions workflows: branding branch validation run 48842050996, dependency lockfile verification run 48842051004, and CodeQL run 48842050958. Automated tests, fish-import validation, TypeScript, catalog coverage reporting, and Expo public configuration passed. The CI asset gate explicitly reports 0/6 approved brand assets and defers Expo Doctor's asset-dependent check and Android export; this is not an Android build. The branch is 220 commits ahead and 2 behind main and remains unmerged. No signed build has been produced. Tankmate remains **not production-ready** until all applicable release gates are evidenced and the owner explicitly approves release.
+
+
+## Latest source-evidence and rights checkpoint — 2026-12-11
+
+- Plant suggestions now prefill only care attributes with explicit field evidence. The validated report counts 30 plant identities, 25 growth forms, 12 placements, 6 lighting facts and 14 beginner-difficulty facts with explicit field evidence.
+- Catalog integrity remains 185 unique fish identities (161 freshwater, 9 brackish, 12 marine, 3 variable) and 35 freshwater plant entries (30 source-linked, 5 needs review).
+- Fish care status: 0 verified, 46 partial, 139 needs review; 46 food guides are present, but coverage does not imply every field is complete or independently reviewed.
+- Commercial reuse: all 17 fish sources and all 4 plant references remain `review_required`; no source rights are claimed as confirmed.
+- Added `docs/PRIVACY_NOTICE_DRAFT.md`; it is not approved or ready to publish and still needs owner contact, regional/age scope, final data-flow review and qualified review.
