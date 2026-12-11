@@ -752,12 +752,14 @@ export default function HomeScreen() {
         )}
 
         {tab === "My tanks" && (
+          <>
             <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Your collection</Text><Text style={styles.sectionHint}>{tanks.length} {tanks.length === 1 ? "aquarium" : "aquariums"} saved on this device</Text></View><Pressable onPress={() => openModal("tank")} style={styles.primarySmall}><Ionicons name="add" size={15} color={colors.onPrimary}/><Text style={styles.primarySmallText}>Add tank</Text></Pressable></View>
             {tanks.length === 0 ? <EmptyState icon="fish-outline" title="Your aquariums belong here" body="Keep each tank's records separate and easy to find." action="Create a tank" onPress={() => openModal("tank")}/> : tanks.map((tank) => <View key={tank.id} style={[styles.tankListCard, activeTank?.id === tank.id && styles.tankListCardActive]}><Pressable onPress={() => void selectTank(tank)} accessibilityRole="button" accessibilityLabel={`Select tank ${tank.name}`} style={{flex:1,flexDirection:"row",alignItems:"center",gap:11}}><View style={styles.tankListIcon}><Ionicons name="water" size={20} color={colors.forest}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>{formatTankVolume(tank)} · {tank.type === "planted" ? "Planted freshwater" : tank.type === "brackish" ? "Brackish" : tank.type === "marine" ? "Marine" : "Freshwater"}</Text></View>{activeTank?.id === tank.id ? <Ionicons name="checkmark-circle" size={20} color={colors.forest}/> : <Ionicons name="chevron-forward" size={18} color={colors.muted}/>}</Pressable><Pressable onPress={() => openTankEditor(tank)} style={styles.editTankButton} accessibilityRole="button" accessibilityLabel={`Edit ${tank.name}`}><Ionicons name="pencil-outline" size={16} color={colors.forest}/></Pressable></View>)}
             {archivedTanks.length > 0 && <View style={{marginTop:22}}><View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Archived aquariums</Text><Text style={styles.sectionHint}>Their records are kept until you restore them.</Text></View></View>{archivedTanks.map((tank) => <View key={tank.id} style={styles.tankListCard}><View style={styles.tankListIcon}><Ionicons name="archive-outline" size={19} color={colors.muted}/></View><View style={{flex:1}}><Text style={styles.tankListName}>{tank.name}</Text><Text style={styles.tankListMeta}>Archived · {formatTankVolume(tank)}</Text></View><Pressable onPress={() => void restoreTank(tank)} accessibilityRole="button" accessibilityLabel={`Restore ${tank.name}`} style={styles.restoreButton}><Text style={styles.restoreButtonText}>Restore</Text></Pressable></View>)}</View>}
-
+          </>
         )}
         {tab === "Settings" && (
+          <>
             <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>Display units</Text><Text style={styles.sectionHint}>Change how measurements are shown. Saved water readings stay unchanged.</Text></View></View>
             <View style={styles.formInfo}><Ionicons name="globe-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>Metric uses litres and Celsius. Imperial uses US gallons and Fahrenheit.</Text></View>
             <View style={[styles.choiceRow,{marginBottom:18,marginTop:10}]}><Choice label="Metric · L / °C" active={unitSystem === "metric"} onPress={() => void saveUnitSystem("metric")}/><Choice label="Imperial · US gal / °F" active={unitSystem === "imperial"} onPress={() => void saveUnitSystem("imperial")}/></View>
@@ -772,7 +774,7 @@ export default function HomeScreen() {
             </Pressable>
             <Text style={styles.disclaimer}>This removes Tankmate's saved records from this device. Export a backup before deleting if you may need them again.</Text>
           </>
-        )}}
+        )}
       </ScrollView>
 
       <View style={styles.bottomNav}>
