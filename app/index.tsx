@@ -18,6 +18,7 @@ import { validateTankDraft } from "@/domain/tankValidation";
 import { validateWaterTest } from "@/domain/measurements";
 import type { MaintenanceTask, Tank, TankLifeEntry, WaterTest } from "@/domain/types";
 import { filterPlantCatalog, freshwaterPlantCatalog, type PlantGroup, type PlantPlacement } from "@/domain/plantCatalog";
+import { getFishById, searchFishCatalog, fishSources, type FishSpecies } from "@/domain/fishCatalog";
 
 type Tab = "Overview" | "Journal" | "Care" | "My tanks";
 type MetricKey = "ph" | "ammoniaMgL" | "nitriteMgL" | "nitrateMgL" | "temperatureC" | "ghDgh" | "khDkh" | "chlorineMgL";
@@ -83,6 +84,8 @@ export default function HomeScreen() {
   const [lifeQuantity, setLifeQuantity] = useState("1");
   const [lifeNotes, setLifeNotes] = useState("");
   const [fishSpecies, setFishSpecies] = useState("");
+  const [fishSearchQuery, setFishSearchQuery] = useState("");
+  const [selectedFishId, setSelectedFishId] = useState<string | null>(null);
   const [fishFood, setFishFood] = useState("");
   const [fishHabitat, setFishHabitat] = useState("");
   const [fishFeedingFrequency, setFishFeedingFrequency] = useState("");
@@ -104,6 +107,8 @@ export default function HomeScreen() {
     () => tanks.find((tank) => tank.id === activeTankId) ?? tanks[0] ?? null,
     [tanks, activeTankId]
   );
+  const selectedFish = useMemo(() => selectedFishId ? getFishById(selectedFishId) : undefined, [selectedFishId]);
+  const fishSearchResults = useMemo(() => searchFishCatalog(fishSearchQuery).slice(0, 8), [fishSearchQuery]);
 
   const refresh = useCallback(async (preferredTankId?: string) => {
     const requestId = ++loadRequestRef.current;
@@ -183,6 +188,8 @@ export default function HomeScreen() {
     setLifeQuantity(String(entry.quantity));
     setLifeNotes(entry.notes ?? "");
     setFishSpecies(entry.species ?? "");
+    setFishSearchQuery(entry.species ?? entry.name);
+    setSelectedFishId(entry.speciesId ?? null);
     setFishFood(entry.food ?? "");
     setFishHabitat(entry.habitat ?? "");
     setFishFeedingFrequency(entry.feedingFrequency ?? "");
@@ -214,7 +221,7 @@ export default function HomeScreen() {
       setTestDate(localDateKey());
       setPh(""); setAmmonia(""); setNitrite(""); setNitrate(""); setTemperature(""); setGh(""); setKh(""); setChlorine(""); setTestNotes("");
     }
-    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setFishAdultSize(""); setFishTemperament(""); setFishTankZone(""); setFishWaterTemperature(""); setFishPhRange(""); setFishMinimumTankVolume(""); setPlantGroup(""); setPlantPlacement(""); setPlantLightLevel(""); setPlantGroupFilter("all"); setBeginnerPlantsOnly(false); setPlantPlacementFilter("all"); }
+    if (kind === "life") { setEditingLifeId(null); setLifeKind("livestock"); setLifeName(""); setLifeQuantity("1"); setLifeNotes(""); setFishSpecies(""); setFishSearchQuery(""); setSelectedFishId(null); setFishFood(""); setFishHabitat(""); setFishFeedingFrequency(""); setFishAdultSize(""); setFishTemperament(""); setFishTankZone(""); setFishWaterTemperature(""); setFishPhRange(""); setFishMinimumTankVolume(""); setPlantGroup(""); setPlantPlacement(""); setPlantLightLevel(""); setPlantGroupFilter("all"); setBeginnerPlantsOnly(false); setPlantPlacementFilter("all"); }
     if (kind === "task") {
       setEditingTaskId(null); setTaskTitle(""); setTaskNotes(""); setTaskCategory("other");
       setTaskDueDate(localDateKey(addLocalDays(new Date(), 1)));
@@ -352,7 +359,7 @@ export default function HomeScreen() {
     try {
       const existing = editingLifeId ? inventory.find((item) => item.id === editingLifeId) : undefined;
       const entry: TankLifeEntry = existing
-        ? { ...existing, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, species: lifeKind === "livestock" ? fishSpecies.trim() || undefined : undefined, food: lifeKind === "livestock" ? fishFood.trim() || undefined : undefined, habitat: lifeKind === "livestock" ? fishHabitat.trim() || undefined : undefined, feedingFrequency: lifeKind === "livestock" ? fishFeedingFrequency.trim() || undefined : undefined, adultSize: lifeKind === "livestock" ? fishAdultSize.trim() || undefined : undefined, temperament: lifeKind === "livestock" ? fishTemperament.trim() || undefined : undefined, tankZone: lifeKind === "livestock" ? fishTankZone.trim() || undefined : undefined, waterTemperature: lifeKind === "livestock" ? fishWaterTemperature.trim() || undefined : undefined, phRange: lifeKind === "livestock" ? fishPhRange.trim() || undefined : undefined, minimumTankVolume: lifeKind === "livestock" ? fishMinimumTankVolume.trim() || undefined : undefined, plantGroup: lifeKind === "plant" ? plantGroup || undefined : undefined, placement: lifeKind === "plant" ? plantPlacement || undefined : undefined, lightLevel: lifeKind === "plant" ? plantLightLevel || undefined : undefined }
+        ? { ...existing, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, speciesId: lifeKind === "livestock" ? selectedFish?.id : undefined, species: lifeKind === "livestock" ? (selectedFish?.scientificName ?? fishSpecies.trim()) || undefined : undefined, food: lifeKind === "livestock" ? fishFood.trim() || undefined : undefined, habitat: lifeKind === "livestock" ? fishHabitat.trim() || undefined : undefined, feedingFrequency: lifeKind === "livestock" ? fishFeedingFrequency.trim() || undefined : undefined, adultSize: lifeKind === "livestock" ? fishAdultSize.trim() || undefined : undefined, temperament: lifeKind === "livestock" ? fishTemperament.trim() || undefined : undefined, tankZone: lifeKind === "livestock" ? fishTankZone.trim() || undefined : undefined, waterTemperature: lifeKind === "livestock" ? fishWaterTemperature.trim() || undefined : undefined, phRange: lifeKind === "livestock" ? fishPhRange.trim() || undefined : undefined, minimumTankVolume: lifeKind === "livestock" ? fishMinimumTankVolume.trim() || undefined : undefined, plantGroup: lifeKind === "plant" ? plantGroup || undefined : undefined, placement: lifeKind === "plant" ? plantPlacement || undefined : undefined, lightLevel: lifeKind === "plant" ? plantLightLevel || undefined : undefined }
         : { id: makeId(), tankId: activeTank.id, kind: lifeKind, name: lifeName.trim(), quantity, notes: lifeNotes.trim() || undefined, species: lifeKind === "livestock" ? fishSpecies.trim() || undefined : undefined, food: lifeKind === "livestock" ? fishFood.trim() || undefined : undefined, habitat: lifeKind === "livestock" ? fishHabitat.trim() || undefined : undefined, feedingFrequency: lifeKind === "livestock" ? fishFeedingFrequency.trim() || undefined : undefined, adultSize: lifeKind === "livestock" ? fishAdultSize.trim() || undefined : undefined, temperament: lifeKind === "livestock" ? fishTemperament.trim() || undefined : undefined, tankZone: lifeKind === "livestock" ? fishTankZone.trim() || undefined : undefined, waterTemperature: lifeKind === "livestock" ? fishWaterTemperature.trim() || undefined : undefined, phRange: lifeKind === "livestock" ? fishPhRange.trim() || undefined : undefined, minimumTankVolume: lifeKind === "livestock" ? fishMinimumTankVolume.trim() || undefined : undefined, plantGroup: lifeKind === "plant" ? plantGroup || undefined : undefined, placement: lifeKind === "plant" ? plantPlacement || undefined : undefined, lightLevel: lifeKind === "plant" ? plantLightLevel || undefined : undefined, createdAt: today() };
       if (existing) await inventoryRepository.update(entry);
       else await inventoryRepository.create(entry);
@@ -780,8 +787,20 @@ export default function HomeScreen() {
                   <Field label="Typical light category (optional)" value={plantLightLevel} onChangeText={setPlantLightLevel} placeholder="Use verified species guidance"/>
                 </>}
                 {lifeKind === "livestock" && <>
-                  <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>These are your own fish notes. Enter diet, habitat and parameter ranges from a trusted species-specific source; Tankmate does not verify or generate care requirements.</Text></View>
-                  <Field label="Species (optional)" value={fishSpecies} onChangeText={setFishSpecies} placeholder="Scientific or exact species name"/>
+                  <Text style={styles.fieldLabel}>Find a fish species</Text>
+                  <Field label="Search common or scientific name" value={fishSearchQuery} onChangeText={(value) => { setFishSearchQuery(value); setSelectedFishId(null); }} placeholder="e.g. Betta, guppy, Paracheirodon innesi"/>
+                  {!selectedFish && fishSearchQuery.trim().length > 0 && <View style={styles.fishResults}>{fishSearchResults.map((fish) => <Pressable key={fish.id} onPress={() => { setSelectedFishId(fish.id); setFishSearchQuery(fish.commonName); setFishSpecies(fish.scientificName); setLifeName(fish.commonName); }} style={styles.fishResult} accessibilityRole="button" accessibilityLabel={"Select " + fish.commonName}><View style={{flex:1}}><Text style={styles.fishResultName}>{fish.commonName}</Text><Text style={styles.fishResultMeta}>{fish.scientificName} · {fish.group}</Text></View><Ionicons name="chevron-forward" size={16} color={colors.muted}/></Pressable>)}
+                    {fishSearchResults.length === 0 && <Text style={styles.helperText}>No catalog match yet. You can still save a manual livestock entry below.</Text>}
+                  </View>}
+                  {selectedFish && <View style={styles.fishProfileCard}>
+                    <View style={styles.rowBetween}><View style={{flex:1}}><Text style={styles.fishResultName}>{selectedFish.commonName}</Text><Text style={styles.fishResultMeta}>{selectedFish.scientificName} · {selectedFish.group}</Text></View><Pressable onPress={() => { setSelectedFishId(null); setFishSearchQuery(""); setFishSpecies(""); }}><Text style={styles.textLink}>Change</Text></Pressable></View>
+                    <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>{selectedFish.profileStatus === "verified" ? "Reviewed species profile." : selectedFish.profileStatus === "partial" ? "Partial sourced profile. Missing fields are intentionally not guessed." : "Species identity is in the catalog; care details are awaiting source review."}</Text></View>
+                    {fishProfileSummary(selectedFish).map((line) => <Text key={line} style={styles.fishProfileText}>{line}</Text>)}
+                    {fishProfileSources(selectedFish).map((source) => <Text key={source} style={styles.fishSourceText}>Source: {source}</Text>)}
+                    {!!selectedFish.profile?.unknownFields.length && <Text style={styles.fishSourceText}>Not yet verified: {selectedFish.profile.unknownFields.join(", ")}.</Text>}
+                  </View>}
+                  <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>The shared species profile is read-only. Your own observations below stay separate and never overwrite catalog facts. If a fish is not listed, add it manually.</Text></View>
+                  <Field label="Manual species name (optional)" value={fishSpecies} onChangeText={(value) => { setFishSpecies(value); setSelectedFishId(null); }} placeholder="Scientific or exact species name"/>
                   <Field label="Food and diet (optional)" value={fishFood} onChangeText={setFishFood} placeholder="Species-appropriate foods" multiline/>
                   <Field label="Natural habitat (optional)" value={fishHabitat} onChangeText={setFishHabitat} placeholder="Natural habitat and water flow" multiline/>
                   <Field label="Feeding frequency (optional)" value={fishFeedingFrequency} onChangeText={setFishFeedingFrequency} placeholder="Enter verified care guidance"/>
@@ -816,6 +835,38 @@ export default function HomeScreen() {
       </Modal>
     </SafeAreaView>
   );
+}
+
+function fishProfileSummary(fish: FishSpecies): string[] {
+  const profile = fish.profile;
+  if (!profile) return [];
+  const rows: string[] = [];
+  if (profile.naturalHabitat) rows.push("Natural habitat: " + profile.naturalHabitat.value);
+  if (profile.diet) rows.push("Diet: " + profile.diet.value);
+  if (profile.adultSizeCm) rows.push("Adult size: " + JSON.stringify(profile.adultSizeCm.value) + " cm");
+  if (profile.temperament) rows.push("Temperament: " + profile.temperament.value);
+  if (profile.tankZone) rows.push("Tank zone: " + profile.tankZone.value);
+  if (profile.temperatureC) rows.push("Temperature: " + profile.temperatureC.value.min + "–" + profile.temperatureC.value.max + " °C");
+  if (profile.ph) rows.push("pH: " + profile.ph.value.min + "–" + profile.ph.value.max);
+  if (profile.ghDgh) rows.push("GH: " + profile.ghDgh.value.min + "–" + profile.ghDgh.value.max + " dGH");
+  if (profile.khDkh) rows.push("KH: " + profile.khDkh.value.min + "–" + profile.khDkh.value.max + " dKH");
+  if (profile.minimumTankLitres) rows.push("Minimum tank guidance: " + profile.minimumTankLitres.value.value + " L (" + profile.minimumTankLitres.value.context + ")");
+  if (profile.socialNeeds) rows.push("Social needs: " + profile.socialNeeds.value);
+  if (profile.aquariumSetup) rows.push("Aquarium setup: " + profile.aquariumSetup.value);
+  if (profile.cautions) rows.push("Cautions: " + profile.cautions.value);
+  return rows;
+}
+function fishProfileSources(fish: FishSpecies): string[] {
+  if (!fish.profile) return [];
+  const ids = new Set<string>();
+  for (const value of Object.values(fish.profile)) {
+    if (value && typeof value === "object" && "sourceIds" in value) {
+      for (const id of value.sourceIds) ids.add(id);
+    }
+  }
+  return [...ids].map((id) => fishSources.find((source) => source.id === id))
+    .filter((source): source is (typeof fishSources)[number] => !!source)
+    .map((source) => source.publisher + " — " + source.title);
 }
 
 function Field({label,value,onChangeText,placeholder,keyboardType,multiline}:{label:string;value:string;onChangeText:(value:string)=>void;placeholder:string;keyboardType?:"default"|"decimal-pad";multiline?:boolean}) {
@@ -939,6 +990,13 @@ const styles = StyleSheet.create({
   tankListIcon:{width:40,height:40,borderRadius:13,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center"},
   tankListName:{fontSize:13,fontWeight:"700",color:colors.ink},
   tankListMeta:{fontSize:11,color:colors.muted,marginTop:4},
+  fishResults:{marginTop:8,borderWidth:1,borderColor:colors.border,borderRadius:12,overflow:"hidden",backgroundColor:colors.surface},
+  fishResult:{minHeight:54,paddingHorizontal:12,paddingVertical:9,borderBottomWidth:1,borderBottomColor:colors.border,flexDirection:"row",alignItems:"center",gap:8},
+  fishResultName:{fontSize:12,fontWeight:"800",color:colors.ink},
+  fishResultMeta:{fontSize:10,color:colors.muted,marginTop:3},
+  fishProfileCard:{marginTop:12,padding:12,borderWidth:1,borderColor:colors.border,borderRadius:14,backgroundColor:colors.surface,gap:7},
+  fishProfileText:{fontSize:11,lineHeight:17,color:colors.ink},
+  fishSourceText:{fontSize:10,lineHeight:15,color:colors.muted},
   restoreButton:{backgroundColor:colors.sage,paddingHorizontal:12,paddingVertical:10,borderRadius:11,minHeight:40,justifyContent:"center"},
   restoreButtonText:{fontSize:11,fontWeight:"700",color:colors.forest},
   editTankButton:{width:40,height:40,borderRadius:12,backgroundColor:colors.sage,alignItems:"center",justifyContent:"center",marginLeft:8},
