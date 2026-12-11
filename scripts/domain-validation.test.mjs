@@ -74,6 +74,13 @@ assert.equal(searchFishCatalog("cichlid", "Cichlids").every((fish) => fish.group
 assert.equal(getFishById("poecilia-reticulata")?.commonName, "Guppy");
 assert.equal(getFishById("missing-species"), undefined);
 assert.ok(freshwaterPetFishCatalog.some((fish) => fish.profileStatus === "partial"));
+assert.ok(getFishById("betta-splendens")?.profile?.foodOptions?.value.prepared.includes("Specialist Betta pellets"));
+assert.ok(getFishById("poecilia-reticulata")?.profile?.foodOptions?.value.frozen.includes("Small frozen bloodworms"));
+assert.ok(getFishById("sewellia-lineolata")?.profile?.foodOptions?.value.plantFoods?.includes("Suitable fresh vegetables"));
+assert.ok(getFishById("corydoras-aeneus")?.profile?.foodOptions?.value.prepared.includes("Sinking catfish pellets"));
+assert.ok(freshwaterPetFishCatalog.filter((fish) => fish.profile?.foodOptions).every((fish) =>
+  fish.profile!.foodOptions!.sourceIds.every((sourceId) => fishSources.some((source) => source.id === sourceId))
+));
 assert.ok(freshwaterPetFishCatalog.some((fish) => fish.profileStatus === "needs_review"));
 assert.equal(getFishById("tanichthys-albonubes")?.profile?.temperatureC?.value.min, 17);
 assert.equal(getFishById("misgurnus-anguillicaudatus")?.profile?.adultSizeCm?.value.max, 25);
