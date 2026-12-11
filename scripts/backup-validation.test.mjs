@@ -31,7 +31,6 @@ assert.equal(parseTankmateBackup(JSON.stringify(validBackup())).appData.inventor
 const fishProfile = validBackup();
 fishProfile.appData.inventory[0] = {
   id: "fish-1", tankId: "tank-1", kind: "livestock", name: "Neon tetra", quantity: 6,
-  speciesId: "7d0d0c5a-2c3b-4e5f-8a9b-0c1d2e3f4a5b",
   speciesId: "poecilia-reticulata", species: "Poecilia reticulata", food: "Species-appropriate prepared and frozen foods",
   habitat: "Soft, planted freshwater habitat", feedingFrequency: "Keeper-verified schedule",
   adultSize: "Keeper-entered adult size", temperament: "Peaceful shoaling fish",
@@ -41,7 +40,6 @@ fishProfile.appData.inventory[0] = {
 fishProfile.appData.careTasks[0].category = "livestock_check";
 assert.equal(validateTankmateBackup(fishProfile).appData.inventory[0].food, "Species-appropriate prepared and frozen foods");
 assert.equal(validateTankmateBackup(fishProfile).appData.inventory[0].speciesId, "poecilia-reticulata");
-assert.equal(validateTankmateBackup(fishProfile).appData.inventory[0].speciesId, "7d0d0c5a-2c3b-4e5f-8a9b-0c1d2e3f4a5b");
 const invalidSpeciesId = validBackup();
 invalidSpeciesId.appData.inventory[0].speciesId = "neon-tetra";
 assert.throws(() => validateTankmateBackup(invalidSpeciesId), /invalid or incomplete/i);
