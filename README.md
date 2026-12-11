@@ -24,13 +24,15 @@ Tankmate is a freshwater and planted-aquarium care journal designed around calm,
 - View simple trends from recorded water-test history.
 - Filter care tasks by all, open, overdue, or completed status.
 - Export a user-initiated JSON backup of tanks, journal entries, care tasks, and inventory through the native share sheet.
-- Validate and restore a pasted Tankmate JSON backup, with an explicit replacement warning and rollback attempt if storage writes fail.
+- Validate and restore a pasted Tankmate JSON backup, with an explicit replacement warning and best-effort rollback if storage writes fail.
+- Permanently delete all four Tankmate-owned local collections through an explicit destructive confirmation, with post-delete verification.
 
 ## Technology
 - React Native + Expo SDK 54
 - TypeScript + Expo Router
 - AsyncStorage for local MVP persistence
-- GitHub Actions for backup, domain, and local-persistence validation tests, TypeScript checks
+- GitHub Actions for backup, domain, storage, and local-data deletion tests, TypeScript checks, Expo diagnostics, and Android bundle export.
+- CodeQL static analysis and Dependabot update proposals for npm packages and GitHub Actions.
 
 ## Run locally
 Requirements: Node.js LTS and npm.
@@ -48,7 +50,7 @@ npm run typecheck
 ```
 
 ## Current limitations
-This is an early interactive MVP, not a production release. The TypeScript check and Android JavaScript bundle export have passed in CI; a signed Android install package, iOS build, and on-device runtime test are not yet verified. Local data is not backed up or synced. Recurring reminders, local notifications, automated persistence/rollback tests, authentication, and cloud sync are not implemented. The backup schema validator has automated tests in CI. Inventory entries can be created, edited, and removed. Backup export and validated paste-based restore are available. Restore replaces all four local collections after explicit confirmation; keep a separate export before replacing important data.
+This is an early interactive MVP, not a production release. Automated backup, domain, storage-integrity, concurrency, restore-failure, and local-data deletion tests are included in CI. A signed Android install package, iOS build, and physical-device runtime test are not yet verified. Local data is not synced to an account or cloud; backups are user-managed. Recurring reminders and local notifications are not implemented. Restore replaces all four local collections after explicit confirmation; rollback after a storage interruption is best-effort. AsyncStorage data is not encrypted by this app.
 
 ## Aquarium safety
 Tankmate is an organisational and educational tool, not a fish-health diagnosis or veterinary service. It does not apply one universal safe range to every aquarium. Users should follow the instructions for their test kit and consult qualified aquatic professionals or experienced, reputable specialists when they have concerns about fish health.
