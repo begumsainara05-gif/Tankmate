@@ -34,3 +34,26 @@ No public launch until privacy/legal disclosures, local-data deletion, backup/re
 The My tanks screen now includes a user-initiated permanent deletion action. It names the four Tankmate-owned AsyncStorage collections, asks for destructive confirmation, recommends exporting a backup first, and verifies that those keys are absent after the storage removal call. The deletion operation is serialized with other Tankmate storage work.
 
 This does not guarantee secure erasure from device backups, filesystem snapshots, or platform-managed storage. It is a user-facing removal of the app's four current local collections, not a forensic wipe. Verify the behavior on supported physical devices before release.
+
+
+## Public-facing privacy notice requirements
+
+The Settings notice is not a substitute for a published privacy policy. Before distribution, the owner must supply a real support contact and approve the final policy. Do not invent a company address, email, legal entity or retention promise.
+
+The public notice must state:
+- Tank names, livestock/plant entries, water tests, care tasks and keeper notes are stored in local AsyncStorage collections.
+- No account sign-in, cloud sync, analytics integration or automatic server backup is configured in the current app.
+- Backup export creates a JSON file that the keeper may share using the device share sheet; the chosen destination may retain its copy under its own terms.
+- Restore replaces current local collections after validation; recovery is best-effort if storage writes are interrupted.
+- Uninstalling, losing the device, clearing app storage or device failure can remove local records. Users should keep their own backup.
+- Records are not encrypted at application level; device lock and platform protections remain important.
+- Local deletion is not a forensic erase of platform backups or storage snapshots.
+- A working contact for privacy questions, support and data concerns.
+
+## Security review evidence
+- CodeQL must run on both `main` and `branding-eas-setup`.
+- Run dependency vulnerability review against the exact lockfile and document accepted exceptions.
+- Review the final Android manifest and permissions from a built artifact, not just app.json.
+- Keep EAS signing credentials in EAS or protected CI secrets. Never put a keystore, password, token or service credential in Git.
+- Treat exported backup files as user-controlled sensitive data.
+- Recheck data flows and SDK disclosures whenever dependencies or network integrations change.
