@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { petFishCatalog, fishSources } from "../src/domain/fishCatalog.ts";
-import { freshwaterPlantCatalog } from "../src/domain/plantCatalog.ts";
+import { freshwaterPlantCatalog, isPlantFieldSourceLinked } from "../src/domain/plantCatalog.ts";
 import { plantReferences } from "../src/domain/plantSources.ts";
 
 const validDate = (value) => {
@@ -80,6 +80,14 @@ for (const plant of freshwaterPlantCatalog) {
   seenPlants.add(key);
   assert.equal(plant.waterType, "freshwater", `Non-freshwater plant slipped into freshwater-only index: ${plant.name}`);
   assert.ok(plant.sourceIds.every((id) => plantSourceIds.has(id)), `Unknown plant source on ${plant.name}`);
+  assert.ok(Array.isArray(plant.sourceLinkedFields) && plant.sourceLinkedFields.every((field) => typeof field === "string" && field.trim()), `Invalid field evidence metadata: ${plant.name}`);
+  if (plant.reviewStatus === "source_linked") {
+    assert.ok(isPlantFieldSourceLinked(plant, "identity"), `Source-linked plant identity must be explicitly evidenced: ${plant.name}`);
+  } else {
+    for (const field of ["identity", "growth form", "placement", "lighting", "beginner difficulty"]) {
+      assert.equal(isPlantFieldSourceLinked(plant, field), false, `Unreviewed plant cannot claim sourced ${field}: ${plant.name}`);
+    }
+  }
   if (plant.reviewStatus === "source_linked") {
     assert.ok(plant.sourceIds.length > 0 && plant.sourceLinkedFields.length > 0, `Source-linked plant needs scoped evidence: ${plant.name}`);
   } else {
@@ -88,4 +96,7 @@ for (const plant of freshwaterPlantCatalog) {
   }
 }
 
+const sourcedLighting = freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "lighting")).length;
+const sourcedBeginnerDifficulty = freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "beginner difficulty")).length;
+console.log(`Plant evidence audit: ${freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "identity")).length} identities, ${freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "growth form")).length} growth forms, ${freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "placement")).length} placements, ${sourcedLighting} lighting facts, ${sourcedBeginnerDifficulty} beginner-difficulty facts have explicit field evidence.`);
 console.log(`Care-data quality checks passed: ${petFishCatalog.length} fish identities, ${freshwaterPlantCatalog.length} freshwater plant entries, ${fishSources.length + plantReferences.length} source records.`);
