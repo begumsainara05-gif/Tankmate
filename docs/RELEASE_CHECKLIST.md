@@ -86,3 +86,13 @@ Tankmate must remain marked **not production-ready** until all applicable sectio
 - [ ] Plant list remains a freshwater discovery index, not a complete global plant database. Brackish/marine plants and macroalgae are not included.
 - [ ] Original approved PNG artwork, EAS credentials, signed Android artifact and physical-device evidence remain missing.
 - [ ] Published legal disclosures and real support contact require owner-approved details.
+
+
+## Updated evidence — 2026-12-11
+
+- [x] Latest code checkpoint passed branding validation run 48842050996, dependency lockfile verification run 48842051004 and CodeQL run 48842050958.
+- [x] Plant field-evidence reporting no longer counts broad substring matches as proof; current explicit counts are 30 identities, 25 growth forms, 12 placements, 6 lighting facts and 14 beginner-difficulty facts.
+- [x] Fish source-rights and plant source-rights states are reported separately from source-reference integrity.
+- [ ] Commercial reuse is not yet approved: 17 fish source records and 4 plant reference records are marked `review_required`.
+- [ ] Approved artwork remains absent (0/6), so no Android export or signed build exists.
+- [ ] Privacy notice remains a draft; do not publish it until the owner supplies a monitored contact and approves the final wording.
