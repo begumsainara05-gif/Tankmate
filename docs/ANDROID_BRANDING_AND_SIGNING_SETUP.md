@@ -4,14 +4,18 @@ This guide is for preparing a reviewed Tankmate Android build. It does not autho
 
 ## 1. Approved brand artwork
 
-The current `app.json` references these six PNG files. They are not currently present in the repository:
+The current `app.json` already references all six required PNG files. The files are not yet present in the repository; the app configuration must keep these paths unchanged:
 
-- `assets/icons/icon.png` — 1024 × 1024 px square PNG; complete launcher icon artwork, without pre-rounded corners.
-- `assets/icons/adaptive-foreground.png` — 1024 × 1024 px transparent PNG; foreground mark only, centered with generous clear space so Android's adaptive-icon mask does not crop it.
-- `assets/splash/splash.png` — 1024 × 1024 px transparent PNG for the light splash configuration.
-- `assets/splash/splash-dark.png` — 1024 × 1024 px transparent PNG for the dark splash configuration.
-- `assets/splash/splash-mark.png` — 1024 × 1024 px transparent PNG containing the light-mode splash mark.
-- `assets/splash/splash-mark-dark.png` — 1024 × 1024 px transparent PNG containing the dark-mode splash mark.
+| File | Required export | Purpose |
+|---|---|---|
+| `assets/icons/icon.png` | 1024 × 1024 px, full-bleed square PNG; do not bake rounded corners into the artwork | Main app icon |
+| `assets/icons/adaptive-foreground.png` | 1024 × 1024 px transparent PNG; keep the fish-and-drop mark within the central 66% safe zone | Android adaptive icon foreground |
+| `assets/splash/splash.png` | 1284 × 2778 px PNG on a clean light backdrop | Full light splash artwork |
+| `assets/splash/splash-dark.png` | 1284 × 2778 px PNG on a deep dark backdrop | Full dark splash artwork |
+| `assets/splash/splash-mark.png` | Centered logo/mark on a transparent PNG background; high contrast on light surfaces | Light splash-screen logo layer |
+| `assets/splash/splash-mark-dark.png` | Centered logo/mark on a transparent PNG background; high contrast on dark surfaces | Dark splash-screen logo layer |
+
+The splash backgrounds and splash marks are separate assets by design: the full-screen images provide the composed light/dark splash artwork, while the transparent marks are used by the Expo splash-screen plugin over the configured brand background colors. Keep the logo centered and comfortably clear of the screen edges. The adaptive foreground needs a visual safe-zone review because an image header alone cannot prove that its visible pixels fit inside Android's mask-safe area.
 
 Brand direction already approved for Tankmate:
 
@@ -21,7 +25,7 @@ Brand direction already approved for Tankmate:
 - Product name: Tankmate
 - Tagline: “Know your water. Grow your tank.”
 
-Artwork must be original or supplied with clear rights for app/commercial use. Do not use copied aquarium-brand logos, stock artwork without an appropriate licence, or temporary placeholders. Keep the icon legible at small sizes. The app configuration already supplies the splash background colors, so transparent logo artwork is appropriate.
+Artwork must be original or supplied with clear rights for app/commercial use. Do not use copied aquarium-brand logos, stock artwork without an appropriate licence, or temporary placeholders. Keep the icon legible at small sizes and do not bake a rounded launcher mask into the square icon.
 
 After adding the six files, run:
 
@@ -32,7 +36,7 @@ npx expo-doctor
 npx expo export --platform android
 ```
 
-Expo's current guidance recommends PNG assets, a square icon of at least 512 px (1024 × 1024 is a good working size), and transparent splash artwork. Android adaptive icons use a separate foreground layer and configured background color. See [Expo app icon and splash documentation](https://docs.expo.dev/develop/user-interface/splash-screen-and-app-icon/).
+The asset preflight checks that all six files are PNGs with the required dimensions and that the adaptive foreground and splash marks include an alpha channel. It cannot determine visual quality, contrast, centering, actual transparent pixels, or the adaptive-icon safe zone; those require visual inspection before approval. Expo's current guidance recommends PNG app assets and a separate Android adaptive-icon foreground layer. See [Expo app icon and splash documentation](https://docs.expo.dev/develop/user-interface/splash-screen-and-app-icon/).
 
 ## 2. Link Tankmate to an Expo/EAS owner account
 
