@@ -68,3 +68,9 @@ The latest code checkpoint `35096ebf88ae2e512b36eb432f11600db468a3fe` passed all
 ## Owner scope decision — 2026-12-11
 
 The owner has accepted restoration of the original approved brand pack and authenticated Android EAS signing as final-stage work. They are intentionally deferred and do not block ongoing core engineering. No substitute artwork, signing credentials, Android artifact, publication or release has been created. The approved assets and owner-authenticated EAS access remain required before the final signed release.
+
+## Dependency audit remediation — 2026-12-11
+
+- [x] Added npm overrides for patched `decode-uri-component`, `image-size`, `postcss` and `tar` versions based on the advisories detected by CI.
+- [ ] Re-run CI to verify the resolved dependency tree, full tests and TypeScript. Do not treat the audit as clean until the workflow reports success.
+- [ ] Moderate-severity `glob` and `minimatch` findings remain under review; avoid broad major-version overrides without compatibility tests.
