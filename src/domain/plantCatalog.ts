@@ -55,6 +55,22 @@ export const freshwaterPlantCatalog: readonly AquariumPlant[] = [
   { name: "Echinodorus 'Ozelot'", group: "Rosette", placement: "Background", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-layout-jungle"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "appearance in a documented aquarium layout"] }
 ];
 
+/**
+ * Whether the catalog's field-level evidence explicitly supports displaying a
+ * care attribute as sourced. A linked plant identity does not imply that its
+ * lighting, placement or difficulty guidance is also sourced.
+ */
+export function isPlantFieldSourceLinked(
+  plant: AquariumPlant,
+  field: "identity" | "growth form" | "placement" | "lighting" | "beginner difficulty"
+): boolean {
+  const evidence = plant.sourceLinkedFields.map((item) => item.trim().toLocaleLowerCase());
+  if (field === "beginner difficulty") {
+    return evidence.some((item) => item === "beginner difficulty" || item === "difficulty" || item.startsWith("beginner difficulty:"));
+  }
+  return evidence.some((item) => item === field || item.startsWith(field + ":") || item.startsWith(field + " —"));
+}
+
 /** Filter the starter catalog by growth form, placement and experience level. */
 export function filterPlantCatalog(
   plants: readonly AquariumPlant[],
