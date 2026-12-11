@@ -9,7 +9,7 @@ export const TANKMATE_STORAGE_KEYS = [
 
 export interface LocalDataStorage {
   multiRemove(keys: string[]): Promise<void>;
-  multiGet(keys: string[]): Promise<Array<[string, string | null]>>;
+  multiGet(keys: string[]): Promise<ReadonlyArray<readonly [string, string | null]>>;
 }
 
 /**
