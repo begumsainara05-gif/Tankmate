@@ -118,6 +118,11 @@ await assert.rejects(() => updateVersionedCollection(
   (collection) => ({ ...collection, items: [...collection.items, collection.items[0]] })
 ), /invalid or duplicate records/i);
 assert.equal(concurrentStorage.get("tanks"), beforeInvalidMutation, "Duplicate IDs must not reach storage");
+await assert.rejects(() => updateVersionedCollection(
+  concurrentAdapter, "tanks", 1, isValidTankRecord, "tank data",
+  (collection) => ({ ...collection, unexpectedMetadata: true })
+), /unsupported collection format/i);
+assert.equal(concurrentStorage.get("tanks"), beforeInvalidMutation, "Unknown mutation envelope fields must not reach storage");
 await addTank({ ...tank, id: "tank-4", name: "Office 2" });
 assert.equal(JSON.parse(concurrentStorage.get("tanks")).items.length, 4);
 
