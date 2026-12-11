@@ -50,7 +50,7 @@ assert.deepEqual(filterPlantCatalog(freshwaterPlantCatalog, { group: "Carpet", p
 assert.equal(filterPlantCatalog(freshwaterPlantCatalog, { beginnerFriendlyOnly: true }).length > 0, true);
 
 
-assert.ok(freshwaterPetFishCatalog.length >= 35);
+assert.ok(freshwaterPetFishCatalog.length >= 100);
 assert.equal(new Set(freshwaterPetFishCatalog.map((fish) => fish.id)).size, freshwaterPetFishCatalog.length);
 assert.equal(new Set(freshwaterPetFishCatalog.map((fish) => fish.scientificName.toLowerCase())).size, freshwaterPetFishCatalog.length);
 assert.ok(freshwaterPetFishCatalog.every((fish) => fish.commonName && fish.scientificName && fish.group && fish.waterType));
@@ -66,5 +66,10 @@ assert.equal(getFishById("poecilia-reticulata")?.commonName, "Guppy");
 assert.equal(getFishById("missing-species"), undefined);
 assert.ok(freshwaterPetFishCatalog.some((fish) => fish.profileStatus === "partial"));
 assert.ok(freshwaterPetFishCatalog.some((fish) => fish.profileStatus === "needs_review"));
+assert.equal(getFishById("tanichthys-albonubes")?.profile?.temperatureC?.value.min, 17);
+assert.equal(getFishById("misgurnus-anguillicaudatus")?.profile?.adultSizeCm?.value.max, 25);
+assert.equal(getFishById("sewellia-lineolata")?.profile?.cautions?.sourceIds[0], "oata-hillstream-weather-loaches");
+assert.ok(fishSources.some((source) => source.id === "oata-platies-swordtails"));
+assert.ok(fishSources.some((source) => source.id === "oata-rasboras"));
 
 console.log("Domain validation tests passed.");
