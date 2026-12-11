@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Notifications from "expo-notifications";
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Platform,
   Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View
@@ -195,6 +196,16 @@ export default function HomeScreen() {
   useEffect(() => {
     contentScrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [tab]);
+  useEffect(() => {
+    const openCareFromReminder = (response: Notifications.NotificationResponse | null) => {
+      if (response?.notification.request.content.data?.source === "tankmate-care-task") {
+        setTab("Care");
+      }
+    };
+    const subscription = Notifications.addNotificationResponseReceivedListener(openCareFromReminder);
+    void Notifications.getLastNotificationResponseAsync().then(openCareFromReminder).catch(() => undefined);
+    return () => subscription.remove();
+  }, []);
   useEffect(() => {
     void areCareNotificationsEnabled().then(setCareNotificationsEnabled).catch(() => setCareNotificationsEnabled(false));
   }, []);
