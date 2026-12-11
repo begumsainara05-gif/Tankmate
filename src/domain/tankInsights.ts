@@ -25,7 +25,10 @@ export function buildTankOverviewMetrics(
   now = Date.now()
 ): TankOverviewMetrics {
   const tankTests = tests
-    .filter((test) => test.tankId === tankId && Number.isFinite(Date.parse(test.testedAt)))
+    .filter((test) => {
+      const timestamp = Date.parse(test.testedAt);
+      return test.tankId === tankId && Number.isFinite(timestamp) && timestamp <= now;
+    })
     .sort((a, b) => Date.parse(b.testedAt) - Date.parse(a.testedAt));
   const tankTasks = tasks.filter((task) => task.tankId === tankId);
   const tankInventory = inventory.filter((entry) => entry.tankId === tankId);
