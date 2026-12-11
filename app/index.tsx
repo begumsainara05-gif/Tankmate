@@ -558,7 +558,9 @@ export default function HomeScreen() {
   };
 
   const latest = tests[0];
-  const recordedMeasurementCount = latest ? [latest.ph, latest.ammoniaMgL, latest.nitriteMgL, latest.nitrateMgL, latest.temperatureC, latest.ghDgh, latest.khDkh, latest.chlorineMgL].filter((value) => value !== undefined).length : 0;
+  const isSaltwaterSystem = activeTank?.type === "brackish" || activeTank?.type === "marine";
+  const recordedMeasurementCount = latest ? [latest.ph, latest.ammoniaMgL, latest.nitriteMgL, latest.nitrateMgL, latest.temperatureC, latest.ghDgh, latest.khDkh, latest.chlorineMgL, ...(isSaltwaterSystem ? [latest.salinityPpt, latest.specificGravity] : [])].filter((value) => value !== undefined).length : 0;
+  const applicableMeasurementCount = isSaltwaterSystem ? 10 : 8;
   const waterCheck = useMemo(() => {
     if (!latest) return { status: "missing" as const, title: "No water test recorded", detail: "Log your test-kit results to start a water-quality record." };
     const detected = [
@@ -644,7 +646,7 @@ export default function HomeScreen() {
               <>
                 <View style={styles.heroCard}>
                   <View style={styles.heroVisual}>
-                    <View style={styles.heroGlow}/><Ionicons name="leaf" size={27} color={colors.heroIcon}/><Text style={styles.heroCaption}>{activeTank.type === "planted" ? "PLANTED FRESHWATER" : "FRESHWATER AQUARIUM"}</Text>
+                    <View style={styles.heroGlow}/><Ionicons name="leaf" size={27} color={colors.heroIcon}/><Text style={styles.heroCaption}>{activeTank.type === "planted" ? "PLANTED FRESHWATER" : activeTank.type === "brackish" ? "BRACKISH AQUARIUM" : activeTank.type === "marine" ? "MARINE AQUARIUM" : "FRESHWATER AQUARIUM"}</Text>
                   </View>
                   <View style={styles.heroDetails}>
                     <View style={styles.rowBetween}>
@@ -669,13 +671,17 @@ export default function HomeScreen() {
                     { label: "Temperature", value: displayValue(latest?.temperatureC, "°C"), icon: "thermometer-outline" as const },
                     { label: "GH", value: displayValue(latest?.ghDgh, "dGH"), icon: "water-outline" as const },
                     { label: "KH", value: displayValue(latest?.khDkh, "dKH"), icon: "analytics-outline" as const },
-                    { label: "Chlorine", value: displayValue(latest?.chlorineMgL, "mg/L"), icon: "flask-outline" as const }
+                    { label: "Chlorine", value: displayValue(latest?.chlorineMgL, "mg/L"), icon: "flask-outline" as const },
+                    ...(isSaltwaterSystem ? [
+                      { label: "Salinity", value: displayValue(latest?.salinityPpt, "ppt"), icon: "water-outline" as const },
+                      { label: "Specific gravity", value: displayValue(latest?.specificGravity, "SG"), icon: "analytics-outline" as const }
+                    ] : [])
                   ].map((item) => <View key={item.label} style={styles.metricCard}><View style={styles.metricTop}><View style={styles.metricIcon}><Ionicons name={item.icon} size={16} color={colors.forest}/></View><Text style={styles.metricLabel}>{item.label}</Text></View><Text style={styles.metricValue}>{item.value}</Text><Text style={styles.metricNote}>{latest ? "Latest saved value" : "Not recorded"}</Text></View>)}
                 </View>
 
                 <View style={styles.healthCard}>
                   <View style={[styles.healthIcon, waterCheck.status === "review" && styles.healthIconWarning]}><Ionicons name={waterCheck.status === "review" ? "alert-circle-outline" : waterCheck.status === "missing" || waterCheck.status === "incomplete" ? "time-outline" : "shield-checkmark-outline"} size={19} color={waterCheck.status === "review" ? colors.warning : colors.forest}/></View>
-                  <View style={{flex:1}}><Text style={styles.healthTitle}>{waterCheck.title}</Text><Text style={styles.healthDetail}>{waterCheck.detail}</Text><Text style={styles.healthMeta}>{latest ? `${recordedMeasurementCount}/8 measurements recorded · ${formatDate(latest.testedAt)}` : "No measurements saved yet"}</Text></View>
+                  <View style={{flex:1}}><Text style={styles.healthTitle}>{waterCheck.title}</Text><Text style={styles.healthDetail}>{waterCheck.detail}</Text><Text style={styles.healthMeta}>{latest ? `${recordedMeasurementCount}/${applicableMeasurementCount} applicable measurements recorded · ${formatDate(latest.testedAt)}` : "No measurements saved yet"}</Text></View>
                   <Pressable onPress={() => openModal("test")} accessibilityRole="button" accessibilityLabel="Record water test"><Ionicons name="add-circle-outline" size={22} color={colors.forest}/></Pressable>
                 </View>
                 <View style={styles.sectionHead}><View><Text style={styles.sectionTitle}>On your care list</Text><Text style={styles.sectionHint}>A gentle nudge, not a rigid rule</Text></View><Pressable onPress={() => setTab("Care")}><Text style={styles.textLink}>See all <Ionicons name="arrow-forward" size={11}/></Text></Pressable></View>
