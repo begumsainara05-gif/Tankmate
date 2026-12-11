@@ -87,6 +87,13 @@ const interactivePressables = readOpeningTags(app, "Pressable");
 assert.ok(interactivePressables.length > 0, "Expected interactive Pressable controls");
 assert.ok(interactivePressables.every((tag) => tag.includes("accessibilityRole=") && tag.includes("accessibilityLabel=")),
   "Every Pressable control must declare an accessibility role and label");
+const textInputs = readOpeningTags(app, "TextInput");
+assert.ok(textInputs.length > 0, "Expected labelled form inputs");
+assert.ok(textInputs.every((tag) => tag.includes("accessibilityLabel=")),
+  "Every TextInput must declare an accessibility label");
+const nativeModals = readOpeningTags(app, "Modal");
+assert.ok(nativeModals.length > 0 && nativeModals.every((tag) => tag.includes("onRequestClose=")),
+  "Every native Modal must handle Android back dismissal");
 
 
 const appConfig = JSON.parse(readFileSync("app.json", "utf8")).expo;
