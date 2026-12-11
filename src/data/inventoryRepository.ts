@@ -10,10 +10,10 @@ const VERSION = 1;
 type Collection = VersionedCollection<TankLifeEntry>;
 
 async function read(): Promise<Collection> {
-  return readVersionedCollection(AsyncStorage, KEY, VERSION, isValidInventoryRecord, "livestock and plant records");
+  return readVersionedCollection(AsyncStorage, KEY, VERSION, isValidInventoryRecord, "livestock and plant records", 10000);
 }
 function updateCollection(update: (collection: Collection) => Collection): Promise<void> {
-  return updateVersionedCollection(AsyncStorage, KEY, VERSION, isValidInventoryRecord, "livestock and plant records", update);
+  return updateVersionedCollection(AsyncStorage, KEY, VERSION, isValidInventoryRecord, "livestock and plant records", update, 10000);
 }
 
 export const inventoryRepository = {
