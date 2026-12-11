@@ -1,7 +1,7 @@
-import { parseTankmateBackup, isValidTankRecord, isValidWaterTestRecord, isValidMaintenanceTaskRecord, isValidInventoryRecord } from "@/domain/backupValidation";
-import { BACKUP_STORAGE_KEYS } from "@/domain/backupRestore";
-import { withStorageLock } from "@/domain/storageLock";
-import { parseVersionedCollection } from "@/data/versionedCollection";
+import { parseTankmateBackup, isValidTankRecord, isValidWaterTestRecord, isValidMaintenanceTaskRecord, isValidInventoryRecord } from "../domain/backupValidation.ts";
+import { BACKUP_STORAGE_KEYS } from "../domain/backupRestore.ts";
+import { withStorageLock } from "../domain/storageLock.ts";
+import { parseVersionedCollection } from "./versionedCollection.ts";
 
 export type BackupExportStorage = {
   getItem(key: string): Promise<string | null>;
