@@ -75,7 +75,7 @@ for (const fish of petFishCatalog) {
 }
 
 assert.ok(freshwaterPlantCatalog.length >= 50, "Freshwater plant identity coverage should include the expanded starter set.");
-for (const name of ["Aegagropila linnaei", "Anubias gracilis", "Bacopa caroliniana", "Hygrophila difformis", "Microsorum pteropus 'Narrow'"]) {
+for (const name of ["Alternanthera reineckii 'Mini'", "Anubias gracilis", "Bacopa caroliniana", "Hygrophila difformis", "Microsorum pteropus 'Narrow'"]) {
   assert.ok(freshwaterPlantCatalog.some((plant) => plant.name === name), `Expanded plant identity missing: ${name}`);
 }
 assert.ok(plantReferences.some((source) => source.id === "tropica-layout-60" && source.scope.includes("layout 60")));
