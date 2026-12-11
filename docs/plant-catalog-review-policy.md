@@ -22,3 +22,8 @@ A freshwater label alone does not prove a plant is suitable for every freshwater
 ## Release reporting
 
 Report total plant entries, source-linked entries, needs-review entries, entries with species-specific lighting guidance, and entries with complete husbandry notes separately. Do not call the entire index verified when only some fields have references.
+
+
+## Current source-rights state
+
+Every bundled plant reference carries an explicit `commercialReuseStatus`. Current records are `review_required`, not commercially approved. A public URL or a source citation is not a redistribution license. Confirm the exact terms and permitted use before bundling derived data or media in a commercial release.
