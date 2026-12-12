@@ -2,9 +2,9 @@ name: Branding branch validation
 
 on:
   push:
-    branches: [branding-eas-setup]
+    branches: [branding-eas-setup, release-readiness-qa-2026-12-12]
   pull_request:
-    branches: [branding-eas-setup]
+    branches: [branding-eas-setup, release-readiness-qa-2026-12-12]
   workflow_dispatch:
 
 concurrency:

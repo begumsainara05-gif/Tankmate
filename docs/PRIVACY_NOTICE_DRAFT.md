@@ -47,7 +47,7 @@ This notice must be updated if Tankmate adds accounts, cloud sync, analytics, cr
 - [ ] Review the complete production dependency tree and transitive SDKs.
 - [ ] Inspect the final Android manifest and network/security configuration.
 - [ ] Confirm whether Expo/EAS, crash reporting, store services, or distribution channels collect diagnostics.
-- [ ] Verify the Android allowBackup value in the generated manifest and test backup/restore behavior on a physical device.
+- [ ] Verify the generated Android manifest reflects `android.allowBackup: false` and test backup/restore behavior on a physical device.
 - [ ] Decide whether Android OS backup/transfer should remain enabled for the release.
 - [ ] Decide the supported countries/regions and intended age range.
 - [ ] Add a monitored privacy/support contact.

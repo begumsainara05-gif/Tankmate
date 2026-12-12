@@ -233,3 +233,15 @@ Verified branch head: `416234c391470d14aa391da1eeee0bc0be0246d5`. Branding branc
 - [ ] Care data is still not fully reviewed: 0/185 fish profiles verified; 121 partial, 64 awaiting review; 14/56 plant entries have species-specific care profiles. All 53 source records require commercial-reuse review and qualified husbandry validation.
 - [ ] EAS account/project linking and Android signing remain uninitialized. The developer is below Expo's current account eligibility threshold; do not use false age details, another person's login as a proxy, or shared credentials.
 - [ ] No Android artifact exists; six approved artwork files are still absent. Physical-device/TalkBack testing and owner-approved privacy/legal content remain open release gates.
+
+
+
+## 12 Dec 2026 — final-readiness review branch
+
+- [x] Added a pre-release Terms of Use draft that explicitly preserves animal-care, data-loss and consumer-rights limitations for owner/legal review.
+- [x] Added a support-contact setup gate; no email or support URL has been fabricated.
+- [x] Added a physical Android/TalkBack QA protocol with evidence fields. This is a protocol only; no physical-device test is claimed.
+- [x] Reconciled the current care-data review: 185 fish identities (121 partial, 64 needing review, 0 verified); 56 freshwater plants (14 species-specific care profiles, 5 needing review); all 53 source records remain review-required for commercial reuse.
+- [x] Confirmed the six app icon/splash assets configured in app.json are absent from this branch; Android export remains intentionally blocked rather than substituting unapproved art.
+- [x] Confirmed EAS project linking and Android signing are not initialized. The developer is under Expo's account age threshold; a genuinely eligible adult legal owner must independently operate the Expo account and handle credentials.
+- [ ] Physical Android/TalkBack test, final dependency/data-flow privacy audit, legal approval, support contact, approved brand assets, EAS owner setup and signed installable artifact remain open.

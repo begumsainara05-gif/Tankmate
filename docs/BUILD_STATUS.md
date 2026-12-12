@@ -148,3 +148,29 @@ Validated code checkpoint: `62093a60a2851694ee6fd2a01d0da018a2c791d7` on `brandi
 - [ ] All 53 source records remain `review_required`; commercial reuse permissions and qualified aquarist validation are not complete.
 - [ ] EAS repository configuration is prepared, but Expo account/project linking and Android signing are not. The current Expo terms impose an age requirement; the developer is not eligible to independently operate Expo Services. Do not use false details, borrowed credentials or proxy accounts to bypass this. EAS setup must wait until there is a genuinely eligible legal owner.
 - [ ] No APK/AAB was produced. Six approved app icon/splash assets are absent; no placeholder assets were created.
+
+
+
+## 12 Dec 2026 — release-readiness QA branch
+
+Working branch: release-readiness-qa-2026-12-12 (branched from branding-eas-setup; main remains untouched).
+
+- Added docs/TERMS_OF_USE_DRAFT.md, a pre-release draft requiring operator, jurisdiction, age, contact and qualified legal review.
+- Added docs/SUPPORT_CONTACT_SETUP.md; support contact remains blocked until the owner supplies a real monitored address or public support URL.
+- Added docs/PHYSICAL_ANDROID_ACCESSIBILITY_QA.md with TalkBack, font scaling, focus order, touch targets, navigation, modal, backup/restore and interruption test cases. No physical test has been performed or represented as passed.
+- Added docs/CARE_DATA_REVIEW_2026-12-12.md as the current evidence summary; the repository already contains a more detailed care-data expansion review.
+- Confirmed six configured icon/splash files remain absent from this branch. Android export is not currently possible from this checkout without the original approved artwork.
+- EAS account/project linking and Android signing are not initialized. An eligible adult legal owner must handle Expo account setup and protected signing credentials; never commit secrets or share them in chat.
+- No APK/AAB has been generated, installed or verified. No publication, store submission or release has occurred.
+
+
+## Release-readiness QA branch — 12 December 2026
+
+- [x] Created isolated branch `release-readiness-qa-2026-12-12`; `main` remains untouched.
+- [x] Added pre-release Terms of Use draft, support-contact setup checklist, and physical Android accessibility/interaction test protocol. These documents are planning/review artifacts, not legal approval or completed device testing.
+- [x] Reconciled the Android backup disclosure: `app.json` sets `android.allowBackup: false`; generated-manifest and physical-device verification remain open.
+- [x] Added this branch to the branding-validation workflow's push and pull-request triggers.
+- [x] Opened draft PR #17 against `branding-eas-setup` for review; it is not merged.
+- [ ] No new CI run is yet visible for this branch's latest commit; do not report it as passing until GitHub Actions returns a completed run.
+- [ ] All six required PNG artwork files remain absent from the branch. No substitute files have been committed because a valid, reviewed asset pack is required by the existing build gate.
+- [ ] Expo EAS account ownership/signing, signed APK/AAB, physical Android QA, support contact, legal approval and commercial source permissions remain unresolved.
