@@ -11,7 +11,7 @@ The app's primary surface is implemented in `app/index.tsx`. This pass inspected
 - Initial tank loading exposes progress semantics and a meaningful accessibility label.
 - Form modal keyboard avoidance is configured for both iOS and Android; iOS uses interactive keyboard dismissal and automatic keyboard insets. Form scroll keeps taps working while the keyboard is present.
 - Fish-details scrolling and both modal dismissal paths were checked and hardened.
-- The form scrim and close control cannot dismiss the form while a save is in progress.
+- The form scrim, close control, and Android back-dismiss handler cannot dismiss the form while a save is in progress.
 - Shared choice and primary controls expose selected/busy/disabled states and useful tap targets.
 - Added `scripts/navigation-interaction.test.mjs`, included in `npm test`, to protect the main navigation, CRUD entry points, modal/keyboard contract, loading/error/empty-state and accessibility semantics.
 
