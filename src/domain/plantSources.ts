@@ -42,4 +42,59 @@ export const plantReferences: readonly PlantReference[] = [
     scope: "Discovery and cross-checking of individual aquatic plant identities and selected profile attributes. A database listing alone is not sufficient evidence for every care field; inspect the individual plant page and rights before reuse."
   },
 
+  {
+    id: "tropica-anubias-barteri-nana",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Anubias barteri nana — plant profile",
+    url: "https://tropica.com/products/anubias-barteri-nana-101",
+    accessedOn: "2026-12-12",
+    scope: "Named cultivar profile: rhizomatous growth, slow growth, approximate height, low light/CO2, hardscape attachment, rhizome planting caution and beginner difficulty."
+  },
+  {
+    id: "tropica-microsorum-pteropus",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Microsorum pteropus — Java fern plant profile",
+    url: "https://tropica.com/en/plants/plantdetails/Microsorumpteropus%28046%29/4412",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: rhizomatous form, slow growth, approximate height, low light/CO2, hardscape attachment, rhizome caution, propagation and sporangia note."
+  },
+  {
+    id: "tropica-cryptocoryne-wendtii-green",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Cryptocoryne wendtii 'Green' — plant profile",
+    url: "https://tropica.com/products/cryptocoryne-wendtii-green-109",
+    accessedOn: "2026-12-12",
+    scope: "Named cultivar profile: rosette form, medium growth, approximate height and width, low light/CO2, midground placement, hard-water tolerance and beginner difficulty."
+  },
+  {
+    id: "tropica-bacopa-caroliniana",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Bacopa caroliniana — plant profile",
+    url: "https://tropica.com/products/bacopa-caroliniana-043",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: stem form, slow growth, height, light and CO2 labels, background placement, beginner suitability and propagation by cuttings. Narrative and table light descriptions are not perfectly aligned."
+  },
+  {
+    id: "tropica-sagittaria-subulata",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Sagittaria subulata — plant profile",
+    url: "https://tropica.com/en/plants/plantdetails/Sagittariasubulata%28079TC%29/18270",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: stolon-forming growth, fast growth, variable mature height, low light, medium CO2, foreground use and runner propagation."
+  },
+  {
+    id: "tropica-hygrophila-polysperma",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Hygrophila polysperma — plant profile",
+    url: "https://tropica.com/products/hygrophila-polysperma-050",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: stem form, fast growth, approximate height, low light/CO2, background placement, beginner suitability, pruning and propagation notes."
+  },
+
 ];
