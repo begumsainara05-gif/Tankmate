@@ -885,7 +885,7 @@ export default function HomeScreen() {
         {tabs.map((item) => <Pressable key={item.label} onPress={() => { if (tab === item.label) contentScrollRef.current?.scrollTo({ y: 0, animated: true }); else setTab(item.label); }} style={styles.navItem} accessibilityRole="tab" accessibilityLabel={`${item.title} tab`} accessibilityHint={tab === item.label ? `${item.title} screen, currently selected. Double tap to return to the top.` : `Show the ${item.title.toLowerCase()} screen`} accessibilityState={{selected: tab === item.label}} hitSlop={6}><View style={[styles.navIconWrap, tab === item.label && styles.navIconActive]}><Ionicons name={item.icon} size={19} color={tab === item.label ? colors.forest : colors.muted}/></View><Text style={[styles.navLabel, tab === item.label && styles.navLabelActive]}>{item.title}</Text></Pressable>)}
       </View>
 
-      <Modal visible={modal !== null} transparent animationType="slide" onRequestClose={() => setModal(null)}>
+      <Modal visible={modal !== null} transparent animationType="slide" onRequestClose={() => { if (!saving) setModal(null); }}>
         <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={0}>
           <Pressable style={styles.modalScrim} onPress={() => { if (!saving) setModal(null); }} disabled={saving} accessibilityRole="button" accessibilityLabel="Cancel and close form" accessibilityState={{disabled:saving}}/>
           <View style={styles.modalSheet} accessibilityViewIsModal accessibilityLabel={modal === "tank" ? "Aquarium form" : modal === "test" ? "Water test form" : modal === "task" ? "Care task form" : modal === "life" ? "Inventory form" : "Backup restore form"}>
