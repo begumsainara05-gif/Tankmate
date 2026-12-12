@@ -38,6 +38,15 @@ for (const plant of freshwaterPlantCatalog) {
 }
 
 const app = readFileSync(new URL("../app/index.tsx", import.meta.url), "utf8");
+const theme = readFileSync(new URL("../src/theme.ts", import.meta.url), "utf8");
+const visualChecks = [
+  ["primary actions use a dedicated high-contrast lagoon token", app.includes('primaryButton:{backgroundColor:colors.action') && app.includes('primarySmall:{flexDirection:"row",alignItems:"center",gap:4,backgroundColor:colors.action')],
+  ["primary action labels use white for contrast", theme.includes('onPrimary: "#FFFFFF"')],
+  ["seafoam foreground accents remain bright", theme.includes('forest: "#83CBBB"')],
+  ["active chips and secondary controls use solid marine surfaces", theme.includes('sage: "#205B5D"') && !theme.includes("sage: \"rgba(")],
+  ["interface borders remain visible on deep-teal surfaces", theme.includes('border: "#3B6870"')],
+];
+for (const [name, passed] of visualChecks) assert.ok(passed, `Visual contrast smoke check failed: ${name}`);
 const accessibilityChecks = [
   ["five primary navigation destinations", ["Home", "Journal", "Care", "Tanks", "Settings"].every((name) => app.includes(`title: "${name}"`))],
   ["navigation accessible label", app.includes('accessibilityLabel={`${item.title} tab`}')],
