@@ -89,3 +89,14 @@ These are coverage counts only. A populated field is not automatically species-s
 - Care facts preserve source units and context. The plant profile data does not invent exact PAR, fertiliser dosing or water parameter limits where sources do not provide them.
 - All 40 fish/plant source records remain `review_required`; a citation is not permission to commercially republish. The 185 fish records are not complete husbandry sheets, and no profile was promoted to `verified`.
 - Validation checkpoint: branding validation run 48953158116 and dependency lockfile verification run 48953158102 passed on `b971f011abc6dd75ed2ffa1c1c2a511556fd6825`. CodeQL was queued at this documentation checkpoint.
+
+
+## 12 Dec 2026 — second care-data expansion
+
+- Fish catalog remains 185 identities: 161 freshwater, 9 brackish, 12 marine and 3 variable-water identities. Current review statuses: 0 verified, 121 partial, 64 needing review.
+- Added more species-specific profiles for platy (*Xiphophorus maculatus*), swordtail (*Xiphophorus hellerii*), common molly (*Poecilia sphenops*), cherry barb (*Puntius titteya*) and dwarf gourami (*Trichogaster lalius*). Earlier additions for cardinal tetra, zebra danio, harlequin rasbora and peppered cory remain. All remain partial; no record was marked verified.
+- Current fish field coverage from the validated report: natural habitat 69; diet 112; food options 118; adult size 20; temperament 28; tank zone 3; temperature 95; pH 95; GH 95; KH 83; minimum tank volume 18; social needs 84; aquarium setup 91; cautions 84.
+- Plant catalog remains 56 freshwater entries (51 source-linked, 5 needing review) and now has 14 structured species-specific care profiles. New additions include Anubias 'Petite', *Cryptocoryne parva*, *Staurogyne repens*, *Eleocharis acicularis*, *Alternanthera reineckii* 'Mini', *Rotala rotundifolia*, *Hygrophila difformis* and *Cryptocoryne undulata* 'Broad Leaf'.
+- Current plant evidence counts: identity 51; growth form 43; placement 39; beginner difficulty 23; lighting 20. There are 21 plant source records.
+- The combined care-data integrity check passes with 185 fish identities, 56 freshwater plant entries (14 species-specific plant profiles) and 53 source records. No duplicate fish/plant names or unresolved source references were reported.
+- All 53 source records remain `review_required`; source attribution is not commercial reuse permission. Qualified aquarist review, taxonomy review and field-by-field husbandry validation remain necessary before any profile can be verified or released.
