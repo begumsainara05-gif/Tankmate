@@ -83,3 +83,28 @@ The owner has accepted restoration of the original approved brand pack and authe
 - [ ] Dedicated npm-ci verification run 48848759861 is pending.
 - [ ] Approved brand assets and authenticated Android signing remain final-stage tasks by owner decision.
 - [ ] Physical-device QA, source-owner permissions and final privacy/legal approval remain outstanding.
+
+
+## Engineering and privacy checkpoint — 12 December 2026
+
+Validated code checkpoint: `62093a60a2851694ee6fd2a01d0da018a2c791d7` on `branding-eas-setup`.
+
+- [x] Disabled Android OS application backup (`android.allowBackup: false`) for the local-first record store; user-managed JSON export/restore remains available.
+- [x] Updated the automated release-quality assertion to enforce that backup decision.
+- [x] Added in-app Settings disclosure for local-only storage, lack of app-level encryption, manual backup handling, and deletion limitations.
+- [x] Expanded the freshwater plant guidance panel with sourced general substrate and water-change context and explicit non-universal limitations.
+- [x] Added automated source-level checks for the privacy disclosure and new plant guidance.
+- [x] Branding validation run 48951556012 passed: dependency installation, high-severity npm audit, fish import validation, complete automated tests, TypeScript, catalog/source-integrity report and Expo public configuration.
+- [x] Reproducible dependency workflow run 48951556006 passed: lockfile refresh, `npm ci`, complete automated tests, TypeScript and Expo configuration.
+- [ ] CodeQL run 48951556013 was still in progress at this documentation checkpoint.
+- [ ] Android export remains deferred by CI because the six configured approved artwork files are absent. No APK/AAB or signed build has been produced.
+- [ ] EAS project linking and signing require the owner's authenticated Expo account; no credentials were added to source control.
+- [ ] Physical Android/TalkBack tests, source-rights clearance, qualified animal-care review, and owner-approved privacy/legal contact remain release gates.
+
+### Current care-data coverage from the validated report
+
+- Fish: 185 unique identities (161 freshwater, 9 brackish, 12 marine, 3 variable); 120 partial profiles and 65 identities awaiting review; 0 profiles marked fully verified. All 120 current profiles contain food guidance, but other field coverage is uneven and does not establish complete species-specific care.
+- Fish field coverage: habitat 67; diet 120; adult size 16; temperament 24; tank zone 3; temperature 93; pH 93; GH 93; KH 90; minimum tank volume 12; social needs 83; aquarium setup 94; cautions 81.
+- Freshwater plants: 55 entries; 50 source-linked identities and 5 needing review. Explicit field evidence counts: identity 50, growth form 40, placement 32, beginner difficulty 18, lighting 7.
+- All 7 plant source records and all fish source records remain `review_required`; citations do not establish commercial reuse permission.
+- These figures are a coverage inventory, not a claim that fish or plant husbandry data is complete or independently approved.
