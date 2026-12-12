@@ -162,3 +162,15 @@ Working branch: release-readiness-qa-2026-12-12 (branched from branding-eas-setu
 - Confirmed six configured icon/splash files remain absent from this branch. Android export is not currently possible from this checkout without the original approved artwork.
 - EAS account/project linking and Android signing are not initialized. An eligible adult legal owner must handle Expo account setup and protected signing credentials; never commit secrets or share them in chat.
 - No APK/AAB has been generated, installed or verified. No publication, store submission or release has occurred.
+
+
+## Release-readiness QA branch — 12 December 2026
+
+- [x] Created isolated branch `release-readiness-qa-2026-12-12`; `main` remains untouched.
+- [x] Added pre-release Terms of Use draft, support-contact setup checklist, and physical Android accessibility/interaction test protocol. These documents are planning/review artifacts, not legal approval or completed device testing.
+- [x] Reconciled the Android backup disclosure: `app.json` sets `android.allowBackup: false`; generated-manifest and physical-device verification remain open.
+- [x] Added this branch to the branding-validation workflow's push and pull-request triggers.
+- [x] Opened draft PR #17 against `branding-eas-setup` for review; it is not merged.
+- [ ] No new CI run is yet visible for this branch's latest commit; do not report it as passing until GitHub Actions returns a completed run.
+- [ ] All six required PNG artwork files remain absent from the branch. No substitute files have been committed because a valid, reviewed asset pack is required by the existing build gate.
+- [ ] Expo EAS account ownership/signing, signed APK/AAB, physical Android QA, support contact, legal approval and commercial source permissions remain unresolved.
