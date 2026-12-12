@@ -315,6 +315,52 @@ export const fishSources: readonly FishSource[] = [
     scope: "Trade-form profile: adult size, aquarium footprint, temperature, pH, GH, territorial behaviour and cave spawning. The source states the commonly sold bristlenose's precise identity is uncertain; do not automatically apply this profile to a named Ancistrus species. Commercial reuse rights remain unapproved."
   },
 
+  {
+    id: "seriouslyfish-platy",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Xiphophorus maculatus — Platy",
+    url: "https://www.seriouslyfish.com/species/xiphophorus-maculatus",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: standard length, aquarium footprint, temperature, pH, GH, habitat, hard-water needs, peaceful temperament and broad diet acceptance. Commercial reuse rights remain unapproved."
+  },
+  {
+    id: "seriouslyfish-swordtail",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Xiphophorus hellerii — Green Swordtail",
+    url: "https://www.seriouslyfish.com/species/xiphophorus-hellerii",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: standard length, aquarium footprint, temperature, pH, GH, social group requirement and moderate difficulty. Commercial reuse rights remain unapproved."
+  },
+  {
+    id: "seriouslyfish-molly",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Poecilia sphenops — Short-finned Molly",
+    url: "https://www.seriouslyfish.com/species/poecilia-sphenops",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: standard length, aquarium footprint, temperature, pH, GH, habitat, hard/alkaline-water requirements, diet, vegetable matter and compatibility cautions. Commercial reuse rights remain unapproved."
+  },
+  {
+    id: "seriouslyfish-cherry-barb",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Puntius titteya — Cherry Barb",
+    url: "https://www.seriouslyfish.com/species/puntius-titteya",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: standard length, aquarium footprint, temperature, pH, GH, habitat, diet, group size, temperament and aquarium setup. Commercial reuse rights remain unapproved."
+  },
+  {
+    id: "seriouslyfish-dwarf-gourami",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Trichogaster lalius — Dwarf Gourami",
+    url: "https://www.seriouslyfish.com/species/trichogaster-lalius",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: standard length, aquarium footprint, temperature, pH, GH, territorial behaviour, pair guidance, habitat and disease-stock cautions. Commercial reuse rights remain unapproved."
+  },
+
 ];
 
 const goldfishProfile: FishCareProfile = {
