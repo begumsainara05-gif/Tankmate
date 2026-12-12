@@ -162,11 +162,15 @@ assert.ok(neonTetraProfile?.unknownFields.length > 0);
 for (const fact of [neonTetraProfile?.naturalHabitat, neonTetraProfile?.temperatureC, neonTetraProfile?.ph, neonTetraProfile?.foodOptions]) {
   assert.ok(fact?.sourceIds.includes("seriouslyfish-neon-tetra"), "Neon tetra profile facts must retain their species-specific source.");
 }
-assert.equal(getFishById("puntius-titteya")?.profileStatus, "needs_review");
-assert.equal(getFishById("puntius-titteya")?.profile, undefined);
-assert.equal(getFishById("trigonostigma-espei")?.profile, undefined);
-assert.equal(getFishById("devario-aequipinnatus")?.profile, undefined);
-assert.ok(getFishById("hemigrammus-erythrozonus")?.profileStatus === "needs_review");
+const cherryBarbProfile = getFishById("puntius-titteya")?.profile;
+assert.equal(getFishById("puntius-titteya")?.profileStatus, "partial");
+assert.ok(cherryBarbProfile?.foodOptions?.value.prepared.includes("Quality tropical flakes"));
+assert.ok(cherryBarbProfile?.foodOptions?.value.plantFoods?.length);
+assert.ok(cherryBarbProfile?.foodOptions?.note?.includes("Group-level"));
+assert.ok(cherryBarbProfile?.unknownFields.length > 0);
+assert.ok(getFishById("trigonostigma-espei")?.profile?.foodOptions?.note?.includes("Group-level"));
+assert.ok(getFishById("devario-aequipinnatus")?.profile?.foodOptions?.note?.includes("Group-level"));
+assert.ok(getFishById("hemigrammus-erythrozonus")?.profile?.socialNeeds?.note?.includes("Group-level"));
 
 const gouramiProfile = getFishById("trichopodus-microlepis")?.profile;
 assert.ok(gouramiProfile?.foodOptions?.value.prepared.includes("Quality tropical flakes"));
@@ -180,8 +184,13 @@ assert.ok(killifishProfile?.naturalHabitat?.value.includes("small pools"));
 assert.ok(killifishProfile?.temperatureC?.note?.includes("General group guidance"));
 assert.ok(killifishProfile?.socialNeeds?.value.includes("at least three"));
 assert.ok(killifishProfile?.foodOptions?.note?.includes("Group-level"));
-assert.equal(getFishById("aphanius-mento")?.profileStatus, "needs_review");
-assert.equal(getFishById("otocinclus-affinis")?.profile, undefined);
+assert.equal(getFishById("aphanius-mento")?.profileStatus, "partial");
+assert.ok(getFishById("aphanius-mento")?.profile?.foodOptions?.note?.includes("Group-level"));
+const otocinclusProfile = getFishById("otocinclus-affinis")?.profile;
+assert.ok(otocinclusProfile?.foodOptions?.value.prepared.includes("Species-appropriate sinking foods"));
+assert.ok(otocinclusProfile?.diet?.value.includes("Diet varies widely"));
+assert.ok(otocinclusProfile?.aquariumSetup?.value.includes("sand or fine gravel"));
+assert.ok(otocinclusProfile?.unknownFields.length > 0);
 assert.ok(fishSources.some((source) => source.id === "oata-tetra-pencilfish"));
 assert.ok(fishSources.some((source) => source.id === "oata-barbs"));
 assert.ok(fishSources.some((source) => source.id === "oata-freshwater-catfish"));
