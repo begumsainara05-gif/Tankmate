@@ -110,6 +110,6 @@ export function filterPlantCatalog(
     (group === "all" || plant.group === group) &&
     (placement === "all" || plant.placement === placement) &&
     plant.waterType === waterType &&
-    (!beginnerFriendlyOnly || plant.beginnerFriendly)
+    (!beginnerFriendlyOnly || (plant.beginnerFriendly && isPlantFieldSourceLinked(plant, "beginner difficulty")))
   );
 }
