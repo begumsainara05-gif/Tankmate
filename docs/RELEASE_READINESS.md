@@ -190,3 +190,16 @@ The owner has accepted original approved branding assets and authenticated Andro
 - [ ] The exact post-lockfile commit still requires a fresh CI result before release-candidate designation.
 - [ ] Approved artwork, EAS owner credentials/signing, physical-device verification, owner-approved privacy/legal content, and commercially permitted/reviewed aquarium-care data remain incomplete.
 - [ ] GBIF may support licensed taxonomy/provenance data, and Wikimedia Commons may support individually licensed imagery; neither source is a substitute for independently evidenced aquarium husbandry facts. See `docs/DATA_SOURCE_RIGHTS_REVIEW.md`.
+
+
+## Verified engineering checkpoint — 12 December 2026
+
+- [x] Strict TypeScript, complete automated suite, fish-import validation, high-severity npm audit, catalog/source-integrity report and Expo public config passed in branding validation run 48951556012 on `62093a60a2851694ee6fd2a01d0da018a2c791d7`.
+- [x] Reproducible dependency installation and the same test/TypeScript/Expo checks passed in run 48951556006.
+- [x] Settings now discloses local storage, lack of app-level encryption, manual JSON backup and deletion limitations; Android OS app backup is disabled and asserted by the release-quality test.
+- [x] Plant guidance surface now includes general substrate and water-change examples with explicit species-specific limitations.
+- [ ] CodeQL run 48951556013 was pending at the time of this note.
+- [ ] No signed Android artifact or physical-device evidence exists. The Expo asset-dependent Android export is deferred because the six configured image files are absent.
+- [ ] Fish care is not complete: 185 identities, 120 partial profiles, 65 needing review, and 0 fully verified profiles. Coverage varies significantly by field.
+- [ ] Plant care is not complete: 55 freshwater entries; only 7 have explicit lighting evidence, and the available reference layer is general freshwater guidance rather than individual plant care profiles.
+- [ ] All current fish and plant sources require commercial-reuse review; qualified aquarist review and legal/source permissions remain outstanding.
