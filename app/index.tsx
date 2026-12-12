@@ -662,7 +662,8 @@ export default function HomeScreen() {
   const visibleInventory = useMemo(() => inventory.filter((entry) => inventoryFilter === "all" || entry.kind === inventoryFilter), [inventory, inventoryFilter]);
   const activePlantWaterType = activeTank?.type === "brackish" ? "brackish" : activeTank?.type === "marine" ? "marine" : "freshwater";
   const visiblePlantSuggestions = useMemo(() => filterPlantCatalog(freshwaterPlantCatalog, { group: plantGroupFilter, placement: plantPlacementFilter, beginnerFriendlyOnly: beginnerPlantsOnly, waterType: activePlantWaterType }), [plantGroupFilter, plantPlacementFilter, beginnerPlantsOnly, activePlantWaterType]);
-  const visiblePlantReference = plantReferences.find((source) => visiblePlantSuggestions.some((plant) => plant.sourceIds.includes(source.id)));
+  const selectedPlantSourceIds = freshwaterPlantCatalog.find((plant) => plant.name === lifeName)?.sourceIds ?? [];
+  const visiblePlantReference = plantReferences.find((source) => selectedPlantSourceIds.includes(source.id));
    const generalPlantCareSource = plantReferences.find((source) => source.id === "aqueon-aquatic-plant-basics");
   const metricOptions: { key: MetricKey; label: string; unit: string }[] = [
     { key: "ph", label: "pH", unit: "" },
