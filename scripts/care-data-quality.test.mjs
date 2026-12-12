@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { petFishCatalog, fishSources } from "../src/domain/fishCatalog.ts";
-import { freshwaterPlantCatalog, isPlantFieldSourceLinked } from "../src/domain/plantCatalog.ts";
+import { filterPlantCatalog, freshwaterPlantCatalog, isPlantFieldSourceLinked } from "../src/domain/plantCatalog.ts";
 import { plantReferences } from "../src/domain/plantSources.ts";
 
 const validDate = (value) => {
@@ -123,6 +123,9 @@ for (const plant of freshwaterPlantCatalog) {
   }
 }
 
+const evidenceBackedBeginnerSuggestions = filterPlantCatalog(freshwaterPlantCatalog, { beginnerFriendlyOnly: true });
+assert.ok(evidenceBackedBeginnerSuggestions.length > 0, "At least some beginner suggestions should have explicit evidence.");
+assert.ok(evidenceBackedBeginnerSuggestions.every((plant) => plant.beginnerFriendly && isPlantFieldSourceLinked(plant, "beginner difficulty")), "Beginner-only suggestions must never include plants whose beginner rating lacks explicit field evidence.");
 const sourcedGrowthForms = freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "growth form")).length;
 const sourcedPlacements = freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "placement")).length;
 const sourcedLighting = freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "lighting")).length;
