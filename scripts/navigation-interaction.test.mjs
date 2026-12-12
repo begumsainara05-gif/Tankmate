@@ -33,7 +33,7 @@ assert.ok(source.includes('behavior={Platform.OS === "ios" ? "padding" : "height
 assert.ok(source.includes('automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}'), "iOS modal forms must adjust scroll insets for the keyboard");
 assert.ok(source.includes('keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}'), "Modal forms need platform-appropriate keyboard dismissal");
 assert.ok(source.includes('keyboardShouldPersistTaps="handled"'), "Form scroll views must preserve input and button taps");
-assert.ok(source.includes('onRequestClose={() => setModal(null)}'), "Form modal must support platform back dismissal");
+assert.ok(source.includes('onRequestClose={() => { if (!saving) setModal(null); }}'), "Form modal must support platform back dismissal without interrupting a save");
 assert.ok(source.includes('onRequestClose={() => setFishDetailId(null)}'), "Fish detail modal must support platform back dismissal");
 assert.ok(source.includes('accessibilityViewIsModal'), "Modal content must be exposed as modal content");
 assert.ok(source.includes('accessibilityState={{selected:active}}'), "Selectable controls must expose selected state");
