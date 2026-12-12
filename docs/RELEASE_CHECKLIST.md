@@ -51,8 +51,8 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 - [ ] Publish terms of use and a working support contact.
 - [ ] Complete store privacy/data-safety declarations based on the final dependency and data-flow audit.
 - [ ] Verify no credentials, personal backups, debug exports, or signing files are present in Git history or release artifacts.
-- [x] Make Android OS backup behavior explicit in app configuration (`android.allowBackup: true`) and disclose the current behavior in the privacy draft.
-- [ ] Verify the generated Android manifest and test OS backup/restore behavior on a physical device; owner must decide whether OS backup/transfer remains enabled for release.
+- [x] Set Android OS backup behavior explicitly in app configuration (`android.allowBackup: false`); the privacy draft records this product decision.
+- [ ] Verify the generated Android manifest contains `allowBackup=false` and test backup/restore behavior on a physical device.
 - [ ] Document the limits of local storage protection; do not imply app-level encryption where none exists.
 - [ ] Review all aquarium guidance for scope, evidence, and non-diagnostic wording.
 
@@ -72,7 +72,7 @@ This checklist is a release gate, not a claim that the app is ready. Check an it
 - No physical-device QA evidence is recorded.
 - Local-data deletion is implemented and automated tests cover success, partial removal, incomplete verification, and queue recovery; physical-device verification remains open.
 - Backup restore rollback is best-effort rather than atomic. Failed writes trigger a rollback attempt and read-back verification; real-device interruption testing remains required.
-- No published privacy policy, terms, or support contact. The privacy draft now explicitly discloses that Android OS backup is enabled; generated-manifest and physical-device verification, plus the owner's final backup-policy decision, remain open.
+- No published privacy policy, terms, or support contact. The privacy draft records that Android OS backup is configured as disabled (`android.allowBackup: false`); generated-manifest and physical-device verification remain open.
 - The storage layer is local AsyncStorage, not an encrypted transactional database.
 
 ## Release decision
@@ -140,3 +140,11 @@ This checkpoint supersedes the older pending lockfile/audit notes above.
 - [x] Preliminary licensing review expanded to distinguish GBIF taxonomy/occurrence records from husbandry facts and individual image licences; no new third-party content has been imported or marked cleared.
 - [ ] Re-run validation on the post-lockfile commit before treating that exact commit as the final release candidate.
 - [ ] Original approved assets, authenticated EAS signing, physical-device QA, owner-approved privacy/legal details, and commercial source permissions remain open release blockers.
+
+
+## QA branch reconciliation — 12 December 2026
+
+- [x] Reconciled older checklist text that incorrectly stated Android OS backup was enabled. The current `app.json` explicitly sets `android.allowBackup: false`; generated-manifest and physical-device verification are still required.
+- [ ] Do not mark privacy/legal copy as approved or publishable until the operator, monitored contact, supported regions/age scope and final data-flow review are supplied and approved.
+- [ ] Do not mark TalkBack, touch-target, font-scaling, lifecycle, backup/restore or install checks complete without physical-device evidence.
+- [ ] The six app artwork paths remain a build blocker until valid PNG files are committed and pass `npm run validate:brand-assets`.
