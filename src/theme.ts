@@ -5,7 +5,7 @@ export const colors = {
   onPrimary: "#FFFFFF",
   ink: "#F5F2E8",
   muted: "#BDD2CB",
-  forest: "#83CBBB",
+  forest: "#A5E6D5",
   action: "#237F88",
   sage: "#205B5D",
   sand: "#294B4D",
