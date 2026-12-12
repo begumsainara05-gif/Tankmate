@@ -134,3 +134,17 @@ Validated code checkpoint: `62093a60a2851694ee6fd2a01d0da018a2c791d7` on `brandi
 - [ ] EAS owner account, EAS project ID and Android keystore remain uninitialized. Expo's current terms require an account holder to be at least 16 or the legal age of majority if higher; the adult parent/legal guardian must own the account and perform authentication/signing. Do not share credentials or create an under-age account.
 - [ ] The six owner-approved artwork files are still absent, so no Android APK/AAB was generated. EAS owner authentication alone cannot complete a build until the approved assets are supplied.
 - [ ] Care database still requires qualified aquarist review and source-rights approval. Current report: 185 fish identities (0 verified), 56 freshwater plants (6 species-specific profiles); all 40 sources require commercial-reuse review.
+
+
+## 12 Dec 2026 — second care-data and EAS status checkpoint
+
+- [x] Expanded species-specific fish care data for platy, swordtail, common molly, cherry barb and dwarf gourami in addition to the prior cardinal tetra, zebra danio, harlequin rasbora and peppered cory profiles.
+- [x] Expanded structured species-specific plant care profiles from 6 to 14; the selected-plant interface displays facts, source links, source caveats and fields still needing research.
+- [x] Added/updated regression tests for fish source attribution, zero-valued hardness ranges, plant source integrity and the 14 expected plant profiles.
+- [x] Branding branch validation run 48953696522 passed on `7d7cc48f21921f3623350c37ce16a4d2636ad551`.
+- [x] Dependency lockfile verification run 48953696496 passed on the same code checkpoint.
+- [x] CodeQL run 48953696665 passed on the same code checkpoint.
+- [ ] Fish data remains incomplete: 185 identities, 121 partial profiles, 64 needing review and 0 verified. Plant data remains incomplete: 56 entries, 14 species-specific profiles, 5 needing review.
+- [ ] All 53 source records remain `review_required`; commercial reuse permissions and qualified aquarist validation are not complete.
+- [ ] EAS repository configuration is prepared, but Expo account/project linking and Android signing are not. The current Expo terms impose an age requirement; the developer is not eligible to independently operate Expo Services. Do not use false details, borrowed credentials or proxy accounts to bypass this. EAS setup must wait until there is a genuinely eligible legal owner.
+- [ ] No APK/AAB was produced. Six approved app icon/splash assets are absent; no placeholder assets were created.
