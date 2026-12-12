@@ -148,3 +148,17 @@ Validated code checkpoint: `62093a60a2851694ee6fd2a01d0da018a2c791d7` on `brandi
 - [ ] All 53 source records remain `review_required`; commercial reuse permissions and qualified aquarist validation are not complete.
 - [ ] EAS repository configuration is prepared, but Expo account/project linking and Android signing are not. The current Expo terms impose an age requirement; the developer is not eligible to independently operate Expo Services. Do not use false details, borrowed credentials or proxy accounts to bypass this. EAS setup must wait until there is a genuinely eligible legal owner.
 - [ ] No APK/AAB was produced. Six approved app icon/splash assets are absent; no placeholder assets were created.
+
+
+
+## 12 Dec 2026 — release-readiness QA branch
+
+Working branch: release-readiness-qa-2026-12-12 (branched from branding-eas-setup; main remains untouched).
+
+- Added docs/TERMS_OF_USE_DRAFT.md, a pre-release draft requiring operator, jurisdiction, age, contact and qualified legal review.
+- Added docs/SUPPORT_CONTACT_SETUP.md; support contact remains blocked until the owner supplies a real monitored address or public support URL.
+- Added docs/PHYSICAL_ANDROID_ACCESSIBILITY_QA.md with TalkBack, font scaling, focus order, touch targets, navigation, modal, backup/restore and interruption test cases. No physical test has been performed or represented as passed.
+- Added docs/CARE_DATA_REVIEW_2026-12-12.md as the current evidence summary; the repository already contains a more detailed care-data expansion review.
+- Confirmed six configured icon/splash files remain absent from this branch. Android export is not currently possible from this checkout without the original approved artwork.
+- EAS account/project linking and Android signing are not initialized. An eligible adult legal owner must handle Expo account setup and protected signing credentials; never commit secrets or share them in chat.
+- No APK/AAB has been generated, installed or verified. No publication, store submission or release has occurred.
