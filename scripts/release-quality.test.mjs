@@ -42,7 +42,7 @@ const theme = readFileSync(new URL("../src/theme.ts", import.meta.url), "utf8");
 const visualChecks = [
   ["primary actions use a dedicated high-contrast lagoon token", app.includes('primaryButton:{backgroundColor:colors.action') && app.includes('primarySmall:{flexDirection:"row",alignItems:"center",gap:4,backgroundColor:colors.action')],
   ["primary action labels use white for contrast", theme.includes('onPrimary: "#FFFFFF"')],
-  ["seafoam foreground accents remain bright", theme.includes('forest: "#83CBBB"')],
+  ["seafoam foreground accents remain bright", theme.includes('forest: "#A5E6D5"')],
   ["active chips and secondary controls use solid marine surfaces", theme.includes('sage: "#205B5D"') && !theme.includes("sage: \"rgba(")],
   ["interface borders remain visible on deep-teal surfaces", theme.includes('border: "#3B6870"')],
 ];
