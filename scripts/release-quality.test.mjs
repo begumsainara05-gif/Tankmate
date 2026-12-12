@@ -119,7 +119,7 @@ assert.ok(app.includes("onRequestClose={() => setModal(null)}") && app.includes(
 
 const packageConfig = JSON.parse(readFileSync("package.json", "utf8"));
 const lockConfig = JSON.parse(readFileSync("package-lock.json", "utf8"));
-assert.match(packageConfig.dependencies?.expo ?? "", /^~58\\./, "Tankmate must use Expo SDK 58");
+assert.match(packageConfig.dependencies?.expo ?? "", /^~58\./, "Tankmate must use Expo SDK 58");
 assert.equal(lockConfig.packages?.[""]?.dependencies?.expo, packageConfig.dependencies.expo, "Expo SDK in package-lock.json must match package.json");
 const appConfig = JSON.parse(readFileSync("app.json", "utf8")).expo;
 const eas = JSON.parse(readFileSync("eas.json", "utf8"));
