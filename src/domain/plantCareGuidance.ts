@@ -102,7 +102,7 @@ export const freshwaterPlantCareGuidance = {
 const knownPlantSourceIds = new Set(plantReferences.map((source) => source.id));
 for (const section of Object.values(freshwaterPlantCareGuidance)) {
   for (const fact of Object.values(section)) {
-    if (!fact.sourceIds.length || fact.sourceIds.some((id) => !knownPlantSourceIds.has(id))) {
+    if (!fact.sourceIds.length || fact.sourceIds.some((id: string) => !knownPlantSourceIds.has(id))) {
       throw new Error("Plant care guidance has a missing or unresolved source reference.");
     }
     if (fact.scope !== "general_freshwater_guidance" || !fact.limitation.trim()) {
