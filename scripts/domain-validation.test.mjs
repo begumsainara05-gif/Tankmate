@@ -154,7 +154,7 @@ assert.equal(Number(inchesToCentimetres(1).toFixed(2)), 2.54);
 console.log("Domain validation tests passed.");
 
 const neonTetraProfile = getFishById("paracheirodon-innesi")?.profile;
-assert.ok(neonTetraProfile?.foodOptions?.value.prepared.includes("Quality tropical flakes"));
+assert.ok(neonTetraProfile?.foodOptions?.value.prepared.includes("Quality small dried food"));
 assert.ok(neonTetraProfile?.foodOptions?.value.frozen.includes("Daphnia"));
 assert.ok(neonTetraProfile?.naturalHabitat?.note?.includes("group-level"));
 assert.ok(neonTetraProfile?.foodOptions?.note?.includes("Group-level"));
