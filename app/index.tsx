@@ -1144,7 +1144,7 @@ function Choice({label,active,onPress}:{label:string;active:boolean;onPress:()=>
   return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:active}} style={[styles.choice,active && styles.choiceActive]}><Text style={[styles.choiceText,active && styles.choiceTextActive]}>{label}</Text></Pressable>;
 }
 function PrimaryButton({title,loading,onPress}:{title:string;loading:boolean;onPress:()=>void}) {
-  return <Pressable onPress={onPress} disabled={loading} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{disabled:loading,busy:loading}} style={[styles.primaryButton,loading && {opacity:0.65}]}>{loading ? <ActivityIndicator color={colors.onPrimary}/> : <Text style={styles.primaryButtonText}>{title}</Text>}</Pressable>;
+  return <Pressable onPress={onPress} disabled={loading} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{disabled:loading,busy:loading}} style={[styles.primaryButton,loading && {opacity:0.82}]}>{loading ? <ActivityIndicator color={colors.onPrimary}/> : <Text style={styles.primaryButtonText}>{title}</Text>}</Pressable>;
 }
 function EmptyState({icon,title,body,action,onPress}:{icon:keyof typeof Ionicons.glyphMap;title:string;body:string;action:string;onPress:()=>void}) {
   return <View style={styles.emptyState}><View style={styles.emptyIcon} accessibilityElementsHidden><Ionicons name={icon} size={26} color={colors.forest}/></View><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.emptyBody}>{body}</Text><Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={action} style={styles.primaryButton}><Text style={styles.primaryButtonText}>{action}</Text></Pressable></View>;
