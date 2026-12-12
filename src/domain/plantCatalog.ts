@@ -4,6 +4,19 @@ export type PlantPlacement = "Foreground" | "Midground" | "Background" | "Floati
 export type PlantGroup = "Rhizome" | "Rosette" | "Stem" | "Moss" | "Carpet";
 export type PlantWaterType = "freshwater" | "brackish" | "marine";
 
+export type PlantCareFact = {
+  label: string;
+  value: string;
+  sourceIds: readonly string[];
+  note?: string;
+};
+
+export type PlantCareProfile = {
+  /** Each displayed fact is linked to its own source IDs. */
+  facts: readonly PlantCareFact[];
+  unknownFields: readonly string[];
+};
+
 export type AquariumPlant = {
   name: string;
   group: PlantGroup;
@@ -14,12 +27,94 @@ export type AquariumPlant = {
   sourceIds: readonly string[];
   reviewStatus: "source_linked" | "needs_review";
   sourceLinkedFields: readonly string[];
+  careProfile?: PlantCareProfile;
+};
+
+
+const anubiasNanaCare: PlantCareProfile = {
+  facts: [
+    { label: "Growth form", value: "Rhizomatous", sourceIds: ["tropica-anubias-barteri-nana"] },
+    { label: "Growth rate", value: "Slow", sourceIds: ["tropica-anubias-barteri-nana"] },
+    { label: "Typical height", value: "About 5–15+ cm in Tropica's plant-info scale; narrative description gives 5–10 cm.", sourceIds: ["tropica-anubias-barteri-nana"], note: "The source uses two height descriptions for different contexts; treat this as an approximate range." },
+    { label: "Light demand", value: "Low", sourceIds: ["tropica-anubias-barteri-nana"] },
+    { label: "CO₂ demand", value: "Low", sourceIds: ["tropica-anubias-barteri-nana"] },
+    { label: "Placement", value: "Attach to stone or wood; suitable for shaded areas.", sourceIds: ["tropica-anubias-barteri-nana"] },
+    { label: "Planting caution", value: "Do not bury the rhizome; covered rhizomes can rot.", sourceIds: ["tropica-anubias-barteri-nana"] },
+    { label: "Growth note", value: "Slow growth means algae can establish on long-lived leaves.", sourceIds: ["tropica-anubias-barteri-nana"] }
+  ],
+  unknownFields: ["species-specific fertiliser dose", "species-specific water parameter limits", "measured PAR target"]
+};
+
+const javaFernCare: PlantCareProfile = {
+  facts: [
+    { label: "Growth form", value: "Rhizomatous water fern", sourceIds: ["tropica-microsorum-pteropus"] },
+    { label: "Growth rate", value: "Slow", sourceIds: ["tropica-microsorum-pteropus"] },
+    { label: "Typical height", value: "About 15–30+ cm", sourceIds: ["tropica-microsorum-pteropus"] },
+    { label: "Light demand", value: "Low", sourceIds: ["tropica-microsorum-pteropus"] },
+    { label: "CO₂ demand", value: "Low", sourceIds: ["tropica-microsorum-pteropus"] },
+    { label: "Placement", value: "Attach to a root or stone; do not cover the rhizome if positioned near the substrate.", sourceIds: ["tropica-microsorum-pteropus"] },
+    { label: "Propagation", value: "Split the horizontal rhizome.", sourceIds: ["tropica-microsorum-pteropus"] },
+    { label: "Leaf markings", value: "Black spots under leaves are sporangia (reproductive structures), not automatically a disease sign.", sourceIds: ["tropica-microsorum-pteropus"] }
+  ],
+  unknownFields: ["species-specific fertiliser dose", "species-specific water parameter limits", "measured PAR target"]
+};
+
+const cryptWendtiiGreenCare: PlantCareProfile = {
+  facts: [
+    { label: "Growth form", value: "Rosulate", sourceIds: ["tropica-cryptocoryne-wendtii-green"] },
+    { label: "Growth rate", value: "Medium", sourceIds: ["tropica-cryptocoryne-wendtii-green"] },
+    { label: "Typical height", value: "About 10–30+ cm; rosettes may be about 8–15 cm wide.", sourceIds: ["tropica-cryptocoryne-wendtii-green"] },
+    { label: "Light demand", value: "Low", sourceIds: ["tropica-cryptocoryne-wendtii-green"] },
+    { label: "CO₂ demand", value: "Low", sourceIds: ["tropica-cryptocoryne-wendtii-green"] },
+    { label: "Placement", value: "Midground; it can grow in shade from larger plants.", sourceIds: ["tropica-cryptocoryne-wendtii-green"] },
+    { label: "Water note", value: "The source reports that this cultivar grows well in hard water.", sourceIds: ["tropica-cryptocoryne-wendtii-green"] }
+  ],
+  unknownFields: ["exact GH/KH limits", "species-specific fertiliser dose", "measured PAR target"]
+};
+
+const bacopaCarolinianaCare: PlantCareProfile = {
+  facts: [
+    { label: "Growth form", value: "Stem plant", sourceIds: ["tropica-bacopa-caroliniana"] },
+    { label: "Growth rate", value: "Slow", sourceIds: ["tropica-bacopa-caroliniana"] },
+    { label: "Typical height", value: "About 20–30+ cm in Tropica's plant-info scale; stems are described as 10–30 cm long.", sourceIds: ["tropica-bacopa-caroliniana"], note: "The two source height descriptions use different contexts; use as approximate sizing only." },
+    { label: "Light demand", value: "Low in the plant-info table; the narrative says it appreciates relatively good light.", sourceIds: ["tropica-bacopa-caroliniana"], note: "The source wording is not perfectly aligned. Do not translate this label into a fixed lamp intensity." },
+    { label: "CO₂ demand", value: "Low", sourceIds: ["tropica-bacopa-caroliniana"] },
+    { label: "Placement", value: "Background; plant in small groups for a fuller appearance.", sourceIds: ["tropica-bacopa-caroliniana"] },
+    { label: "Propagation", value: "Take a side shoot/cutting and replant it in the substrate.", sourceIds: ["tropica-bacopa-caroliniana"] }
+  ],
+  unknownFields: ["species-specific fertiliser dose", "species-specific water parameter limits", "measured PAR target"]
+};
+
+const sagittariaSubulataCare: PlantCareProfile = {
+  facts: [
+    { label: "Growth form", value: "Stolon-forming foreground plant", sourceIds: ["tropica-sagittaria-subulata"] },
+    { label: "Growth rate", value: "Fast", sourceIds: ["tropica-sagittaria-subulata"] },
+    { label: "Typical height", value: "About 5–30+ cm in the plant-info scale; mature plants can reach about 50 cm in some conditions.", sourceIds: ["tropica-sagittaria-subulata"], note: "Height is strongly condition-dependent." },
+    { label: "Light demand", value: "Low", sourceIds: ["tropica-sagittaria-subulata"] },
+    { label: "CO₂ demand", value: "Medium", sourceIds: ["tropica-sagittaria-subulata"] },
+    { label: "Placement", value: "Often used in the foreground; move taller growth toward the background if needed.", sourceIds: ["tropica-sagittaria-subulata"] },
+    { label: "Propagation", value: "Spreads through short runners/stolons.", sourceIds: ["tropica-sagittaria-subulata"] }
+  ],
+  unknownFields: ["species-specific fertiliser dose", "species-specific water parameter limits", "measured PAR target"]
+};
+
+const hygrophilaPolyspermaCare: PlantCareProfile = {
+  facts: [
+    { label: "Growth form", value: "Stem plant", sourceIds: ["tropica-hygrophila-polysperma"] },
+    { label: "Growth rate", value: "Fast", sourceIds: ["tropica-hygrophila-polysperma"] },
+    { label: "Typical height", value: "About 20–30+ cm in the plant-info scale; stems are described as 25–40 cm.", sourceIds: ["tropica-hygrophila-polysperma"], note: "The source gives two height descriptions for different contexts." },
+    { label: "Light demand", value: "Low", sourceIds: ["tropica-hygrophila-polysperma"] },
+    { label: "CO₂ demand", value: "Low", sourceIds: ["tropica-hygrophila-polysperma"] },
+    { label: "Placement", value: "Background; regular trimming is needed because it can crowd neighbouring plants.", sourceIds: ["tropica-hygrophila-polysperma"] },
+    { label: "Propagation", value: "Cut shoots can be replanted; shoots at the surface may form new plants.", sourceIds: ["tropica-hygrophila-polysperma"] }
+  ],
+  unknownFields: ["species-specific fertiliser dose", "species-specific water parameter limits", "measured PAR target"]
 };
 
 /** Broad starter suggestions for freshwater aquariums, not species-specific guarantees. */
 export const freshwaterPlantCatalog: readonly AquariumPlant[] = [
-  { name: "Anubias nana", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Low", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement or difficulty where stated"] },
-  { name: "Java fern", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Low–medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement or difficulty where stated"] },
+  { name: "Anubias nana", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Low", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-anubias-barteri-nana"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement", "lighting", "beginner difficulty"], careProfile: anubiasNanaCare },
+  { name: "Java fern", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Low", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-microsorum-pteropus"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement", "lighting", "beginner difficulty"], careProfile: javaFernCare },
   { name: "Java moss", group: "Moss", placement: "Attach to hardscape", lightLevel: "Low–medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement or difficulty where stated"] },
   { name: "Bucephalandra", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Low–medium", beginnerFriendly: false, waterType: "freshwater", sourceIds: [], reviewStatus: "needs_review", sourceLinkedFields: [] },
   { name: "Cryptocoryne wendtii", group: "Rosette", placement: "Midground", lightLevel: "Low–medium", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement or difficulty where stated"] },
@@ -32,9 +127,9 @@ export const freshwaterPlantCatalog: readonly AquariumPlant[] = [
   { name: "Ludwigia repens", group: "Stem", placement: "Background", lightLevel: "Medium", beginnerFriendly: false, waterType: "freshwater", sourceIds: [], reviewStatus: "needs_review", sourceLinkedFields: [] },
   { name: "Anubias barteri nana", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rhizome growth form", "beginner difficulty", "attachment to wood or rock"] },
   { name: "Anubias barteri 'Petite'", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rhizome growth form", "beginner difficulty", "attachment to wood or rock"] },
-  { name: "Cryptocoryne wendtii 'Green'", group: "Rosette", placement: "Midground", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rosette growth form", "beginner difficulty", "shade tolerance"] },
+  { name: "Cryptocoryne wendtii 'Green'", group: "Rosette", placement: "Midground", lightLevel: "Low", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-cryptocoryne-wendtii-green"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rosette growth form", "placement", "lighting", "beginner difficulty"], careProfile: cryptWendtiiGreenCare },
   { name: "Cryptocoryne wendtii 'Tropica'", group: "Rosette", placement: "Midground", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rosette growth form", "beginner difficulty", "shade tolerance"] },
-  { name: "Sagittaria subulata", group: "Carpet", placement: "Foreground", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "foreground placement", "beginner difficulty"] },
+  { name: "Sagittaria subulata", group: "Carpet", placement: "Foreground", lightLevel: "Low", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-sagittaria-subulata"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "growth form", "placement", "lighting", "beginner difficulty"], careProfile: sagittariaSubulataCare },
   { name: "Taxiphyllum barbieri (Java moss)", group: "Moss", placement: "Attach to hardscape", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "moss growth form", "beginner difficulty", "attachment to wood or rock"] },
   { name: "Bucephalandra pygmaea 'Bukit Kelam'", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rhizome growth form", "attachment to hardscape"] },
   { name: "Staurogyne repens", group: "Stem", placement: "Foreground", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "compact growth", "foreground use"] },
@@ -61,7 +156,7 @@ export const freshwaterPlantCatalog: readonly AquariumPlant[] = [
   { name: "Aponogeton boivinianus", group: "Rosette", placement: "Background", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rosette growth form", "background placement", "medium difficulty"] },
   { name: "Aponogeton ulvaceus", group: "Rosette", placement: "Background", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rosette growth form", "background placement", "medium difficulty"] },
   { name: "Bacopa australis", group: "Stem", placement: "Midground", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "stem growth form", "midground placement", "medium difficulty"] },
-  { name: "Bacopa caroliniana", group: "Stem", placement: "Midground", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "stem growth form", "midground placement", "beginner difficulty"] },
+  { name: "Bacopa caroliniana", group: "Stem", placement: "Background", lightLevel: "Low", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-bacopa-caroliniana"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "stem growth form", "placement", "lighting", "beginner difficulty"], careProfile: bacopaCarolinianaCare },
   { name: "Bacopa monnieri 'Compact'", group: "Stem", placement: "Midground", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "stem growth form", "midground placement", "medium difficulty"] },
   { name: "Echinodorus 'Aquartica'", group: "Rosette", placement: "Midground", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rosette growth form", "midground placement", "medium difficulty"] },
   { name: "Echinodorus cordifolius 'Fluitans'", group: "Rosette", placement: "Background", lightLevel: "Not specified", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-plant-catalog"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "rosette growth form", "background placement", "beginner difficulty"] },
@@ -72,6 +167,7 @@ export const freshwaterPlantCatalog: readonly AquariumPlant[] = [
   { name: "Ludwigia palustris 'Super Red'", group: "Stem", placement: "Background", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-layouts"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "background use in documented aquarium layouts"] },
   { name: "Micranthemum callitrichoides 'Cuba'", group: "Carpet", placement: "Foreground", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-layout-jungle"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "carpeting growth form", "foreground use in documented aquarium layouts"] },
   { name: "Microsorum pteropus 'Narrow'", group: "Rhizome", placement: "Attach to hardscape", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-layout-60"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "attachment to hardscape in documented aquarium layouts"] },
+  { name: "Hygrophila polysperma", group: "Stem", placement: "Background", lightLevel: "Low", beginnerFriendly: true, waterType: "freshwater", sourceIds: ["tropica-hygrophila-polysperma"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "stem growth form", "placement", "lighting", "beginner difficulty"], careProfile: hygrophilaPolyspermaCare },
   { name: "Pogostemon helferi", group: "Rosette", placement: "Foreground", lightLevel: "Not specified", beginnerFriendly: false, waterType: "freshwater", sourceIds: ["tropica-layouts"], reviewStatus: "source_linked", sourceLinkedFields: ["identity", "foreground use in documented aquarium layouts"] },
 ];
 
