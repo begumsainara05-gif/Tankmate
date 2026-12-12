@@ -121,6 +121,7 @@ assert.equal(eas.build?.preview?.distribution, "internal", "Preview builds must 
 assert.equal(eas.build?.preview?.android?.buildType, "apk", "Preview profile must produce an installable Android APK");
 assert.equal(eas.build?.production?.android?.buildType, "app-bundle", "Production profile must produce an Android App Bundle");
 assert.equal(eas.cli?.appVersionSource, "remote", "EAS remote version source must be explicit");
+assert.equal(eas.cli?.requireCommit, true, "EAS builds must only run from committed source");
 const requiredAssets = ["assets/icons/icon.png","assets/icons/adaptive-foreground.png","assets/splash/splash.png","assets/splash/splash-dark.png","assets/splash/splash-mark.png","assets/splash/splash-mark-dark.png"];
 const missingAssets = requiredAssets.filter((path) => !existsSync(path));
 const blockers = [
