@@ -24,7 +24,7 @@
     "android": {
       "package": "app.tankmate.mobile",
       "versionCode": 1,
-      "allowBackup": true,
+      "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icons/adaptive-foreground.png",
         "backgroundColor": "#0B3C49"
