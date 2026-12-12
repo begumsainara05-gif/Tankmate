@@ -120,7 +120,7 @@ assert.equal(searchFishCatalog("cichlid", "Cichlids").every((fish) => fish.group
 assert.equal(getFishById("poecilia-reticulata")?.commonName, "Guppy");
 assert.equal(getFishById("missing-species"), undefined);
 assert.ok(freshwaterPetFishCatalog.some((fish) => fish.profileStatus === "partial"));
-assert.ok(getFishById("betta-splendens")?.profile?.foodOptions?.value.prepared.includes("Specialist Betta pellets"));
+assert.ok(getFishById("betta-splendens")?.profile?.foodOptions?.value.prepared.includes("Quality Betta-appropriate dried food"));
 assert.ok(getFishById("poecilia-reticulata")?.profile?.foodOptions?.value.frozen.includes("Small frozen bloodworms"));
 assert.ok(getFishById("sewellia-lineolata")?.profile?.foodOptions?.value.plantFoods?.includes("Suitable fresh vegetables"));
 assert.ok(getFishById("corydoras-aeneus")?.profile?.foodOptions?.value.prepared.includes("Sinking catfish pellets"));
