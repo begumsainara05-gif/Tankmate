@@ -863,6 +863,12 @@ export default function HomeScreen() {
               <Pressable onPress={() => { setBackupJson(""); setModal("backup"); }} style={[styles.secondarySmall,{flex:1,justifyContent:"center"}]} accessibilityRole="button" accessibilityLabel="Import local backup"><Ionicons name="refresh-outline" size={15} color={colors.forest}/><Text style={styles.secondarySmallText}>Restore backup</Text></Pressable>
             </View>
             <View style={styles.trustNote}><Ionicons name="lock-closed-outline" size={17} color={colors.gold}/><Text style={styles.trustText}>Your tank records are stored locally on this device in this MVP. They are not synced to an account or cloud.</Text></View>
+            <View style={styles.chartCard}>
+              <Text style={styles.sectionTitle}>Your data & privacy</Text>
+              <Text style={styles.helperText}>Tank profiles, water tests, care tasks and inventory are kept in local app storage. Tankmate does not currently use an account, cloud sync, app analytics or an automatic Tankmate backup service.</Text>
+              <Text style={styles.helperText}>Local app storage is not encrypted by Tankmate. Android OS application backup is disabled in this build configuration. Use Export backup to create a JSON copy that you control; anyone who receives that file may be able to read its contents.</Text>
+              <Text style={styles.helperText}>Restore replaces the four Tankmate data collections after validation. Deleting local data removes Tankmate's current local collections, but is not a forensic erase of device snapshots or copies you exported elsewhere.</Text>
+            </View>
             <Pressable onPress={deleteAllLocalData} disabled={saving} style={styles.archiveButton} accessibilityRole="button" accessibilityLabel="Permanently delete all Tankmate data">
               <Text style={styles.archiveButtonText}>Permanently delete all local data</Text>
             </Pressable>
@@ -936,6 +942,8 @@ export default function HomeScreen() {
                     <Text style={styles.helperText}>Lighting: {freshwaterPlantCareGuidance.lighting.photoperiodHours.value.min}–{freshwaterPlantCareGuidance.lighting.photoperiodHours.value.max} hours/day is a general example. Keep a consistent cycle; longer lighting does not fix weak intensity.</Text>
                     <Text style={styles.helperText}>CO₂: {freshwaterPlantCareGuidance.carbon.supplementalCo2.value} Excess CO₂ can harm fish and other livestock.</Text>
                     <Text style={styles.helperText}>Nutrition: plants may absorb nutrients through leaves, roots, or both. Use aquarium-specific fertiliser; requirements vary by plant.</Text>
+                    <Text style={styles.helperText}>Substrate: the reference describes fine-to-medium gravel or coarse sand and a general 2–3 inch depth for rooted planting. Epiphytes, floating plants and specialist species differ; adapt to the actual root system and product.</Text>
+                    <Text style={styles.helperText}>Water changes: the source gives 10% weekly or 25% every two weeks as examples, not a fixed schedule. Base changes on livestock, test results, source water and tank stability.</Text>
                     {generalPlantCareSource && <Pressable onPress={() => { void Linking.openURL(generalPlantCareSource.url).catch(() => Alert.alert("Could not open plant care reference", "Check your connection and try again.")); }} accessibilityRole="link" accessibilityLabel="Open general aquatic plant care reference" style={{marginTop:6}}><Text style={styles.textLink}>Source: {generalPlantCareSource.publisher} — {generalPlantCareSource.title}</Text></Pressable>}
                   </View>}
                 </>}
