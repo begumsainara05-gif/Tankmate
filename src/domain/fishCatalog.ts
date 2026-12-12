@@ -269,6 +269,52 @@ export const fishSources: readonly FishSource[] = [
     scope: "Species profile: adult standard length, aquarium footprint, temperature, pH, GH, habitat, shoaling, diet and specialist soft/acidic-water cautions. Third-party reuse rights remain unapproved."
   }
 
+  {
+    id: "seriouslyfish-cardinal-tetra",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Paracheirodon axelrodi — Cardinal Tetra",
+    url: "https://www.seriouslyfish.com/species/paracheirodon-axelrodi",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: maximum standard length, aquarium footprint, temperature, pH, GH, native range and wild/captive stock considerations. Diet and group guidance are cross-checked separately. Commercial reuse rights remain unapproved."
+  },
+  {
+    id: "seriouslyfish-zebra-danio",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Danio rerio — Zebra Danio",
+    url: "https://www.seriouslyfish.com/species/danio-rerio",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: adult standard length, aquarium footprint, temperature, pH, GH, native range, diet and shoaling behaviour. Commercial reuse rights remain unapproved."
+  },
+  {
+    id: "seriouslyfish-harlequin-rasbora",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Trigonostigma heteromorpha — Harlequin",
+    url: "https://www.seriouslyfish.com/species/trigonostigma-heteromorpha",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: adult standard length, aquarium footprint, temperature, pH, GH, habitat, diet, group size, temperament and setup. Commercial reuse rights remain unapproved."
+  },
+  {
+    id: "seriouslyfish-pepper-cory",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Hoplisoma paleatum — Pepper Cory (formerly Corydoras paleatus)",
+    url: "https://www.seriouslyfish.com/species/hoplisoma-paleatum/",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: adult standard length, aquarium footprint, temperature, pH, GH and social/temperament ratings. Catalog's legacy scientific name requires taxonomic reconciliation. Commercial reuse rights remain unapproved."
+  },
+  {
+    id: "seriouslyfish-bristlenose-trade",
+    commercialReuseStatus: "review_required",
+    publisher: "Seriously Fish",
+    title: "Ancistrus sp. '3' — Common Bristlenose Catfish",
+    url: "https://www.seriouslyfish.com/species/ancistrus-cf-cirrhosus",
+    accessedOn: "2026-12-12",
+    scope: "Trade-form profile: adult size, aquarium footprint, temperature, pH, GH, territorial behaviour and cave spawning. The source states the commonly sold bristlenose's precise identity is uncertain; do not automatically apply this profile to a named Ancistrus species. Commercial reuse rights remain unapproved."
+  },
+
 ];
 
 const goldfishProfile: FishCareProfile = {
@@ -753,6 +799,60 @@ const greenNeonProfile: FishCareProfile = {
   unknownFields: ["KH", "lifespan", "specific captive-bred line variation", "disease diagnosis/treatment"]
 };
 
+
+const cardinalTetraProfile: FishCareProfile = {
+  naturalHabitat: { value: "Rio Negro and Orinoco drainage systems in northern South America; some source populations are wild-caught.", sourceIds: ["seriouslyfish-cardinal-tetra"] },
+  adultSizeCm: { value: { max: 3.5, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-cardinal-tetra"] },
+  temperament: { value: "Peaceful shoaling fish; select similarly sized, non-predatory tankmates.", sourceIds: ["seriouslyfish-cardinal-tetra"] },
+  temperatureC: { value: { min: 23, max: 29 }, sourceIds: ["seriouslyfish-cardinal-tetra"] },
+  ph: { value: { min: 3.5, max: 7.5 }, sourceIds: ["seriouslyfish-cardinal-tetra"], note: "Broad source range, not a recommendation to rapidly adjust a home aquarium toward extreme acidity." },
+  ghDgh: { value: { min: 1, max: 12 }, sourceIds: ["seriouslyfish-cardinal-tetra"] },
+  minimumTankLitres: { value: { value: 54, context: "Approximate volume derived from the source's 60 × 30 cm recommended base footprint at a nominal 30 cm water height; use the footprint recommendation and allow more space where possible." }, sourceIds: ["seriouslyfish-cardinal-tetra"] },
+  socialNeeds: { value: "A shoaling species; maintain an appropriate group rather than a solitary individual.", sourceIds: ["seriouslyfish-cardinal-tetra"] },
+  cautions: { value: "Wild-caught fish are less tolerant of deteriorating water conditions than commercially produced stock; maintain stable, high-quality water.", sourceIds: ["seriouslyfish-cardinal-tetra"] },
+  foodOptions: { value: { prepared: ["Quality small tropical flakes", "Small granules"], frozen: ["Daphnia", "Small bloodworms", "Tubifex"], live: ["Daphnia", "Small bloodworms", "Tubifex"], notes: ["Group-level OATA tetra guidance; confirm particle size and suitability for the individual fish."] }, sourceIds: ["oata-tetra-pencilfish"], note: "Food guidance is group-level, not cardinal-tetra-specific." },
+  unknownFields: ["KH", "species-specific food preference", "exact minimum group size", "lifespan", "disease diagnosis/treatment"]
+};
+
+const zebraDanioSpeciesProfile: FishCareProfile = {
+  naturalHabitat: { value: "Slow or still pools and mature rice paddies in India and Bangladesh.", sourceIds: ["seriouslyfish-zebra-danio"] },
+  adultSizeCm: { value: { max: 5, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-zebra-danio"] },
+  temperament: { value: "Peaceful and active; community choices still require size and behaviour checks.", sourceIds: ["seriouslyfish-zebra-danio"] },
+  temperatureC: { value: { min: 18, max: 25 }, sourceIds: ["seriouslyfish-zebra-danio"] },
+  ph: { value: { min: 6, max: 8 }, sourceIds: ["seriouslyfish-zebra-danio"] },
+  ghDgh: { value: { min: 5, max: 20 }, sourceIds: ["seriouslyfish-zebra-danio"] },
+  minimumTankLitres: { value: { value: 81, context: "Approximate volume derived from the source's 90 × 30 cm recommended aquarium base at a nominal 30 cm water height; this active species needs the recommended swimming footprint." }, sourceIds: ["seriouslyfish-zebra-danio"] },
+  socialNeeds: { value: "A schooling species; the source recommends a group of at least 8–10 specimens.", sourceIds: ["seriouslyfish-zebra-danio"] },
+  foodOptions: { value: { prepared: ["Quality dried tropical food"], frozen: ["Daphnia", "Artemia", "Bloodworms"], live: ["Daphnia", "Artemia", "Bloodworms"], notes: ["Offer a balanced diet and food pieces appropriate to the fish's mouth size."] }, sourceIds: ["seriouslyfish-zebra-danio"] },
+  unknownFields: ["KH", "specific tank zone", "fine-grained compatibility", "lifespan", "strain-specific differences"]
+};
+
+const harlequinRasboraProfile: FishCareProfile = {
+  naturalHabitat: { value: "Gently flowing forest streams and tributaries in southern Thailand, Peninsular Malaysia, Singapore and parts of the Greater Sunda Islands; some habitats are soft, weakly acidic and dimly lit.", sourceIds: ["seriouslyfish-harlequin-rasbora"] },
+  adultSizeCm: { value: { max: 4.5, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-harlequin-rasbora"] },
+  temperament: { value: "Very peaceful; a suitable resident for carefully planned community aquariums with similarly sized fish.", sourceIds: ["seriouslyfish-harlequin-rasbora"] },
+  temperatureC: { value: { min: 21, max: 28 }, sourceIds: ["seriouslyfish-harlequin-rasbora"] },
+  ph: { value: { min: 5, max: 7.5 }, sourceIds: ["seriouslyfish-harlequin-rasbora"] },
+  ghDgh: { value: { min: 1, max: 12 }, sourceIds: ["seriouslyfish-harlequin-rasbora"] },
+  minimumTankLitres: { value: { value: 54, context: "Approximate volume derived from the source's 60 × 30 cm recommended aquarium base at a nominal 30 cm water height; footprint and group size are important." }, sourceIds: ["seriouslyfish-harlequin-rasbora"] },
+  socialNeeds: { value: "A schooling species; the source recommends at least 8–10 specimens.", sourceIds: ["seriouslyfish-harlequin-rasbora"] },
+  foodOptions: { value: { prepared: ["Quality dried flakes", "Small granules"], frozen: ["Bloodworms", "Daphnia", "Artemia"], live: ["Bloodworms", "Daphnia", "Artemia"], notes: ["Offer suitably small portions; live/frozen foods complement prepared foods."] }, sourceIds: ["seriouslyfish-harlequin-rasbora"] },
+  aquariumSetup: { value: "A well-furnished aquarium with shaded areas, wood or branches, sandy substrate and optional leaf litter; subdued lighting and floating vegetation can be beneficial.", sourceIds: ["seriouslyfish-harlequin-rasbora"] },
+  cautions: { value: "Its small adult size must be considered when selecting tankmates. The source notes aquarium-trade specimens may include more than one lineage, so identity can require care.", sourceIds: ["seriouslyfish-harlequin-rasbora"] },
+  unknownFields: ["KH", "lifespan", "captive-strain-specific needs"]
+};
+
+const pepperCoryProfile: FishCareProfile = {
+  adultSizeCm: { value: { max: 7, note: "Maximum standard length reported by the source under the updated name Hoplisoma paleatum; not total length." }, sourceIds: ["seriouslyfish-pepper-cory"] },
+  temperament: { value: "Peaceful.", sourceIds: ["seriouslyfish-pepper-cory"] },
+  temperatureC: { value: { min: 22, max: 26 }, sourceIds: ["seriouslyfish-pepper-cory"] },
+  ph: { value: { min: 6, max: 7 }, sourceIds: ["seriouslyfish-pepper-cory"] },
+  ghDgh: { value: { min: 0, max: 12 }, sourceIds: ["seriouslyfish-pepper-cory"] },
+  minimumTankLitres: { value: { value: 69, context: "Approximate volume derived from the source's 61 × 38 cm recommended base footprint at a nominal 30 cm water height; retain the footprint guidance rather than treating this as a stocking calculator." }, sourceIds: ["seriouslyfish-pepper-cory"] },
+  socialNeeds: { value: "A social species that needs to be kept in a group; the source summary does not state a precise group count.", sourceIds: ["seriouslyfish-pepper-cory"] },
+  unknownFields: ["taxonomy reconciliation from Corydoras paleatus to Hoplisoma paleatum", "diet", "tank zone", "KH", "aquarium setup", "species-specific group count", "cautions"]
+};
+
 const fish: FishSpecies[] = [
   {
     id: "betta-splendens",
@@ -801,7 +901,7 @@ const fish: FishSpecies[] = [
   },  {
     id: "paracheirodon-axelrodi",
     commonName: "Cardinal tetra", scientificName: "Paracheirodon axelrodi",
-    aliases: ["Cardinal"], group: "Tetras", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Cardinal"], group: "Tetras", waterType: "freshwater", profileStatus: "partial", profile: cardinalTetraProfile
   },
   {
     id: "hyphessobrycon-herbertaxelrodi",
@@ -821,7 +921,7 @@ const fish: FishSpecies[] = [
   {
     id: "danio-rerio",
     commonName: "Zebra danio", scientificName: "Danio rerio",
-    aliases: ["Zebra fish", "Zebrafish"], group: "Danios", waterType: "freshwater", profileStatus: "partial", profile: danioProfile
+    aliases: ["Zebra fish", "Zebrafish"], group: "Danios", waterType: "freshwater", profileStatus: "partial", profile: zebraDanioSpeciesProfile
   },
   {
     id: "danio-margaritatus",
@@ -831,7 +931,7 @@ const fish: FishSpecies[] = [
   {
     id: "trigonostigma-heteromorpha",
     commonName: "Harlequin rasbora", scientificName: "Trigonostigma heteromorpha",
-    aliases: ["Harlequin"], group: "Rasboras", waterType: "freshwater", profileStatus: "partial", profile: rasboraProfile
+    aliases: ["Harlequin"], group: "Rasboras", waterType: "freshwater", profileStatus: "partial", profile: harlequinRasboraProfile
   },
   {
     id: "boraras-brigittae",
@@ -985,7 +1085,7 @@ const fish: FishSpecies[] = [
   { id: "sahyadria-denisonii", commonName: "Denison barb", scientificName: "Sahyadria denisonii", aliases: ["Roseline shark", "Red-line torpedo barb"], group: "Barbs", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "dawkinsia-arulius", commonName: "Arulius barb", scientificName: "Dawkinsia arulius", aliases: ["Arulius"], group: "Barbs", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "puntius-sophore", commonName: "Pool barb", scientificName: "Puntius sophore", aliases: ["Spotfin swamp barb"], group: "Barbs", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "corydoras-paleatus", commonName: "Peppered corydoras", scientificName: "Corydoras paleatus", aliases: ["Peppered cory"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "partial", profile: bronzeCoryProfile },
+  { id: "corydoras-paleatus", commonName: "Peppered corydoras", scientificName: "Corydoras paleatus", aliases: ["Peppered cory"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "partial", profile: pepperCoryProfile },
   { id: "corydoras-sterbai", commonName: "Sterbai corydoras", scientificName: "Corydoras sterbai", aliases: ["Sterbai cory"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "corydoras-julii", commonName: "Julii corydoras", scientificName: "Corydoras julii", aliases: ["Leopard cory"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "corydoras-arcuatus", commonName: "Skunk corydoras", scientificName: "Corydoras arcuatus", aliases: ["Skunk cory"], group: "Corydoras and small catfish", waterType: "freshwater", profileStatus: "needs_review" },
