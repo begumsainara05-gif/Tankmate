@@ -63,7 +63,8 @@ const accessibilityChecks = [
   ["manual backup handling disclosed", app.includes("Restore replaces the four Tankmate data collections")],
   ["plant substrate care context", app.includes("Substrate: the reference describes fine-to-medium gravel or coarse sand")],
   ["plant water-change limitation", app.includes("not a fixed schedule. Base changes on livestock, test results, source water and tank stability")],
-  ["plant citation matches selected plant", app.includes("freshwaterPlantCatalog.find((plant) => plant.name === lifeName)?.sourceIds") && app.includes("selectedPlantSourceIds.includes(source.id)")]
+  ["plant citation matches selected plant", app.includes("const selectedPlant = freshwaterPlantCatalog.find((plant) => plant.name === lifeName)") && app.includes("selectedPlantSourceIds.includes(source.id)")],
+  ["species-specific plant care is displayed with unknown fields", app.includes("selectedPlant?.careProfile") && app.includes("selectedPlant.careProfile.facts.map") && app.includes("selectedPlant.careProfile.unknownFields")],
 ];
 for (const [name, passed] of accessibilityChecks) assert.ok(passed, `Accessibility smoke check failed: ${name}`);
 function readOpeningTags(source, componentName) {
