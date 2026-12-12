@@ -60,8 +60,8 @@ for (const fish of petFishCatalog) {
     assert.ok(Array.isArray(fact.sourceIds) && fact.sourceIds.length > 0, `${fish.id} ${field} must cite at least one source`);
     for (const id of fact.sourceIds) assert.ok(fishSourceIds.has(id), `Unknown fish source ${id} on ${fish.id} ${field}`);
     if (fact.value && typeof fact.value === "object" && "min" in fact.value && "max" in fact.value) {
-      range(fact.value.min, `${fish.id} ${field}.min`, { min: 0, max: field === "ph" ? 14 : field === "temperatureC" ? 45 : 500, allowZero: field === "ph" || field === "temperatureC" });
-      range(fact.value.max, `${fish.id} ${field}.max`, { min: 0, max: field === "ph" ? 14 : field === "temperatureC" ? 45 : 500, allowZero: field === "ph" || field === "temperatureC" });
+      range(fact.value.min, `${fish.id} ${field}.min`, { min: 0, max: field === "ph" ? 14 : field === "temperatureC" ? 45 : 500, allowZero: field === "ph" || field === "temperatureC" || field === "ghDgh" || field === "khDkh" });
+      range(fact.value.max, `${fish.id} ${field}.max`, { min: 0, max: field === "ph" ? 14 : field === "temperatureC" ? 45 : 500, allowZero: field === "ph" || field === "temperatureC" || field === "ghDgh" || field === "khDkh" });
       assert.ok(fact.value.min <= fact.value.max, `Reversed ${field} range on ${fish.id}`);
     }
     if (field === "minimumTankLitres") range(fact.value?.value, `${fish.id} minimumTankLitres.value`, { min: 0, max: 100000 });
@@ -78,7 +78,11 @@ const speciesCareExpectations = [
   ["betta-splendens", "seriouslyfish-betta-splendens"],
   ["poecilia-reticulata", "seriouslyfish-guppy"],
   ["paracheirodon-innesi", "seriouslyfish-neon-tetra"],
-  ["paracheirodon-simulans", "seriouslyfish-green-neon"]
+  ["paracheirodon-simulans", "seriouslyfish-green-neon"],
+  ["paracheirodon-axelrodi", "seriouslyfish-cardinal-tetra"],
+  ["danio-rerio", "seriouslyfish-zebra-danio"],
+  ["trigonostigma-heteromorpha", "seriouslyfish-harlequin-rasbora"],
+  ["corydoras-paleatus", "seriouslyfish-pepper-cory"]
 ];
 for (const [id, sourceId] of speciesCareExpectations) {
   const fish = petFishCatalog.find((entry) => entry.id === id);
