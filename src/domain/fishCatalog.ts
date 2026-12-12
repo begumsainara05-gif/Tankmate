@@ -846,6 +846,73 @@ const greenNeonProfile: FishCareProfile = {
 };
 
 
+
+const platySpeciesProfile: FishCareProfile = {
+  naturalHabitat: { value: "Streams and rivers along the Atlantic coastal plain of Mexico, Guatemala, Belize and Nicaragua.", sourceIds: ["seriouslyfish-platy"] },
+  adultSizeCm: { value: { max: 5, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-platy"] },
+  temperament: { value: "Very peaceful.", sourceIds: ["seriouslyfish-platy"] },
+  temperatureC: { value: { min: 20, max: 26 }, sourceIds: ["seriouslyfish-platy"] },
+  ph: { value: { min: 7, max: 8.2 }, sourceIds: ["seriouslyfish-platy"] },
+  ghDgh: { value: { min: 10, max: 30 }, sourceIds: ["seriouslyfish-platy"] },
+  minimumTankLitres: { value: { value: 54, context: "Approximate volume derived from the source's 60 × 30 cm base footprint at 30 cm nominal water height; preserve the footprint recommendation." }, sourceIds: ["seriouslyfish-platy"] },
+  foodOptions: { value: { prepared: ["Suitable quality dried foods"], frozen: [], live: [], notes: ["The source describes the species as unfussy and accepting frozen, live or dried foods, but does not specify a species-specific menu."] }, sourceIds: ["seriouslyfish-platy"] },
+  cautions: { value: "Requires moderately hard or harder water and does not thrive in soft, acidic conditions. The source notes that commercial over-breeding/inbreeding can reduce hardiness.", sourceIds: ["seriouslyfish-platy"] },
+  unknownFields: ["KH", "exact group size", "detailed diet proportions", "lifespan", "strain-specific differences"]
+};
+
+const swordtailSpeciesProfile: FishCareProfile = {
+  naturalHabitat: { value: "Native to southeastern Mexico, Guatemala, Belize and Honduras; many aquarium strains are hybrids or selectively bred forms.", sourceIds: ["seriouslyfish-swordtail"] },
+  adultSizeCm: { value: { max: 14, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-swordtail"] },
+  temperatureC: { value: { min: 16, max: 28 }, sourceIds: ["seriouslyfish-swordtail"] },
+  ph: { value: { min: 7, max: 8 }, sourceIds: ["seriouslyfish-swordtail"] },
+  ghDgh: { value: { min: 10, max: 25 }, sourceIds: ["seriouslyfish-swordtail"] },
+  minimumTankLitres: { value: { value: 108, context: "Approximate volume derived from the source's 120 × 30 cm base footprint at a nominal 30 cm water height. The long swimming footprint is important for this larger livebearer." }, sourceIds: ["seriouslyfish-swordtail"] },
+  socialNeeds: { value: "A group/shoal is recommended; the source summary does not provide an exact group count.", sourceIds: ["seriouslyfish-swordtail"] },
+  cautions: { value: "Adult size and long swimming footprint must be considered before purchase. The aquarium trade contains many hybrid and selectively bred forms.", sourceIds: ["seriouslyfish-swordtail"] },
+  unknownFields: ["diet", "temperament", "KH", "exact group size", "lifespan", "strain-specific differences"]
+};
+
+const mollySpeciesProfile: FishCareProfile = {
+  naturalHabitat: { value: "Native range extends from Venezuela and Colombia north to Mexico; many aquarium fish are commercially produced.", sourceIds: ["seriouslyfish-molly"] },
+  adultSizeCm: { value: { max: 8, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-molly"] },
+  temperament: { value: "Peaceful, but tankmates must tolerate similar hard, alkaline water conditions.", sourceIds: ["seriouslyfish-molly"] },
+  temperatureC: { value: { min: 21, max: 28 }, sourceIds: ["seriouslyfish-molly"] },
+  ph: { value: { min: 7, max: 8.5 }, sourceIds: ["seriouslyfish-molly"] },
+  ghDgh: { value: { min: 15, max: 30 }, sourceIds: ["seriouslyfish-molly"] },
+  minimumTankLitres: { value: { value: 81, context: "Approximate volume derived from the source's 90 × 30 cm base footprint at 30 cm nominal water height; the swimming footprint matters." }, sourceIds: ["seriouslyfish-molly"] },
+  foodOptions: { value: { prepared: ["Quality dried food", "Algae wafers"], frozen: [], live: [], notes: ["The source says a good proportion of the diet should contain vegetable matter, such as vegetable flake or blanched spinach."] }, sourceIds: ["seriouslyfish-molly"] },
+  aquariumSetup: { value: "A planted aquarium is preferred; maintain the hard, alkaline water conditions required by this species.", sourceIds: ["seriouslyfish-molly"] },
+  cautions: { value: "Does not do well long-term in soft or acidic water. The source explains that added salt is not necessary: calcium and magnesium hardness are the important minerals. Many trade morphs are less robust than wild-type fish.", sourceIds: ["seriouslyfish-molly"] },
+  unknownFields: ["KH", "exact group/sex ratio", "lifespan", "morph-specific differences"]
+};
+
+const cherryBarbSpeciesProfile: FishCareProfile = {
+  naturalHabitat: { value: "Endemic to the Kelani and Nilwala river basins in the wet zone of southwestern Sri Lanka; natural habitats are often shaded, sandy and leaf-littered.", sourceIds: ["seriouslyfish-cherry-barb"] },
+  adultSizeCm: { value: { max: 5, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-cherry-barb"] },
+  temperament: { value: "Generally very peaceful.", sourceIds: ["seriouslyfish-cherry-barb"] },
+  temperatureC: { value: { min: 20, max: 27 }, sourceIds: ["seriouslyfish-cherry-barb"] },
+  ph: { value: { min: 6, max: 8 }, sourceIds: ["seriouslyfish-cherry-barb"] },
+  ghDgh: { value: { min: 2, max: 20 }, sourceIds: ["seriouslyfish-cherry-barb"] },
+  minimumTankLitres: { value: { value: 54, context: "Approximate volume derived from the source's 60 × 30 cm minimum base footprint at 30 cm nominal water height." }, sourceIds: ["seriouslyfish-cherry-barb"] },
+  socialNeeds: { value: "A schooling species; the source recommends at least 6–10 specimens.", sourceIds: ["seriouslyfish-cherry-barb"] },
+  foodOptions: { value: { prepared: ["Quality dried flakes", "Small granules"], frozen: ["Bloodworms", "Daphnia", "Artemia"], live: ["Bloodworms", "Daphnia", "Artemia"], notes: ["The source recommends that some dried food include plant or algal content."] }, sourceIds: ["seriouslyfish-cherry-barb"] },
+  aquariumSetup: { value: "A heavily planted setup with dark substrate; floating plants, driftwood/branches and leaf litter can provide a more natural arrangement.", sourceIds: ["seriouslyfish-cherry-barb"] },
+  unknownFields: ["KH", "lifespan", "strain-specific differences"]
+};
+
+const dwarfGouramiSpeciesProfile: FishCareProfile = {
+  naturalHabitat: { value: "Sluggish, heavily vegetated ponds, swamps, ditches, streams and irrigation canals in Pakistan, northern India and Bangladesh.", sourceIds: ["seriouslyfish-dwarf-gourami"] },
+  adultSizeCm: { value: { max: 8.8, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-dwarf-gourami"] },
+  temperament: { value: "Territorial; the source rates a pair as the preferred social arrangement.", sourceIds: ["seriouslyfish-dwarf-gourami"] },
+  temperatureC: { value: { min: 22, max: 27 }, sourceIds: ["seriouslyfish-dwarf-gourami"] },
+  ph: { value: { min: 6, max: 7.5 }, sourceIds: ["seriouslyfish-dwarf-gourami"] },
+  ghDgh: { value: { min: 2, max: 18 }, sourceIds: ["seriouslyfish-dwarf-gourami"] },
+  minimumTankLitres: { value: { value: 56, context: "The source states a 60 × 30 × 30 cm (56 L) aquarium is just about large enough for a pair when appropriately arranged." }, sourceIds: ["seriouslyfish-dwarf-gourami"] },
+  aquariumSetup: { value: "Use a heavily planted setup with shade, hiding places, floating vegetation and low water flow; avoid turbulent conditions.", sourceIds: ["seriouslyfish-dwarf-gourami"] },
+  cautions: { value: "The source reports concerns about dwarf gourami iridovirus in mass-produced trade stock. Check stock health history carefully; this is not a diagnosis of an individual fish.", sourceIds: ["seriouslyfish-dwarf-gourami"] },
+  unknownFields: ["KH", "specific diet", "compatibility by tankmate species", "lifespan", "strain-specific differences"]
+};
+
 const cardinalTetraProfile: FishCareProfile = {
   naturalHabitat: { value: "Rio Negro and Orinoco drainage systems in northern South America; some source populations are wild-caught.", sourceIds: ["seriouslyfish-cardinal-tetra"] },
   adultSizeCm: { value: { max: 3.5, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-cardinal-tetra"] },
@@ -922,7 +989,7 @@ const fish: FishSpecies[] = [
     id: "poecilia-sphenops",
     commonName: "Common molly", scientificName: "Poecilia sphenops",
     aliases: ["Molly", "Black molly"], group: "Livebearers", waterType: "freshwater",
-    profileStatus: "needs_review"
+    profileStatus: "partial", profile: mollySpeciesProfile
   },
   {
     id: "poecilia-latipinna",
@@ -932,12 +999,12 @@ const fish: FishSpecies[] = [
   {
     id: "xiphophorus-maculatus",
     commonName: "Platy", scientificName: "Xiphophorus maculatus",
-    aliases: ["Southern platyfish", "Moon platy"], group: "Livebearers", waterType: "freshwater", profileStatus: "partial", profile: platyProfile
+    aliases: ["Southern platyfish", "Moon platy"], group: "Livebearers", waterType: "freshwater", profileStatus: "partial", profile: platySpeciesProfile
   },
   {
     id: "xiphophorus-hellerii",
     commonName: "Swordtail", scientificName: "Xiphophorus hellerii",
-    aliases: ["Green swordtail"], group: "Livebearers", waterType: "freshwater", profileStatus: "partial", profile: swordtailProfile
+    aliases: ["Green swordtail"], group: "Livebearers", waterType: "freshwater", profileStatus: "partial", profile: swordtailSpeciesProfile
   },
   {
     id: "paracheirodon-innesi",
@@ -992,7 +1059,7 @@ const fish: FishSpecies[] = [
   {
     id: "puntius-titteya",
     commonName: "Cherry barb", scientificName: "Puntius titteya",
-    aliases: ["Cherry barb"], group: "Barbs", waterType: "freshwater", profileStatus: "needs_review"
+    aliases: ["Cherry barb"], group: "Barbs", waterType: "freshwater", profileStatus: "partial", profile: cherryBarbSpeciesProfile
   },
   {
     id: "corydoras-aeneus",
@@ -1143,7 +1210,7 @@ const fish: FishSpecies[] = [
   { id: "botia-striata", commonName: "Zebra loach", scientificName: "Botia striata", aliases: ["Candystripe loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review" },
   { id: "sewellia-lineolata", commonName: "Reticulated hillstream loach", scientificName: "Sewellia lineolata", aliases: ["Tiger hillstream loach"], group: "Loaches", waterType: "freshwater", profileStatus: "partial", profile: hillstreamLoachProfile },
   { id: "gastromyzon-punctulatus", commonName: "Borneo sucker", scientificName: "Gastromyzon punctulatus", aliases: ["Hillstream loach"], group: "Loaches", waterType: "freshwater", profileStatus: "needs_review" },
-  { id: "trichogaster-lalius", commonName: "Dwarf gourami", scientificName: "Trichogaster lalius", aliases: ["Colisa lalia"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile },
+  { id: "trichogaster-lalius", commonName: "Dwarf gourami", scientificName: "Trichogaster lalius", aliases: ["Colisa lalia"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: dwarfGouramiSpeciesProfile },
   { id: "trichopsis-pumila", commonName: "Sparkling gourami", scientificName: "Trichopsis pumila", aliases: ["Pygmy gourami"], group: "Gouramis", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile },
   { id: "macropodus-opercularis", commonName: "Paradise fish", scientificName: "Macropodus opercularis", aliases: ["Blue paradise fish"], group: "Betta and labyrinth fish", waterType: "freshwater", profileStatus: "partial", profile: gouramiFoodProfile },
   { id: "pelvicachromis-pulcher", commonName: "Kribensis", scientificName: "Pelvicachromis pulcher", aliases: ["Krib"], group: "Cichlids", waterType: "freshwater", profileStatus: "needs_review" },
