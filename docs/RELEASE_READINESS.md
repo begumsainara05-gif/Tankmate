@@ -222,3 +222,14 @@ Verified branch head: `416234c391470d14aa391da1eeee0bc0be0246d5`. Branding branc
 - [ ] EAS authentication, project ID and Android signing are not complete. Expo account ownership/authentication must be handled by an eligible adult parent/legal guardian; the developer should not share credentials.
 - [ ] No APK/AAB exists. The six approved app icon/splash assets are still absent, so Android export remains deferred.
 - [ ] CodeQL was queued at the time of this note. Physical device/TalkBack testing and legal/privacy approvals remain separate release gates.
+
+
+## 12 Dec 2026 — second care-data and build-setup checkpoint
+
+- [x] Added five more species-specific fish profiles (platy, swordtail, common molly, cherry barb and dwarf gourami); earlier species-specific additions remain.
+- [x] Expanded plant care details to 14 exact-source profiles and surfaced the information in the plant selection interface.
+- [x] Automated tests, TypeScript, catalog/source-integrity checks, Expo public configuration and dependency verification passed on code checkpoint `7d7cc48f21921f3623350c37ce16a4d2636ad551`; CodeQL run 48953696665 passed.
+- [x] EAS profiles are prepared and builds require committed source. Credentials and project IDs are not stored in the repository.
+- [ ] Care data is still not fully reviewed: 0/185 fish profiles verified; 121 partial, 64 awaiting review; 14/56 plant entries have species-specific care profiles. All 53 source records require commercial-reuse review and qualified husbandry validation.
+- [ ] EAS account/project linking and Android signing remain uninitialized. The developer is below Expo's current account eligibility threshold; do not use false age details, another person's login as a proxy, or shared credentials.
+- [ ] No Android artifact exists; six approved artwork files are still absent. Physical-device/TalkBack testing and owner-approved privacy/legal content remain open release gates.
