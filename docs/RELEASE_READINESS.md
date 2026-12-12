@@ -203,3 +203,10 @@ The owner has accepted original approved branding assets and authenticated Andro
 - [ ] Fish care is not complete: 185 identities, 120 partial profiles, 65 needing review, and 0 fully verified profiles. Coverage varies significantly by field.
 - [ ] Plant care is not complete: 55 freshwater entries; only 7 have explicit lighting evidence, and the available reference layer is general freshwater guidance rather than individual plant care profiles.
 - [ ] All current fish and plant sources require commercial-reuse review; qualified aquarist review and legal/source permissions remain outstanding.
+
+
+## 12 Dec 2026 — fish details screen added
+
+The livestock species picker now opens a dedicated fish detail view before selection. The screen includes species identity, care-profile review state, sourced care details, source links, explicit unknown fields, and a “Use this fish in my tank” action. The existing in-form preview also links to the full detail view. This does not change catalog verification status or fill missing care facts.
+
+Verified branch head: `416234c391470d14aa391da1eeee0bc0be0246d5`. Branding branch validation and dependency lockfile verification passed. CodeQL was still in progress when this entry was written. Production remains blocked by missing approved assets, EAS owner/signing setup, physical Android/TalkBack testing, incomplete husbandry review and legal/support approvals.
