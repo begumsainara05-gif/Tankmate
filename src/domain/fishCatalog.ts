@@ -267,7 +267,7 @@ export const fishSources: readonly FishSource[] = [
     url: "https://www.seriouslyfish.com/species/paracheirodon-simulans/",
     accessedOn: "2026-12-12",
     scope: "Species profile: adult standard length, aquarium footprint, temperature, pH, GH, habitat, shoaling, diet and specialist soft/acidic-water cautions. Third-party reuse rights remain unapproved."
-  }
+  },
 
   {
     id: "seriouslyfish-cardinal-tetra",
