@@ -123,6 +123,19 @@ for (const plant of freshwaterPlantCatalog) {
   }
 }
 
+const speciesSpecificPlantProfiles = freshwaterPlantCatalog.filter((plant) => !!plant.careProfile);
+assert.ok(speciesSpecificPlantProfiles.length >= 6, "At least six plant species need exact-source care profiles.");
+for (const plant of speciesSpecificPlantProfiles) {
+  assert.ok(plant.careProfile?.unknownFields.length > 0, `${plant.name} must disclose unresearched care fields.`);
+  const factLabels = new Set();
+  for (const fact of plant.careProfile?.facts ?? []) {
+    assert.ok(fact.label.trim() && fact.value.trim(), `${plant.name} care facts need labels and values.`);
+    assert.ok(!factLabels.has(fact.label), `${plant.name} has duplicate care fact label: ${fact.label}`);
+    factLabels.add(fact.label);
+    assert.ok(fact.sourceIds.length > 0, `${plant.name} ${fact.label} needs a source.`);
+    for (const sourceId of fact.sourceIds) assert.ok(plantSourceIds.has(sourceId), `Unknown plant care source ${sourceId} on ${plant.name}.`);
+  }
+}
 const evidenceBackedBeginnerSuggestions = filterPlantCatalog(freshwaterPlantCatalog, { beginnerFriendlyOnly: true });
 assert.ok(evidenceBackedBeginnerSuggestions.length > 0, "At least some beginner suggestions should have explicit evidence.");
 assert.ok(evidenceBackedBeginnerSuggestions.every((plant) => plant.beginnerFriendly && isPlantFieldSourceLinked(plant, "beginner difficulty")), "Beginner-only suggestions must never include plants whose beginner rating lacks explicit field evidence.");
@@ -135,4 +148,4 @@ assert.ok(sourcedPlacements > 0, "Explicit placement evidence should be counted"
 assert.ok(sourcedLighting > 0, "Explicit light/shade evidence should be counted");
 assert.ok(sourcedBeginnerDifficulty > 0, "Explicit beginner-difficulty evidence should be counted");
 console.log(`Plant evidence audit: ${freshwaterPlantCatalog.filter((plant) => isPlantFieldSourceLinked(plant, "identity")).length} identities, ${sourcedGrowthForms} growth forms, ${sourcedPlacements} placements, ${sourcedLighting} lighting facts, ${sourcedBeginnerDifficulty} beginner-difficulty facts have explicit field evidence.`);
-console.log(`Care-data quality checks passed: ${petFishCatalog.length} fish identities, ${freshwaterPlantCatalog.length} freshwater plant entries, ${fishSources.length + plantReferences.length} source records.`);
+console.log(`Care-data quality checks passed: ${petFishCatalog.length} fish identities, ${freshwaterPlantCatalog.length} freshwater plant entries (${speciesSpecificPlantProfiles.length} species-specific profiles), ${fishSources.length + plantReferences.length} source records.`);
