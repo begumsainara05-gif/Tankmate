@@ -210,3 +210,15 @@ The owner has accepted original approved branding assets and authenticated Andro
 The livestock species picker now opens a dedicated fish detail view before selection. The screen includes species identity, care-profile review state, sourced care details, source links, explicit unknown fields, and a “Use this fish in my tank” action. The existing in-form preview also links to the full detail view. This does not change catalog verification status or fill missing care facts.
 
 Verified branch head: `416234c391470d14aa391da1eeee0bc0be0246d5`. Branding branch validation and dependency lockfile verification passed. CodeQL was still in progress when this entry was written. Production remains blocked by missing approved assets, EAS owner/signing setup, physical Android/TalkBack testing, incomplete husbandry review and legal/support approvals.
+
+
+## 12 Dec 2026 — care data and Android build preparation update
+
+- [x] Four additional fish now have more species-specific, source-linked care profiles: cardinal tetra, zebra danio, harlequin rasbora and peppered cory. The latter retains an explicit taxonomy reconciliation note.
+- [x] Six plants now have structured species-level care facts with source attribution and unknown fields, and the app displays these details when selected.
+- [x] Care-data quality tests validate plant fact/source integrity; branding validation run 48953158116 and dependency verification run 48953158102 passed on `b971f011abc6dd75ed2ffa1c1c2a511556fd6825`.
+- [x] EAS build configuration now requires committed source; adult owner handoff instructions are documented in `docs/EXPO_ANDROID_OWNER_HANDOFF.md`.
+- [ ] Fish and plant data are not fully reviewed: 0/185 fish profiles are marked verified; plant care is still sparse beyond six exact-source profiles. All source reuse rights remain review-required.
+- [ ] EAS authentication, project ID and Android signing are not complete. Expo account ownership/authentication must be handled by an eligible adult parent/legal guardian; the developer should not share credentials.
+- [ ] No APK/AAB exists. The six approved app icon/splash assets are still absent, so Android export remains deferred.
+- [ ] CodeQL was queued at the time of this note. Physical device/TalkBack testing and legal/privacy approvals remain separate release gates.
