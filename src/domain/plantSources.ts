@@ -97,4 +97,77 @@ export const plantReferences: readonly PlantReference[] = [
     scope: "Species profile: stem form, fast growth, approximate height, low light/CO2, background placement, beginner suitability, pruning and propagation notes."
   },
 
+  {
+    id: "tropica-anubias-petite",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Anubias barteri 'Petite' — plant profile",
+    url: "https://tropica.com/products/anubias-barteri-petite-101h",
+    accessedOn: "2026-12-12",
+    scope: "Cultivar profile: rhizome growth, slow growth, very small mature size, low light/CO2, hardscape attachment, rhizome planting caution and beginner difficulty."
+  },
+  {
+    id: "tropica-cryptocoryne-parva",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Cryptocoryne parva — plant profile",
+    url: "https://tropica.com/products/cryptocoryne-parva-106",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: rosette form, slow growth, small mature height, medium light, low CO2, foreground use, nutrient and shade considerations; medium difficulty."
+  },
+  {
+    id: "tropica-staurogyne-repens",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Staurogyne repens — plant profile",
+    url: "https://tropica.com/products/staurogyne-repens-049g",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: stem form, medium growth, compact height, low light/CO2, foreground placement, trimming and horizontal growth response."
+  },
+  {
+    id: "tropica-eleocharis-acicularis",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Eleocharis acicularis — plant profile",
+    url: "https://tropica.com/products/eleocharis-acicularis",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: stolon growth, medium rate, carpet height, low light/CO2, foreground placement, open-space preference and trimming."
+  },
+  {
+    id: "tropica-alternanthera-reineckii-mini",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Alternanthera reineckii 'Mini' — plant profile",
+    url: "https://tropica.com/products/alternanthera-reineckii-mini",
+    accessedOn: "2026-12-12",
+    scope: "Cultivar profile: compact stem growth, medium rate, 5–10 cm height, medium light/CO2, foreground placement and trimming."
+  },
+  {
+    id: "tropica-rotala-rotundifolia",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Rotala rotundifolia — plant profile",
+    url: "https://tropica.com/products/rotala-rotundifolia-033",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: stem form, medium growth, approximate height, low light/CO2 labels, background placement, colour response to stronger light, pruning and cutting propagation."
+  },
+  {
+    id: "tropica-hygrophila-difformis",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Hygrophila difformis — plant profile",
+    url: "https://tropica.com/products/hygrophila-difformis-051-tc",
+    accessedOn: "2026-12-12",
+    scope: "Species profile: stem form, fast growth, approximate height, low light/CO2, background placement, nutrient uptake and propagation/planting guidance."
+  },
+  {
+    id: "tropica-cryptocoryne-undulata-broad-leaf",
+    commercialReuseStatus: "review_required",
+    publisher: "Tropica Aquarium Plants",
+    title: "Cryptocoryne undulata 'Broad Leaf' — plant profile",
+    url: "https://tropica.com/products/cryptocoryne-undulata-broad-leaf-110a",
+    accessedOn: "2026-12-12",
+    scope: "Named cultivar profile: rosette form, medium growth, approximate height and width, low light/CO2 labels, midground placement, hardy nature and condition-dependent appearance."
+  },
+
 ];
