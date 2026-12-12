@@ -903,7 +903,8 @@ const cherryBarbSpeciesProfile: FishCareProfile = {
 const dwarfGouramiSpeciesProfile: FishCareProfile = {
   naturalHabitat: { value: "Sluggish, heavily vegetated ponds, swamps, ditches, streams and irrigation canals in Pakistan, northern India and Bangladesh.", sourceIds: ["seriouslyfish-dwarf-gourami"] },
   adultSizeCm: { value: { max: 8.8, note: "Maximum standard length reported by the species profile; not total length." }, sourceIds: ["seriouslyfish-dwarf-gourami"] },
-  temperament: { value: "Territorial; the source rates a pair as the preferred social arrangement.", sourceIds: ["seriouslyfish-dwarf-gourami"] },
+  temperament: { value: "Territorial.", sourceIds: ["seriouslyfish-dwarf-gourami"] },
+  socialNeeds: { value: "The source rates a pair as the preferred social arrangement.", sourceIds: ["seriouslyfish-dwarf-gourami"] },
   temperatureC: { value: { min: 22, max: 27 }, sourceIds: ["seriouslyfish-dwarf-gourami"] },
   ph: { value: { min: 6, max: 7.5 }, sourceIds: ["seriouslyfish-dwarf-gourami"] },
   ghDgh: { value: { min: 2, max: 18 }, sourceIds: ["seriouslyfish-dwarf-gourami"] },
