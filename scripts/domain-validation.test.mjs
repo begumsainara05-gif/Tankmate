@@ -170,7 +170,7 @@ assert.ok(cherryBarbProfile?.foodOptions?.note?.includes("Group-level"));
 assert.ok(cherryBarbProfile?.unknownFields.length > 0);
 assert.ok(getFishById("trigonostigma-espei")?.profile?.foodOptions?.note?.includes("Group-level"));
 assert.ok(getFishById("devario-aequipinnatus")?.profile?.foodOptions?.note?.includes("Group-level"));
-assert.ok(getFishById("hemigrammus-erythrozonus")?.profile?.socialNeeds?.note?.includes("Group-level"));
+assert.ok(getFishById("hemigrammus-erythrozonus")?.profile?.socialNeeds?.note?.includes("group guidance"));
 
 const gouramiProfile = getFishById("trichopodus-microlepis")?.profile;
 assert.ok(gouramiProfile?.foodOptions?.value.prepared.includes("Quality tropical flakes"));
