@@ -77,3 +77,15 @@ These are coverage counts only. A populated field is not automatically species-s
 - [x] Settings explains local-only storage, lack of app-level encryption, manual JSON backups, and deletion limitations.
 - [x] Android OS application backup is disabled in app configuration and checked by the automated release-quality test.
 - [ ] Physical-device accessibility, privacy and backup/restore behavior still require device verification.
+
+
+## 12 Dec 2026 — expanded source-backed care profiles
+
+- Fish catalog remains 185 identities: 161 freshwater, 9 brackish, 12 marine and 3 variable-water identities. Statuses remain 0 verified, 120 partial and 65 needing review.
+- Added exact-source profile coverage for cardinal tetra, zebra danio, harlequin rasbora and peppered cory. The pepper cory source uses the updated name *Hoplisoma paleatum* while the catalog retains *Corydoras paleatus*; this taxonomic reconciliation is explicitly left open.
+- Fish field counts from the validated report: habitat 67; diet 116; food options 119; adult size 17; temperament 26; tank zone 3; temperature 93; pH 93; GH 93; KH 86; minimum tank volume 15; social needs 83; aquarium setup 91; cautions 81.
+- Plant catalog now has 56 freshwater entries: 51 source-linked identities and 5 requiring review. Six entries have species-specific structured care profiles: Anubias nana, Java fern (*Microsorum pteropus*), *Cryptocoryne wendtii* 'Green', *Bacopa caroliniana*, *Sagittaria subulata* and *Hygrophila polysperma*.
+- Plant evidence counts: identity 51; growth form 42; placement 36; beginner difficulty 21; lighting 12. The app now displays available species-specific plant facts, per-fact notes, source link and unknown fields when a profiled plant is selected.
+- Care facts preserve source units and context. The plant profile data does not invent exact PAR, fertiliser dosing or water parameter limits where sources do not provide them.
+- All 40 fish/plant source records remain `review_required`; a citation is not permission to commercially republish. The 185 fish records are not complete husbandry sheets, and no profile was promoted to `verified`.
+- Validation checkpoint: branding validation run 48953158116 and dependency lockfile verification run 48953158102 passed on `b971f011abc6dd75ed2ffa1c1c2a511556fd6825`. CodeQL was queued at this documentation checkpoint.
