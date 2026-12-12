@@ -118,3 +118,19 @@ Validated code checkpoint: `62093a60a2851694ee6fd2a01d0da018a2c791d7` on `brandi
 - Branch checkpoint: `416234c391470d14aa391da1eeee0bc0be0246d5`.
 - Latest branding validation and lockfile verification passed; CodeQL is still running at the time of this note.
 - This is a UI implementation checkpoint, not production approval: fish/plant review, six owner-approved brand assets, authenticated EAS signing, device/TalkBack testing and owner-approved legal/support information remain outstanding.
+
+
+## 12 Dec 2026 — care database and EAS owner handoff
+
+- [x] Added species-specific source-backed fish profiles for cardinal tetra, zebra danio, harlequin rasbora and peppered cory; unknown fields and review-required status remain explicit.
+- [x] Added six species-specific plant care profiles and displayed their sourced facts/limitations in the plant selection interface.
+- [x] Added automated checks for every plant care fact's source IDs, non-empty evidence, unknown fields and unique labels.
+- [x] Added EAS `cli.requireCommit: true`, retaining remote versioning, internal preview APK and production AAB profiles.
+- [x] Added `.gitignore` safeguards for keystores, credentials files, certificates and private keys; no secrets or placeholder project IDs were added.
+- [x] Added `docs/EXPO_ANDROID_OWNER_HANDOFF.md` with the adult account-owner process and safe Android preview build handoff.
+- [x] Branding validation run 48953158116 passed, including automated tests, TypeScript, catalog/source-integrity report and Expo public configuration.
+- [x] Dependency lockfile verification run 48953158102 passed, including reproducible install, tests, TypeScript and Expo configuration.
+- [ ] CodeQL run 48953158134 was queued at this checkpoint.
+- [ ] EAS owner account, EAS project ID and Android keystore remain uninitialized. Expo's current terms require an account holder to be at least 16 or the legal age of majority if higher; the adult parent/legal guardian must own the account and perform authentication/signing. Do not share credentials or create an under-age account.
+- [ ] The six owner-approved artwork files are still absent, so no Android APK/AAB was generated. EAS owner authentication alone cannot complete a build until the approved assets are supplied.
+- [ ] Care database still requires qualified aquarist review and source-rights approval. Current report: 185 fish identities (0 verified), 56 freshwater plants (6 species-specific profiles); all 40 sources require commercial-reuse review.
