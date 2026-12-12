@@ -82,7 +82,12 @@ const speciesCareExpectations = [
   ["paracheirodon-axelrodi", "seriouslyfish-cardinal-tetra"],
   ["danio-rerio", "seriouslyfish-zebra-danio"],
   ["trigonostigma-heteromorpha", "seriouslyfish-harlequin-rasbora"],
-  ["corydoras-paleatus", "seriouslyfish-pepper-cory"]
+  ["corydoras-paleatus", "seriouslyfish-pepper-cory"],
+  ["xiphophorus-maculatus", "seriouslyfish-platy"],
+  ["xiphophorus-hellerii", "seriouslyfish-swordtail"],
+  ["poecilia-sphenops", "seriouslyfish-molly"],
+  ["puntius-titteya", "seriouslyfish-cherry-barb"],
+  ["trichogaster-lalius", "seriouslyfish-dwarf-gourami"]
 ];
 for (const [id, sourceId] of speciesCareExpectations) {
   const fish = petFishCatalog.find((entry) => entry.id === id);
