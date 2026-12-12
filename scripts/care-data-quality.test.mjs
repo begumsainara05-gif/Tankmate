@@ -128,7 +128,10 @@ for (const plant of freshwaterPlantCatalog) {
 }
 
 const speciesSpecificPlantProfiles = freshwaterPlantCatalog.filter((plant) => !!plant.careProfile);
-assert.ok(speciesSpecificPlantProfiles.length >= 6, "At least six plant species need exact-source care profiles.");
+assert.ok(speciesSpecificPlantProfiles.length >= 14, "At least fourteen plant species need exact-source care profiles.");
+for (const name of ["Anubias nana", "Anubias barteri 'Petite'", "Java fern", "Cryptocoryne parva", "Cryptocoryne wendtii 'Green'", "Bacopa caroliniana", "Sagittaria subulata", "Staurogyne repens", "Eleocharis acicularis", "Alternanthera reineckii 'Mini'", "Rotala rotundifolia", "Hygrophila polysperma", "Hygrophila difformis", "Cryptocoryne undulata 'Broad Leaf'"]) {
+  assert.ok(speciesSpecificPlantProfiles.some((plant) => plant.name === name), `Expected species-specific plant care profile: ${name}`);
+}
 for (const plant of speciesSpecificPlantProfiles) {
   assert.ok(plant.careProfile?.unknownFields.length > 0, `${plant.name} must disclose unresearched care fields.`);
   const factLabels = new Set();
