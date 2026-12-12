@@ -108,3 +108,13 @@ Validated code checkpoint: `62093a60a2851694ee6fd2a01d0da018a2c791d7` on `brandi
 - Freshwater plants: 55 entries; 50 source-linked identities and 5 needing review. Explicit field evidence counts: identity 50, growth form 40, placement 32, beginner difficulty 18, lighting 7.
 - All 7 plant source records and all fish source records remain `review_required`; citations do not establish commercial reuse permission.
 - These figures are a coverage inventory, not a claim that fish or plant husbandry data is complete or independently approved.
+
+
+## 12 Dec 2026 — fish detail UX checkpoint
+
+- Added a dedicated fish species detail sheet reachable directly from each fish search result in the livestock editor, plus a “View full fish details” action from the selected-fish preview.
+- Detail view shows canonical/common identity, organism group and water type, review state, sourced care facts with source attribution, unknown/unverified fields, and an explicit action to use the selected fish in the current tank.
+- The detail view does not promote draft/partial records to verified status and does not invent missing husbandry facts.
+- Branch checkpoint: `416234c391470d14aa391da1eeee0bc0be0246d5`.
+- Latest branding validation and lockfile verification passed; CodeQL is still running at the time of this note.
+- This is a UI implementation checkpoint, not production approval: fish/plant review, six owner-approved brand assets, authenticated EAS signing, device/TalkBack testing and owner-approved legal/support information remain outstanding.
