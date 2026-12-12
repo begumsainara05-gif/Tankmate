@@ -55,7 +55,12 @@ const accessibilityChecks = [
   ["plant filter accessible label", app.includes('accessibilityLabel="Filter beginner-friendly plants"')],
   ["error announcement", app.includes('style={styles.errorText} accessibilityRole="alert"')],
   ["care notification opt-in control", app.includes("Enable care reminders") && app.includes("Disable care reminders") && app.includes("toggleCareNotifications")],
-  ["care notification permission and sync service", app.includes("enableCareNotifications") && app.includes("syncCareNotifications")]
+  ["care notification permission and sync service", app.includes("enableCareNotifications") && app.includes("syncCareNotifications")],
+  ["local-only privacy disclosure", app.includes("Your data & privacy") && app.includes("Local app storage is not encrypted by Tankmate")],
+  ["Android backup policy disclosed in app", app.includes("Android OS application backup is disabled")],
+  ["manual backup handling disclosed", app.includes("Restore replaces the four Tankmate data collections")],
+  ["plant substrate care context", app.includes("Substrate: the reference describes fine-to-medium gravel or coarse sand")],
+  ["plant water-change limitation", app.includes("not a fixed schedule. Base changes on livestock, test results, source water and tank stability")]
 ];
 for (const [name, passed] of accessibilityChecks) assert.ok(passed, `Accessibility smoke check failed: ${name}`);
 function readOpeningTags(source, componentName) {
