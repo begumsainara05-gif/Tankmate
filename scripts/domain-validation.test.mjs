@@ -164,9 +164,9 @@ for (const fact of [neonTetraProfile?.naturalHabitat, neonTetraProfile?.temperat
 }
 const cherryBarbProfile = getFishById("puntius-titteya")?.profile;
 assert.equal(getFishById("puntius-titteya")?.profileStatus, "partial");
-assert.ok(cherryBarbProfile?.foodOptions?.value.prepared.includes("Quality tropical flakes"));
-assert.ok(cherryBarbProfile?.foodOptions?.value.plantFoods?.length);
-assert.ok(cherryBarbProfile?.foodOptions?.note?.includes("Group-level"));
+assert.ok(cherryBarbProfile?.foodOptions?.value.prepared.includes("Quality dried flakes"));
+assert.ok(cherryBarbProfile?.foodOptions?.value.frozen.includes("Daphnia"));
+assert.ok(cherryBarbProfile?.foodOptions?.sourceIds.includes("seriouslyfish-cherry-barb"));
 assert.ok(cherryBarbProfile?.unknownFields.length > 0);
 assert.ok(getFishById("trigonostigma-espei")?.profile?.foodOptions?.note?.includes("Group-level"));
 assert.ok(getFishById("devario-aequipinnatus")?.profile?.foodOptions?.note?.includes("Group-level"));
