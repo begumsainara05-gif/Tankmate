@@ -1039,7 +1039,7 @@ export default function HomeScreen() {
                 </View>) : <Text style={styles.helperText}>No source references are attached to this species yet.</Text>}
               </View>
               <Text style={styles.disclaimer}>Care needs can vary with age, locality, breeding form and tank conditions. Check the cited source and assess suitability for your specific aquarium before adding livestock.</Text>
-              <PrimaryButton title="Use this fish in my tank" onPress={() => { setSelectedFishId(fishDetailFish.id); setFishSearchQuery(fishDetailFish.commonName); setFishSpecies(fishDetailFish.scientificName); setLifeName(fishDetailFish.commonName); setFishDetailId(null); }}/>
+              <PrimaryButton title="Use this fish in my tank" loading={false} onPress={() => { setSelectedFishId(fishDetailFish.id); setFishSearchQuery(fishDetailFish.commonName); setFishSpecies(fishDetailFish.scientificName); setLifeName(fishDetailFish.commonName); setFishDetailId(null); }}/>
             </ScrollView>
           </View>}
         </View>
