@@ -714,7 +714,7 @@ export default function HomeScreen() {
   ];
 
   if (loading) {
-    return <SafeAreaView style={styles.safe}><View style={styles.loading}><ActivityIndicator size="large" color={colors.forest} /><Text style={styles.muted}>Getting your tanks ready…</Text></View></SafeAreaView>;
+    return <SafeAreaView style={styles.safe}><View style={styles.loading} accessibilityRole="progressbar" accessibilityLabel="Loading your tanks"><ActivityIndicator size="large" color={colors.forest} /><Text style={styles.muted}>Getting your tanks ready…</Text></View></SafeAreaView>;
   }
 
   return (
@@ -727,9 +727,9 @@ export default function HomeScreen() {
         <View style={styles.headerMark}><Ionicons name="water" size={20} color={colors.forest} /></View>
       </View>
 
-      <View style={styles.pageIntro}>
+      <View style={styles.pageIntro} accessibilityLiveRegion="polite">
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.heading}>{tab === "Overview" ? "Your little ecosystem." : tab === "Journal" ? "The water journal." : tab === "Care" ? "Care, made mindful." : tab === "My tanks" ? "Your aquariums." : "Your Tankmate settings."}</Text>
+          <Text accessibilityRole="header" style={styles.heading}>{tab === "Overview" ? "Your little ecosystem." : tab === "Journal" ? "The water journal." : tab === "Care" ? "Care, made mindful." : tab === "My tanks" ? "Your aquariums." : "Your Tankmate settings."}</Text>
           <Text style={styles.subheading}>{tab === "Overview" ? "Small observations. Better care." : tab === "Journal" ? "A clear history of what you've measured." : tab === "Care" ? "Keep the little routines on track." : tab === "My tanks" ? "Every tank has its own story." : "Preferences, backups and local data."}</Text>
         </View>
         {activeTank && <View style={styles.activeBadge}><View style={styles.activeDot}/><Text style={styles.activeBadgeText}>LOCAL</Text></View>}
@@ -881,17 +881,17 @@ export default function HomeScreen() {
         )}
       </ScrollView>
 
-      <View style={styles.bottomNav}>
-        {tabs.map((item) => <Pressable key={item.label} onPress={() => { if (tab === item.label) contentScrollRef.current?.scrollTo({ y: 0, animated: true }); else setTab(item.label); }} style={styles.navItem} accessibilityRole="button" accessibilityLabel={`${item.title} tab`} accessibilityHint={`Show the ${item.title.toLowerCase()} screen`} accessibilityState={{selected: tab === item.label}}><View style={[styles.navIconWrap, tab === item.label && styles.navIconActive]}><Ionicons name={item.icon} size={19} color={tab === item.label ? colors.forest : colors.muted}/></View><Text style={[styles.navLabel, tab === item.label && styles.navLabelActive]}>{item.title}</Text></Pressable>)}
+      <View style={styles.bottomNav} accessibilityRole="tablist" accessibilityLabel="Main navigation">
+        {tabs.map((item) => <Pressable key={item.label} onPress={() => { if (tab === item.label) contentScrollRef.current?.scrollTo({ y: 0, animated: true }); else setTab(item.label); }} style={styles.navItem} accessibilityRole="tab" accessibilityLabel={`${item.title} tab`} accessibilityHint={tab === item.label ? `${item.title} screen, currently selected. Double tap to return to the top.` : `Show the ${item.title.toLowerCase()} screen`} accessibilityState={{selected: tab === item.label}} hitSlop={6}><View style={[styles.navIconWrap, tab === item.label && styles.navIconActive]}><Ionicons name={item.icon} size={19} color={tab === item.label ? colors.forest : colors.muted}/></View><Text style={[styles.navLabel, tab === item.label && styles.navLabelActive]}>{item.title}</Text></Pressable>)}
       </View>
 
-      <Modal visible={modal !== null} transparent animationType="slide" onRequestClose={() => setModal(null)}>
-        <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-          <Pressable style={styles.modalScrim} onPress={() => setModal(null)} accessibilityRole="button" accessibilityLabel="Dismiss form"/>
+      <Modal visible={modal !== null} transparent animationType="slide" onRequestClose={() => { if (!saving) setModal(null); }}>
+        <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === "ios" ? "padding" : "height"} keyboardVerticalOffset={0}>
+          <Pressable style={styles.modalScrim} onPress={() => { if (!saving) setModal(null); }} disabled={saving} accessibilityRole="button" accessibilityLabel="Cancel and close form" accessibilityState={{disabled:saving}}/>
           <View style={styles.modalSheet} accessibilityViewIsModal accessibilityLabel={modal === "tank" ? "Aquarium form" : modal === "test" ? "Water test form" : modal === "task" ? "Care task form" : modal === "life" ? "Inventory form" : "Backup restore form"}>
             <View style={styles.sheetHandle}/>
-            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? editingTankId ? "Edit aquarium" : "Add an aquarium" : modal === "test" ? (editingTestId ? "Edit water test" : "Record water test") : modal === "life" ? (editingLifeId ? "Edit tank inventory" : "Add life to your tank") : modal === "backup" ? "Restore a backup" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to keep your records accurate." : modal === "test" ? "Enter only the values you actually tested." : modal === "life" ? "Keep a simple record of fish or plants." : modal === "backup" ? "Paste the JSON text from a Tankmate backup export." : (editingTaskId ? "Update the reminder and its due date." : "Choose a reminder that matters to your tank.")}</Text></View><Pressable onPress={() => setModal(null)} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close form"><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
-            <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:20}} nestedScrollEnabled overScrollMode="never">
+            <View style={styles.rowBetween}><View><Text style={styles.modalTitle}>{modal === "tank" ? editingTankId ? "Edit aquarium" : "Add an aquarium" : modal === "test" ? (editingTestId ? "Edit water test" : "Record water test") : modal === "life" ? (editingLifeId ? "Edit tank inventory" : "Add life to your tank") : modal === "backup" ? "Restore a backup" : "Add a care task"}</Text><Text style={styles.modalSubtitle}>{modal === "tank" ? "A few details to keep your records accurate." : modal === "test" ? "Enter only the values you actually tested." : modal === "life" ? "Keep a simple record of fish or plants." : modal === "backup" ? "Paste the JSON text from a Tankmate backup export." : (editingTaskId ? "Update the reminder and its due date." : "Choose a reminder that matters to your tank.")}</Text></View><Pressable onPress={() => setModal(null)} disabled={saving} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close form" accessibilityState={{disabled:saving}}><Ionicons name="close" size={19} color={colors.ink}/></Pressable></View>
+            <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"} automaticallyAdjustKeyboardInsets={Platform.OS === "ios"} showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:28}} nestedScrollEnabled overScrollMode="never">
               {modal === "tank" && <>
                 <Field label="Tank name" value={tankName} onChangeText={setTankName} placeholder="e.g. Living room aquascape"/>
                 <Field label="Tank volume" value={volume} onChangeText={setVolume} placeholder="60" keyboardType="decimal-pad"/>
@@ -1032,7 +1032,7 @@ export default function HomeScreen() {
               </View>
               <Pressable onPress={() => setFishDetailId(null)} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close fish details"><Ionicons name="close" size={19} color={colors.ink}/></Pressable>
             </View>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:20}} nestedScrollEnabled>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:24}} nestedScrollEnabled keyboardShouldPersistTaps="handled" overScrollMode="never">
               <View style={styles.fishProfileCard}>
                 <Text style={styles.sectionTitle}>Care profile status</Text>
                 <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>{fishDetailFish.profileStatus === "verified" ? "Reviewed species profile." : fishDetailFish.profileStatus === "partial" ? "Partial sourced profile. Missing fields are intentionally not guessed." : "Species identity is indexed; care details are awaiting source review."}</Text></View>
@@ -1141,10 +1141,10 @@ function Field({label,value,onChangeText,placeholder,keyboardType,multiline}:{la
   return <View style={styles.fieldWrap}><Text style={styles.fieldLabel}>{label}</Text><TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.placeholder} keyboardType={keyboardType ?? "default"} multiline={multiline} accessibilityLabel={label} style={[styles.input,multiline && {height:88,textAlignVertical:"top"}]}/></View>;
 }
 function Choice({label,active,onPress}:{label:string;active:boolean;onPress:()=>void}) {
-  return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:active}} style={[styles.choice,active && styles.choiceActive]}><Text style={[styles.choiceText,active && styles.choiceTextActive]}>{label}</Text></Pressable>;
+  return <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:active}} hitSlop={4} style={[styles.choice,active && styles.choiceActive]}><Text style={[styles.choiceText,active && styles.choiceTextActive]}>{label}</Text></Pressable>;
 }
 function PrimaryButton({title,loading,onPress}:{title:string;loading:boolean;onPress:()=>void}) {
-  return <Pressable onPress={onPress} disabled={loading} accessibilityRole="button" accessibilityLabel={title} accessibilityState={{disabled:loading,busy:loading}} style={[styles.primaryButton,loading && {opacity:0.65}]}>{loading ? <ActivityIndicator color={colors.onPrimary}/> : <Text style={styles.primaryButtonText}>{title}</Text>}</Pressable>;
+  return <Pressable onPress={onPress} disabled={loading} accessibilityRole="button" accessibilityLabel={title} accessibilityHint={loading ? "Please wait for this action to finish." : undefined} accessibilityState={{disabled:loading,busy:loading}} style={[styles.primaryButton,loading && {opacity:0.65}]}>{loading ? <ActivityIndicator color={colors.onPrimary}/> : <Text style={styles.primaryButtonText}>{title}</Text>}</Pressable>;
 }
 function EmptyState({icon,title,body,action,onPress}:{icon:keyof typeof Ionicons.glyphMap;title:string;body:string;action:string;onPress:()=>void}) {
   return <View style={styles.emptyState}><View style={styles.emptyIcon} accessibilityElementsHidden><Ionicons name={icon} size={26} color={colors.forest}/></View><Text style={styles.emptyTitle}>{title}</Text><Text style={styles.emptyBody}>{body}</Text><Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={action} style={styles.primaryButton}><Text style={styles.primaryButtonText}>{action}</Text></Pressable></View>;
