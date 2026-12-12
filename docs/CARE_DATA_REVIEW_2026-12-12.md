@@ -45,3 +45,35 @@ All new third-party references remain `review_required`. Their inclusion is for 
 - Expand coverage with independently validated, field-level care data and taxonomy review.
 - Run the branch CI after this commit and resolve any failures.
 - Have an aquatic-care subject matter reviewer check the final profiles before public release.
+
+
+## Measured catalog coverage — 12 December 2026
+
+The latest validated catalog report records:
+
+| Domain | Count | Interpretation |
+|---|---:|---|
+| Fish identities | 185 | 161 freshwater, 9 brackish, 12 marine, 3 variable |
+| Fish partial profiles | 120 | Have some sourced fields; not complete profiles |
+| Fish awaiting review | 65 | Identity is indexed, care is not approved |
+| Fish fully verified profiles | 0 | No species profile currently meets the complete verification bar |
+| Fish food guides | 120 | Food guidance exists, but field-level scope may be group-level |
+| Freshwater plant entries | 55 | Discovery index, not 55 complete care profiles |
+| Plant identity evidence | 50 | Field-level identity evidence |
+| Plant growth-form evidence | 40 | Explicit growth-form support |
+| Plant placement evidence | 32 | Explicit placement support |
+| Plant beginner-difficulty evidence | 18 | Explicit beginner-difficulty support |
+| Plant lighting evidence | 7 | Explicit lighting support |
+
+Fish care field counts are: habitat 67, diet 120, adult size 16, temperament 24, tank zone 3, temperature 93, pH 93, GH 93, KH 90, minimum tank volume 12, social needs 83, aquarium setup 94, and cautions 81.
+
+These are coverage counts only. A populated field is not automatically species-specific, independently reviewed, suitable for every life stage or commercially reusable. Keep the `partial` and `needs_review` states visible, preserve unknown fields, and do not promote any profile to `verified` without a complete field-by-field review.
+
+## Application display and privacy checkpoint
+
+- [x] The fish selector presents profile status, field coverage, source links, and unknown fields.
+- [x] The plant selector presents field-specific evidence state and a general freshwater reference panel.
+- [x] The general plant panel now includes substrate and water-change context with explicit non-universal caveats.
+- [x] Settings explains local-only storage, lack of app-level encryption, manual JSON backups, and deletion limitations.
+- [x] Android OS application backup is disabled in app configuration and checked by the automated release-quality test.
+- [ ] Physical-device accessibility, privacy and backup/restore behavior still require device verification.
