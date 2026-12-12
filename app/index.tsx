@@ -134,6 +134,7 @@ export default function HomeScreen() {
   const [fishSpecies, setFishSpecies] = useState("");
   const [fishSearchQuery, setFishSearchQuery] = useState("");
   const [selectedFishId, setSelectedFishId] = useState<string | null>(null);
+  const [fishDetailId, setFishDetailId] = useState<string | null>(null);
   const [fishFood, setFishFood] = useState("");
   const [fishHabitat, setFishHabitat] = useState("");
   const [fishFeedingFrequency, setFishFeedingFrequency] = useState("");
@@ -156,6 +157,7 @@ export default function HomeScreen() {
     [tanks, activeTankId]
   );
   const selectedFish = useMemo(() => selectedFishId ? getFishById(selectedFishId) : undefined, [selectedFishId]);
+  const fishDetailFish = useMemo(() => fishDetailId ? getFishById(fishDetailId) : undefined, [fishDetailId]);
   const fishSearchResults = useMemo(() => filterFishForCurrentTankType(searchFishCatalog(fishSearchQuery), activeTank?.type ?? tankType).slice(0, 8), [fishSearchQuery, activeTank?.type, tankType]);
 
   const refresh = useCallback(async (preferredTankId?: string) => {
@@ -959,7 +961,7 @@ export default function HomeScreen() {
                   <Text style={styles.fieldLabel}>Find a fish species</Text>
                    <Text style={styles.helperText}>{petFishCatalog.length} / {FISH_CATALOG_TARGET.toLocaleString()} species indexed · {fishCatalogStats.withFoodGuidance} food guides sourced. Identity and feeding coverage are tracked separately.</Text>
                   <Field label="Search common or scientific name" value={fishSearchQuery} onChangeText={(value) => { setFishSearchQuery(value); setSelectedFishId(null); }} placeholder="e.g. Betta, guppy, Paracheirodon innesi"/>
-                  {!selectedFish && fishSearchQuery.trim().length > 0 && <View style={styles.fishResults}>{fishSearchResults.map((fish) => <Pressable key={fish.id} onPress={() => { setSelectedFishId(fish.id); setFishSearchQuery(fish.commonName); setFishSpecies(fish.scientificName); setLifeName(fish.commonName); }} style={styles.fishResult} accessibilityRole="button" accessibilityLabel={"Select " + fish.commonName}><View style={{flex:1}}><Text style={styles.fishResultName}>{fish.commonName}</Text><Text style={styles.fishResultMeta}>{fish.scientificName} · {fish.group} · {fish.waterType} · {fish.profile?.foodOptions ? "Food guide available" : fish.profile ? "Partial care profile" : "Needs review"}</Text></View><Ionicons name="chevron-forward" size={16} color={colors.muted}/></Pressable>)}
+                  {!selectedFish && fishSearchQuery.trim().length > 0 && <View style={styles.fishResults}>{fishSearchResults.map((fish) => <Pressable key={fish.id} onPress={() => setFishDetailId(fish.id)} style={styles.fishResult} accessibilityRole="button" accessibilityLabel={"Select " + fish.commonName}><View style={{flex:1}}><Text style={styles.fishResultName}>{fish.commonName}</Text><Text style={styles.fishResultMeta}>{fish.scientificName} · {fish.group} · {fish.waterType} · {fish.profile?.foodOptions ? "Food guide available" : fish.profile ? "Partial care profile" : "Needs review"}</Text></View><Ionicons name="chevron-forward" size={16} color={colors.muted}/></Pressable>)}
                     {fishSearchResults.length === 0 && <Text style={styles.helperText}>No catalog match yet. You can still save a manual livestock entry below.</Text>}
                   </View>}
                   {selectedFish && <View style={styles.fishProfileCard}>
@@ -969,6 +971,7 @@ export default function HomeScreen() {
                     {fishProfileSummary(selectedFish, unitSystem).map((line) => <Text key={line} style={styles.fishProfileText}>{line}</Text>)}
                     {fishProfileSources(selectedFish).map((source) => <View key={source.id} style={{marginTop:7}}><Pressable onPress={() => { void Linking.openURL(source.url).catch(() => Alert.alert("Could not open source", "Check your connection and try again.")); }} accessibilityRole="link" accessibilityLabel={"Open source: " + source.publisher + " — " + source.title} style={{flexDirection:"row",alignItems:"center",gap:5}}><Ionicons name="open-outline" size={13} color={colors.forest}/><Text style={[styles.fishSourceText,{color:colors.forest,fontWeight:"700",flex:1}]}>Source: {source.publisher} — {source.title}</Text></Pressable><Text style={styles.fishSourceText}>{source.scope} · Accessed {source.accessedOn}</Text></View>)}
                     {!!selectedFish.profile?.unknownFields.length && <Text style={styles.fishSourceText}>Not yet verified: {selectedFish.profile.unknownFields.join(", ")}.</Text>}
+                    <Pressable onPress={() => setFishDetailId(selectedFish.id)} style={[styles.secondarySmall,{alignSelf:"flex-start",marginTop:4}]} accessibilityRole="button" accessibilityLabel={"View full details for " + selectedFish.commonName}><Text style={styles.secondarySmallText}>View full fish details</Text><Ionicons name="chevron-forward" size={14} color={colors.forest}/></Pressable>
                   </View>}
                   <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>The shared species profile is read-only. Your own observations below stay separate and never overwrite catalog facts. If a fish is not listed, add it manually.</Text></View>
                   <Field label="Manual species name (optional)" value={fishSpecies} onChangeText={(value) => { setFishSpecies(value); setSelectedFishId(null); }} placeholder="Scientific or exact species name"/>
@@ -1003,6 +1006,43 @@ export default function HomeScreen() {
             </ScrollView>
           </View>
         </KeyboardAvoidingView>
+      </Modal>
+
+      <Modal visible={!!fishDetailFish} transparent animationType="slide" onRequestClose={() => setFishDetailId(null)}>
+        <View style={styles.modalBackdrop}>
+          <Pressable style={styles.modalScrim} onPress={() => setFishDetailId(null)} accessibilityRole="button" accessibilityLabel="Close fish details"/>
+          {fishDetailFish && <View style={styles.modalSheet} accessibilityViewIsModal accessibilityLabel={fishDetailFish.commonName + " fish details"}>
+            <View style={styles.sheetHandle}/>
+            <View style={styles.rowBetween}>
+              <View style={{flex:1,paddingRight:10}}>
+                <Text style={styles.modalTitle}>{fishDetailFish.commonName}</Text>
+                <Text style={styles.modalSubtitle}>{fishDetailFish.scientificName} · {fishDetailFish.group} · {fishDetailFish.waterType}</Text>
+              </View>
+              <Pressable onPress={() => setFishDetailId(null)} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close fish details"><Ionicons name="close" size={19} color={colors.ink}/></Pressable>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom:20}} nestedScrollEnabled>
+              <View style={styles.fishProfileCard}>
+                <Text style={styles.sectionTitle}>Care profile status</Text>
+                <View style={styles.formInfo}><Ionicons name="information-circle-outline" size={17} color={colors.forest}/><Text style={styles.formInfoText}>{fishDetailFish.profileStatus === "verified" ? "Reviewed species profile." : fishDetailFish.profileStatus === "partial" ? "Partial sourced profile. Missing fields are intentionally not guessed." : "Species identity is indexed; care details are awaiting source review."}</Text></View>
+                <Text style={styles.fishSourceText}>{fishProfileCoverageLabel(fishDetailFish)}</Text>
+              </View>
+              <View style={styles.chartCard}>
+                <Text style={styles.sectionTitle}>Species care information</Text>
+                {fishProfileSummary(fishDetailFish, unitSystem).length > 0 ? fishProfileSummary(fishDetailFish, unitSystem).map((line, index) => <Text key={index} style={styles.fishProfileText}>{line}</Text>) : <Text style={styles.helperText}>No source-linked care facts are available yet. Tankmate will not fill missing details with guesses.</Text>}
+                {!!fishDetailFish.profile?.unknownFields.length && <View style={styles.trustNote}><Ionicons name="alert-circle-outline" size={17} color={colors.gold}/><Text style={styles.trustText}>Not yet verified: {fishDetailFish.profile.unknownFields.join(", ")}.</Text></View>}
+              </View>
+              <View style={styles.chartCard}>
+                <Text style={styles.sectionTitle}>Sources & references</Text>
+                {fishProfileSources(fishDetailFish).length > 0 ? fishProfileSources(fishDetailFish).map((source) => <View key={source.id} style={{marginTop:9}}>
+                  <Pressable onPress={() => { void Linking.openURL(source.url).catch(() => Alert.alert("Could not open source", "Check your connection and try again.")); }} accessibilityRole="link" accessibilityLabel={"Open source: " + source.publisher + " — " + source.title} style={{flexDirection:"row",alignItems:"center",gap:6}}><Ionicons name="open-outline" size={14} color={colors.forest}/><Text style={[styles.fishSourceText,{color:colors.forest,fontWeight:"700",flex:1}]}>{source.publisher} — {source.title}</Text></Pressable>
+                  <Text style={styles.fishSourceText}>{source.scope} · Accessed {source.accessedOn}</Text>
+                </View>) : <Text style={styles.helperText}>No source references are attached to this species yet.</Text>}
+              </View>
+              <Text style={styles.disclaimer}>Care needs can vary with age, locality, breeding form and tank conditions. Check the cited source and assess suitability for your specific aquarium before adding livestock.</Text>
+              <PrimaryButton title="Use this fish in my tank" onPress={() => { setSelectedFishId(fishDetailFish.id); setFishSearchQuery(fishDetailFish.commonName); setFishSpecies(fishDetailFish.scientificName); setLifeName(fishDetailFish.commonName); setFishDetailId(null); }}/>
+            </ScrollView>
+          </View>}
+        </View>
       </Modal>
     </SafeAreaView>
   );
