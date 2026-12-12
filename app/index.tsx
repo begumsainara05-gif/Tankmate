@@ -664,7 +664,8 @@ export default function HomeScreen() {
   const visibleInventory = useMemo(() => inventory.filter((entry) => inventoryFilter === "all" || entry.kind === inventoryFilter), [inventory, inventoryFilter]);
   const activePlantWaterType = activeTank?.type === "brackish" ? "brackish" : activeTank?.type === "marine" ? "marine" : "freshwater";
   const visiblePlantSuggestions = useMemo(() => filterPlantCatalog(freshwaterPlantCatalog, { group: plantGroupFilter, placement: plantPlacementFilter, beginnerFriendlyOnly: beginnerPlantsOnly, waterType: activePlantWaterType }), [plantGroupFilter, plantPlacementFilter, beginnerPlantsOnly, activePlantWaterType]);
-  const selectedPlantSourceIds = freshwaterPlantCatalog.find((plant) => plant.name === lifeName)?.sourceIds ?? [];
+  const selectedPlant = freshwaterPlantCatalog.find((plant) => plant.name === lifeName);
+  const selectedPlantSourceIds = selectedPlant?.sourceIds ?? [];
   const visiblePlantReference = plantReferences.find((source) => selectedPlantSourceIds.includes(source.id));
    const generalPlantCareSource = plantReferences.find((source) => source.id === "aqueon-aquatic-plant-basics");
   const metricOptions: { key: MetricKey; label: string; unit: string }[] = [
@@ -936,6 +937,17 @@ export default function HomeScreen() {
                     <View style={styles.metricPicker}>{visiblePlantSuggestions.map((plant) => <Choice key={plant.name} label={plant.name + (isPlantFieldSourceLinked(plant, "lighting") ? " · Lighting sourced" : " · Lighting not sourced") + (plant.sourceIds.length ? " · Identity linked" : " · Needs review")} active={lifeName === plant.name} onPress={() => { setLifeName(plant.name); setPlantGroup(isPlantFieldSourceLinked(plant, "growth form") ? plant.group : ""); setPlantPlacement(isPlantFieldSourceLinked(plant, "placement") ? plant.placement : ""); setPlantLightLevel(isPlantFieldSourceLinked(plant, "lighting") ? plant.lightLevel : ""); }}/>)}</View>
                   </ScrollView>
                   {visiblePlantReference && <Pressable onPress={() => { void Linking.openURL(visiblePlantReference.url).catch(() => Alert.alert("Could not open plant reference", "Check your connection and try again.")); }} accessibilityRole="link" accessibilityLabel={`Open plant reference: ${visiblePlantReference.publisher} — ${visiblePlantReference.title}`} style={{marginTop:8}}><Text style={styles.textLink}>Open plant reference: {visiblePlantReference.publisher} — {visiblePlantReference.title}</Text></Pressable>}
+                  {lifeName.trim().length > 0 && lifeKind === "plant" && <View style={{marginTop:10,padding:12,borderRadius:14,backgroundColor:colors.surface}}>
+                    <Text style={styles.fieldLabel}>Species-specific plant care</Text>
+                    {selectedPlant?.careProfile ? <>
+                      {selectedPlant.careProfile.facts.map((fact) => <View key={fact.label} style={{marginTop:7}}>
+                        <Text style={styles.helperText}><Text style={{fontWeight:"700",color:colors.ink}}>{fact.label}: </Text>{fact.value}</Text>
+                        {!!fact.note && <Text style={styles.fishSourceText}>{fact.note}</Text>}
+                      </View>)}
+                      {!!selectedPlant.careProfile.unknownFields.length && <Text style={[styles.helperText,{marginTop:9}]}>Not yet established: {selectedPlant.careProfile.unknownFields.join(", ")}.</Text>}
+                      {visiblePlantReference && <Pressable onPress={() => { void Linking.openURL(visiblePlantReference.url).catch(() => Alert.alert("Could not open plant reference", "Check your connection and try again.")); }} accessibilityRole="link" accessibilityLabel={"Open species care source: " + visiblePlantReference.publisher + " — " + visiblePlantReference.title} style={{marginTop:8}}><Text style={styles.textLink}>Species source: {visiblePlantReference.publisher} — {visiblePlantReference.title}</Text></Pressable>}
+                    </> : <Text style={styles.helperText}>A species-specific care profile has not been source-reviewed yet. Tankmate will not guess its lighting, CO₂, growth or planting requirements.</Text>}
+                  </View>}
                   {beginnerPlantsOnly && visiblePlantSuggestions.length === 0 && <Text style={styles.helperText}>No beginner-friendly suggestions in this growth group yet. Choose another group or show all plants.</Text>}
                   <Text style={styles.helperText}>{activePlantWaterType !== "freshwater" ? "No sourced plant suggestions are available for this water type yet. Do not use freshwater plant guidance in brackish or marine systems." : "Plant source links may support identity or growth form only. Lighting, placement and beginner suitability are shown as sourced only when their individual field has explicit evidence; otherwise verify them before relying on the suggestion."}</Text>
 
