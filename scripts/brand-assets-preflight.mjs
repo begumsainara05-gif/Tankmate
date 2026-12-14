@@ -30,7 +30,17 @@ for (const item of expected) {
     console.error(`WRONG DIMENSIONS: ${item.path} is ${width}x${height}; expected ${item.width}x${item.height}`);
     failed = true;
   }
-  if (item.alpha && colorType !== 4 && colorType !== 6) {
+  let hasPaletteTransparency = false;
+  let offset = 8;
+  while (offset + 12 <= png.length) {
+    const chunkLength = png.readUInt32BE(offset);
+    const chunkType = png.toString("ascii", offset + 4, offset + 8);
+    if (chunkType === "tRNS") hasPaletteTransparency = true;
+    if (chunkType === "IEND") break;
+    offset += 12 + chunkLength;
+  }
+  const hasAlpha = colorType === 4 || colorType === 6 || (colorType === 3 && hasPaletteTransparency);
+  if (item.alpha && !hasAlpha) {
     console.error(`ALPHA CHANNEL REQUIRED: ${item.path}`);
     failed = true;
   }
