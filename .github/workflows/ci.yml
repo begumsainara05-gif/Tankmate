@@ -24,6 +24,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Apply non-breaking npm security fixes to the lockfile
+        run: npm audit fix --package-lock-only --ignore-scripts --no-fund
       - run: npm ci --no-fund
       - name: Dependency vulnerability report
         id: audit
@@ -47,6 +49,13 @@ jobs:
             }
           '
           echo "npm audit exit code: $audit_exit"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tankmate-updated-lockfile
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
