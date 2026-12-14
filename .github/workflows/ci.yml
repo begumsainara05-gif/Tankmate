@@ -51,14 +51,14 @@ jobs:
             }
           '
           echo "npm audit exit code: $audit_exit"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: tankmate-updated-lockfile
           path: package-lock.json
           if-no-files-found: error
           retention-days: 30
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: tankmate-npm-audit
@@ -71,7 +71,7 @@ jobs:
       - run: npx expo-doctor
       - run: npx expo export --platform android
       - name: Upload Android JavaScript export
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tankmate-android-export
           path: dist/
