@@ -190,3 +190,14 @@ The owner has accepted original approved branding assets and authenticated Andro
 - [ ] The exact post-lockfile commit still requires a fresh CI result before release-candidate designation.
 - [ ] Approved artwork, EAS owner credentials/signing, physical-device verification, owner-approved privacy/legal content, and commercially permitted/reviewed aquarium-care data remain incomplete.
 - [ ] GBIF may support licensed taxonomy/provenance data, and Wikimedia Commons may support individually licensed imagery; neither source is a substitute for independently evidenced aquarium husbandry facts. See `docs/DATA_SOURCE_RIGHTS_REVIEW.md`.
+
+
+## Verified engineering checkpoint — 14 December 2026
+
+- [x] The two image files actually referenced by the current `app.json` are present: `assets/icons/icon.png` and `assets/icons/adaptive-foreground.png`.
+- [x] Brand preflight now validates the real PNG requirements, including palette-based PNG transparency (`tRNS`), rather than incorrectly rejecting indexed PNGs with transparency.
+- [x] The current splash configuration uses background colors only. Four optional splash illustrations are not referenced by `app.json` and are not required for the current Android export.
+- [x] Metro and its companion packages are locked to `0.83.8`. This Metro patch release removes the vulnerable `image-size` dependency by using vendored parsers; the lockfile contains no `image-size` package. See https://github.com/react/metro/releases/tag/v0.83.8.
+- [x] GitHub Actions run `49349380712` passed the full automated test suite, TypeScript, brand preflight, Expo Doctor (18/18), and Android JavaScript export. CodeQL run `49349380646` passed.
+- [ ] The exact lockfile still has 18 moderate npm audit findings and no high/critical findings. The audit report is retained as a CI artifact. Most recommended fixes require major Expo/React Native changes; do not force those upgrades. Review each advisory and reachable path before deciding whether a compatible patch or documented risk acceptance is appropriate.
+- [ ] The Android JavaScript export is not a signed APK/AAB. EAS owner-account verification, managed signing, a signed production AAB, physical-device QA, privacy/legal approval, data-source commercial rights and owner release approval remain outstanding.

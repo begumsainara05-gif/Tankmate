@@ -2,12 +2,19 @@
 
 This guide is for preparing a reviewed Tankmate Android build. It does not authorize a public release.
 
-## 1. Approved brand artwork
+## 1. Required Android icon artwork
 
-The current `app.json` references these six PNG files. They are not currently present in the repository:
+The current `app.json` references two required PNG files. Both are present in the repository and validated by CI:
 
-- `assets/icons/icon.png` — 1024 × 1024 px square PNG; complete launcher icon artwork, without pre-rounded corners.
-- `assets/icons/adaptive-foreground.png` — 1024 × 1024 px transparent PNG; foreground mark only, centered with generous clear space so Android's adaptive-icon mask does not crop it.
+- `assets/icons/icon.png` — 1024 × 1024 px square launcher icon.
+- `assets/icons/adaptive-foreground.png` — 1024 × 1024 px transparent adaptive foreground.
+
+The current splash configuration uses solid background colors and does not reference splash PNG files. The optional four light/dark splash illustrations described below are not required for the current Android export. Do not change `app.json` to reference them until they are supplied and validated.
+
+## 1A. Optional splash artwork
+
+The optional splash artwork paths below are not referenced by the current `app.json` and are not build blockers:
+
 - `assets/splash/splash.png` — 1024 × 1024 px transparent PNG for the light splash configuration.
 - `assets/splash/splash-dark.png` — 1024 × 1024 px transparent PNG for the dark splash configuration.
 - `assets/splash/splash-mark.png` — 1024 × 1024 px transparent PNG containing the light-mode splash mark.
@@ -23,7 +30,7 @@ Brand direction already approved for Tankmate:
 
 Artwork must be original or supplied with clear rights for app/commercial use. Do not use copied aquarium-brand logos, stock artwork without an appropriate licence, or temporary placeholders. Keep the icon legible at small sizes. The app configuration already supplies the splash background colors, so transparent logo artwork is appropriate.
 
-After adding the six files, run:
+After any optional artwork/configuration change, run:
 
 ```bash
 npm ci
@@ -85,8 +92,9 @@ This creates a store-uploadable build artifact; it does not publish the app. Sto
 
 ## Current status
 
-- [ ] Six approved original PNG assets supplied and committed.
-- [ ] Brand asset preflight, Expo Doctor and Android export pass.
+- [x] The two PNG assets referenced by the current app config are committed.
+- [ ] Optional light/dark splash illustrations supplied (not required by the current config).
+- [ ] Brand asset preflight, Expo Doctor and Android export pass on the latest commit.
 - [ ] EAS project linked to the correct owner account.
 - [ ] Android keystore generated and securely retained by EAS.
 - [ ] Preview APK built and installed.
