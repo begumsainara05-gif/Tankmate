@@ -1,12 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 
+// Validate only assets actually referenced by app.json. Splash artwork is
+// intentionally not configured; Expo renders the approved solid backgrounds.
 const expected = [
   { path: "assets/icons/icon.png", width: 1024, height: 1024 },
   { path: "assets/icons/adaptive-foreground.png", width: 1024, height: 1024, alpha: true },
-  { path: "assets/splash/splash.png", width: 1284, height: 2778 },
-  { path: "assets/splash/splash-dark.png", width: 1284, height: 2778 },
-  { path: "assets/splash/splash-mark.png", width: 1024, height: 1024, alpha: true },
-  { path: "assets/splash/splash-mark-dark.png", width: 1024, height: 1024, alpha: true },
 ];
 
 let failed = false;
@@ -36,11 +34,11 @@ for (const item of expected) {
     console.error(`ALPHA CHANNEL REQUIRED: ${item.path}`);
     failed = true;
   }
-  console.log(`OK: ${item.path} (${width}x${height}, PNG color type ${colorType})`);
+  if (!failed) console.log(`OK: ${item.path} (${width}x${height}, PNG color type ${colorType})`);
 }
 
 if (failed) {
-  console.error("Tankmate brand asset preflight failed. Restore the approved brand asset pack; do not substitute unapproved artwork.");
+  console.error("Tankmate referenced brand asset preflight failed.");
   process.exit(1);
 }
-console.log("Tankmate brand asset preflight passed.");
+console.log("Tankmate referenced brand asset preflight passed.");
