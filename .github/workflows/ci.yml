@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   typecheck:
@@ -24,9 +24,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Resolve the Metro parser security patch
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - run: npm ci --no-fund
+      - name: Verify the committed Metro security patch
+        run: |
+          node -e "if (require('./node_modules/metro/package.json').version !== '0.83.8') process.exit(1)"
+          npm ls metro metro-config metro-resolver metro-transform-worker
       - name: Dependency vulnerability report
         id: audit
         shell: bash
@@ -75,19 +77,3 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 14
-      - name: Commit the lockfile tested by this release PR
-        if: github.event_name == 'pull_request' && github.head_ref == 'release/accurate-android-gates' && github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          if git diff --quiet -- package-lock.json; then
-            echo 'Lockfile already matches the tested dependency graph.'
-            exit 0
-          fi
-          cp package-lock.json /tmp/tankmate-tested-package-lock.json
-          git fetch origin "${GITHUB_HEAD_REF}"
-          git checkout -B "${GITHUB_HEAD_REF}" FETCH_HEAD
-          cp /tmp/tankmate-tested-package-lock.json package-lock.json
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add package-lock.json
-          git commit -m 'chore: lock verified Metro security patch'
-          git push origin "HEAD:${GITHUB_HEAD_REF}"
