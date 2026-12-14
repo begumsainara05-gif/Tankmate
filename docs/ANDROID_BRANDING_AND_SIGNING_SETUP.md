@@ -15,8 +15,6 @@ The current splash configuration uses solid background colors and does not refer
 
 The optional splash artwork paths below are not referenced by the current `app.json` and are not build blockers:
 
-- `assets/icons/icon.png` — 1024 × 1024 px square PNG; complete launcher icon artwork, without pre-rounded corners.
-- `assets/icons/adaptive-foreground.png` — 1024 × 1024 px transparent PNG; foreground mark only, centered with generous clear space so Android's adaptive-icon mask does not crop it.
 - `assets/splash/splash.png` — 1024 × 1024 px transparent PNG for the light splash configuration.
 - `assets/splash/splash-dark.png` — 1024 × 1024 px transparent PNG for the dark splash configuration.
 - `assets/splash/splash-mark.png` — 1024 × 1024 px transparent PNG containing the light-mode splash mark.
