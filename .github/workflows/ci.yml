@@ -24,8 +24,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Apply non-breaking npm security fixes to the lockfile
-        run: npm audit fix --package-lock-only --ignore-scripts --no-fund
+      - name: Resolve the reviewed Metro image parser patch
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - run: npm ci --no-fund
       - name: Dependency vulnerability report
         id: audit
