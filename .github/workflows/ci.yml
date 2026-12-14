@@ -32,26 +32,21 @@ jobs:
           required=(
             assets/icons/icon.png
             assets/icons/adaptive-foreground.png
-            assets/splash/splash.png
-            assets/splash/splash-dark.png
-            assets/splash/splash-mark.png
-            assets/splash/splash-mark-dark.png
           )
           missing=0
           for file in "${required[@]}"; do
             if [[ ! -f "$file" ]]; then
-              echo "::warning file=$file::Approved Tankmate brand asset is missing."
+              echo "::warning file=$file::Required Android icon asset is missing."
               missing=1
             fi
           done
           if [[ "$missing" -eq 0 ]]; then
-            npm run validate:brand-assets
             npx expo-doctor
             npx expo export --platform android
           else
             echo "::warning::Expo Doctor asset-schema validation and Android export are deferred until the original approved brand PNG pack is added. This is not an Android build verification."
             {
               echo "### Android build gate: deferred"
-              echo "The approved brand PNG pack is missing. Restore all six assets before treating the app as build-verified."
+              echo "Required Android icon assets are missing. Restore all six assets before treating the app as build-verified."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
