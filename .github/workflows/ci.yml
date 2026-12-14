@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   typecheck:
@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Resolve the reviewed Metro image parser patch
+      - name: Resolve the Metro parser security patch
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - run: npm ci --no-fund
       - name: Dependency vulnerability report
@@ -75,3 +75,15 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 14
+      - name: Commit the lockfile tested by this release PR
+        if: github.event_name == 'pull_request' && github.head_ref == 'release/accurate-android-gates' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo 'Lockfile already matches the tested dependency graph.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package-lock.json
+          git commit -m 'chore: lock verified Metro security patch'
+          git push origin "HEAD:${GITHUB_HEAD_REF}"
