@@ -17,36 +17,52 @@ permissions:
 jobs:
   typecheck:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci --no-audit --no-fund
-      - run: npm test
-      - run: npm run typecheck
-      - name: Verify Expo config and Android export when approved brand assets exist
+          cache: npm
+      - run: npm ci --no-fund
+      - name: Dependency vulnerability report
+        id: audit
         shell: bash
         run: |
-          required=(
-            assets/icons/icon.png
-            assets/icons/adaptive-foreground.png
-          )
-          missing=0
-          for file in "${required[@]}"; do
-            if [[ ! -f "$file" ]]; then
-              echo "::warning file=$file::Required Android icon asset is missing."
-              missing=1
-            fi
-          done
-          if [[ "$missing" -eq 0 ]]; then
-            npx expo-doctor
-            npx expo export --platform android
-          else
-            echo "::warning::Expo Doctor asset-schema validation and Android export are deferred until the original approved brand PNG pack is added. This is not an Android build verification."
-            {
-              echo "### Android build gate: deferred"
-              echo "Required Android icon assets are missing. Restore all six assets before treating the app as build-verified."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
+          set +e
+          npm audit --json > npm-audit.json
+          audit_exit=$?
+          set -e
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync("npm-audit.json", "utf8"));
+            const counts = report.metadata?.vulnerabilities ?? {};
+            console.log("npm audit severity totals:", JSON.stringify(counts));
+            for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+              console.log(`${item.severity}: ${name} (direct=${item.isDirect}, fix=${JSON.stringify(item.fixAvailable)})`);
+            }
+            if ((counts.high ?? 0) > 0 || (counts.critical ?? 0) > 0) process.exit(1);
+            if ((counts.moderate ?? 0) > 0) {
+              console.log("::warning::Moderate dependency advisories remain. This job reports them; production release is blocked until the release audit is clean or each finding has a documented, approved risk decision.");
+            }
+          '
+          echo "npm audit exit code: $audit_exit"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tankmate-npm-audit
+          path: npm-audit.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run validate:brand-assets
+      - run: npx expo-doctor
+      - run: npx expo export --platform android
+      - name: Upload Android JavaScript export
+        uses: actions/upload-artifact@v4
+        with:
+          name: tankmate-android-export
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
