@@ -16,6 +16,9 @@ permissions:
 
 jobs:
   typecheck:
+    # The SDK migration workflow owns validation for this isolated migration branch.
+    # Avoid racing its lockfile regeneration with npm ci against the pre-migration lockfile.
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'security/expo-sdk58-dependency-migration')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -64,6 +67,32 @@ jobs:
           name: tankmate-npm-audit
           path: npm-audit.json
           if-no-files-found: ignore
+          retention-days: 30
+      - name: Audit production dependencies separately
+        id: production_audit
+        shell: bash
+        run: |
+          set +e
+          npm audit --omit=dev --json > npm-audit-production.json
+          audit_exit=$?
+          set -e
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync("npm-audit-production.json", "utf8"));
+            const counts = report.metadata?.vulnerabilities ?? {};
+            console.log("Production dependency audit totals:", JSON.stringify(counts));
+            for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+              console.log(`${item.severity}: ${name} (direct=${item.isDirect}, fix=${JSON.stringify(item.fixAvailable)})`);
+            }
+            if ((counts.high ?? 0) > 0 || (counts.critical ?? 0) > 0) process.exit(1);
+          '
+          echo "production npm audit exit code: $audit_exit"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tankmate-production-npm-audit
+          path: npm-audit-production.json
+          if-no-files-found: error
           retention-days: 30
       - run: npm test
       - run: npm run typecheck
