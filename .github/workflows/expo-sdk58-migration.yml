@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - security/expo-sdk58-dependency-migration
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
