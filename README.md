@@ -26,7 +26,7 @@ Required launcher artwork is in `assets/icons/`: `icon.png` and `adaptive-foregr
 Tank profiles; water parameter journal and trends; care tasks; livestock and plant inventory; validated JSON backup export/restore; explicit local-data deletion.
 
 ## Technology
-React Native, Expo SDK 54, TypeScript, Expo Router and AsyncStorage. GitHub Actions runs automated tests, TypeScript, Expo configuration checks and catalog integrity reporting. CI validates the two icon assets referenced by `app.json`, runs Expo Doctor, and performs an Android JavaScript export. This export is not a signed APK/AAB or physical-device test.
+React Native, Expo SDK 58, TypeScript, Expo Router and AsyncStorage. GitHub Actions runs automated tests, TypeScript, Expo configuration checks and catalog integrity reporting. The SDK migration workflow also validates the two icon assets referenced by `app.json`, runs Expo Doctor, performs an Android JavaScript export, and audits complete and production dependency trees. A JavaScript export is not a signed APK/AAB or physical-device test.
 
 ## Run locally
 Requires Node.js 22 and npm.
