@@ -16,6 +16,9 @@ permissions:
 
 jobs:
   typecheck:
+    # The SDK migration workflow owns validation for this isolated migration branch.
+    # Avoid racing its lockfile regeneration with npm ci against the pre-migration lockfile.
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'security/expo-sdk58-dependency-migration')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
