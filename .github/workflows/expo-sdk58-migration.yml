@@ -1,0 +1,76 @@
+name: Expo SDK 58 dependency migration
+
+on:
+  push:
+    branches:
+      - security/expo-sdk58-dependency-migration
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tankmate-sdk58-migration
+  cancel-in-progress: true
+
+jobs:
+  migrate-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Resolve dependencies for the selected Expo SDK
+        run: |
+          npm install --no-audit --no-fund --ignore-scripts
+          npx expo install --fix
+          npm install --no-audit --no-fund --ignore-scripts
+      - name: Verify clean lockfile installation
+        run: npm ci --no-audit --no-fund
+      - name: Record resolved framework versions
+        run: npm ls expo react react-native expo-router --depth=0
+      - name: Run Expo compatibility checks
+        run: npx expo-doctor
+      - name: Run full test suite
+        run: npm test
+      - name: Run TypeScript checks
+        run: npm run typecheck
+      - name: Validate brand assets
+        run: npm run validate:brand-assets
+      - name: Export Android bundle
+        run: npx expo export --platform android
+      - name: Capture complete dependency audit
+        shell: bash
+        run: npm audit --json > npm-audit.json || true
+      - name: Capture production dependency audit
+        shell: bash
+        run: npm audit --omit=dev --json > npm-audit-production.json || true
+      - name: Summarize audit results
+        run: |
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            for (const [label, file] of [["all", "npm-audit.json"], ["production", "npm-audit-production.json"]]) {
+              const report = JSON.parse(fs.readFileSync(file, "utf8"));
+              const counts = report.metadata?.vulnerabilities ?? {};
+              console.log(label + " audit:", JSON.stringify(counts));
+              for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+                console.log(label + " " + item.severity + ": " + name + " direct=" + item.isDirect + " fix=" + JSON.stringify(item.fixAvailable));
+              }
+              if ((counts.high ?? 0) > 0 || (counts.critical ?? 0) > 0) process.exitCode = 1;
+            }
+          '
+      - name: Upload resolved migration files and audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tankmate-sdk58-migration-results
+          path: |
+            package.json
+            package-lock.json
+            npm-audit.json
+            npm-audit-production.json
+            dist/
+          if-no-files-found: error
+          retention-days: 30
