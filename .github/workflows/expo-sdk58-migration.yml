@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: tankmate-sdk58-migration
+  group: tankmate-sdk58-migration-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
