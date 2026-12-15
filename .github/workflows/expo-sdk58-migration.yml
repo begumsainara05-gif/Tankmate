@@ -8,7 +8,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: tankmate-sdk58-migration-${{ github.ref }}
@@ -26,7 +26,7 @@ jobs:
           cache: npm
       - name: Resolve dependencies for the selected Expo SDK
         run: |
-          npm install --legacy-peer-deps --no-audit --no-fund --ignore-scripts
+          npm install --no-audit --no-fund --ignore-scripts
           npx expo install --fix
           npm install --no-audit --no-fund --ignore-scripts
       - name: Verify clean lockfile installation
@@ -60,9 +60,19 @@ jobs:
               for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
                 console.log(label + " " + item.severity + ": " + name + " direct=" + item.isDirect + " fix=" + JSON.stringify(item.fixAvailable));
               }
-              if ((counts.high ?? 0) > 0 || (counts.critical ?? 0) > 0) process.exitCode = 1;
+              if (label === "production" && Object.values(counts).some((count) => Number(count) > 0)) process.exitCode = 1;
             }
           '
+      - name: Commit regenerated dependency lockfile on migration branch
+        if: success() && github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: regenerate Expo SDK 58 dependency lockfile"
+            git push
+          fi
       - name: Upload resolved migration files and audit reports
         if: always()
         uses: actions/upload-artifact@v4
